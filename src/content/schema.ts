@@ -159,7 +159,7 @@ const schema = z.strictObject({
         gain,
         send: n(),
         bus: z.literal("Music"),
-        variation: z.enum(["base", "extra", "peak", "boss"]),
+        variation: z.enum(["base", "extra", "peak", "boss", "guide"]),
       }),
     )
     .max(32),

@@ -85,7 +85,7 @@ export function inspector(s: Stage, sel: string, assetMode: boolean) {
     action: ["heal", "charge", "checkpoint", "tutorial"],
     asset: s.assets.map((a) => a.id),
     track: s.tracks.map((t) => t.id),
-    variation: ["base", "extra", "peak", "boss"],
+    variation: ["base", "extra", "peak", "boss", "guide"],
   };
   const fields = (obj: object, scope: string) =>
     Object.entries(obj)

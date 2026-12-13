@@ -2,12 +2,14 @@ import { CatmullRom } from "three/src/extras/core/Interpolations.js";
 import * as T from "three";
 import { ASPECT, type Point } from "../input/aim";
 import { active, clamp, BAR } from "../core/time";
+import type { Strike } from "../audio/lead";
 import type { Runner } from "../game/runner";
 import { families } from "../content/schema";
 export const quality = { level: 1, flash: true, motion: true, trails: true, rgb: true };
 import { Field } from "./field";
 export class View {
   field: Field;
+  strikes: Strike[] = [];
   note = 0;
   level = 0;
   gl: T.WebGLRenderer;
@@ -318,6 +320,53 @@ export class View {
         circle(f.p, (f.kind === "ring" ? 1410 : 98) * u + 4, f.kind === "hurt" ? "#ff435d" : "#ffe48c");
     }
     ctx.globalAlpha = 1;
+    // Leave small markers at the captured positions, then strike each one on
+    // its musical onset. The damage and initial rays have already happened.
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.globalCompositeOperation = "lighter";
+    ctx.shadowBlur = 0;
+    let prev: Strike | undefined;
+    for (const n of this.strikes) {
+      const elapsed = (g.tick - n.tick) / 960;
+      const color = [
+        "#5cf4f0",
+        "#62faff",
+        "#8adfff",
+        "#a4afff",
+        "#c9a6ff",
+        "#ffa7e6",
+        "#ffbf9c",
+        "#ffe187",
+      ][n.degree];
+      const [x, y] = xy(n);
+      if (elapsed < 0.82) {
+        const u = clamp(elapsed / 0.82);
+        const energy = (1 - u) ** 2;
+        ctx.globalAlpha = elapsed < 0 ? 0.34 : energy * (quality.flash ? 1 : 0.55);
+        if (prev && !n.head && quality.trails) {
+          const [x0, y0] = xy(prev);
+          const t = elapsed < 0 ? 1 : clamp(elapsed * 7);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = elapsed < 0 ? 1.6 : 4;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x0 + (x - x0) * t, y0 + (y - y0) * t);
+          ctx.stroke();
+        }
+        circle(n, elapsed < 0 ? 9 : 13 + u * 68, color);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, elapsed < 0 ? 3 : energy * 9, 0, Math.PI * 2);
+        ctx.fill();
+        if (elapsed >= 0 && quality.flash) {
+          ctx.fillRect(x - 30 * energy, y - 1, 60 * energy, 2);
+          ctx.fillRect(x - 1, y - 30 * energy, 2, 60 * energy);
+        }
+      }
+      prev = n;
+    }
+    ctx.restore();
     const p = g.aim.pos;
     circle(p, g.aim.assist * 450, g.aim.locks.length === 8 ? "#ffdf86" : "#67fffc");
     if (g.aim.locks.length === 8) {

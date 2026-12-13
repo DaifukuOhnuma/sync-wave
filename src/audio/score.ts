@@ -1,6 +1,7 @@
 import { lane, type Asset, type Stage, type Family, type Of } from "../content/schema";
 import { BAR, STEP, active, grid, clamp } from "../core/time";
-import type { Runner, Response } from "../game/runner";
+import { keyFor, stroke, zone, type Strike, type Key } from "./lead";
+import type { Actor, Runner, Response } from "../game/runner";
 import { Bank, type Files } from "./bank";
 import { Mixer, defaults, type Mix } from "./mixer";
 export const instruments: Record<Family, string> = {
@@ -31,7 +32,14 @@ export function notes(t: number, roles: Family[], chords: Of<"harmony">[], varia
     return { tick, role, chord: active(chords, tick), index: patterns[variation % 3][i] };
   });
 }
-type Voice = { src: AudioBufferSourceNode; vol: GainNode; priority: number; end: number };
+type Voice = {
+  note?: Strike;
+  pan?: StereoPannerNode;
+  src: AudioBufferSourceNode;
+  vol: GainNode;
+  priority: number;
+  end: number;
+};
 export class Score {
   bank: Bank;
   mixer: Mixer;
@@ -51,6 +59,10 @@ export class Score {
   late = 0;
   phase = 0;
   flashes: number[] = [];
+  strikes: Strike[] = [];
+  captured = new WeakMap<Actor, Key>();
+  live: boolean;
+  zones: Asset[];
   constructor(
     public c: AudioContext,
     public g: Runner,
@@ -61,6 +73,8 @@ export class Score {
     this.bank = new Bank(c, files);
     this.mixer = new Mixer(c, g.stage, mix);
     this.assets = new Map(g.stage.assets.map((a) => [a.id, a]));
+    this.zones = g.stage.assets.filter((a) => a.kind === "note" && a.root !== null);
+    this.live = this.zones.some((a) => a.id.startsWith("Tine"));
     this.clips = lane(g.stage, "clip");
     for (const track of g.stage.tracks) {
       const v = c.createGain();
@@ -118,17 +132,25 @@ export class Score {
     for (const t of g.stage.tracks) {
       const v = this.adaptive.get(t.id)!.gain;
       const level =
-        t.variation === "base"
-          ? 1
-          : t.variation === "extra"
-            ? [0.12, 0.49, 0.9][g.form]
-            : t.variation === "peak"
-              ? Number(g.driving || this.fill)
-              : g.victory
-                ? 1
-                : g.phase
-                  ? [0.52, 0.78, 1][g.phase.music]
-                  : 0.69;
+        t.variation === "guide"
+          ? Number(
+              g.preview ||
+                g.victory ||
+                (g.bosses.length > 0 && g.bosses.every((b) => g.tick >= b.deadline)),
+            )
+          : t.variation === "base"
+            ? 1
+            : t.variation === "extra"
+              ? [0.12, 0.49, 0.9][g.form]
+              : t.variation === "peak"
+                ? Number(g.driving || this.fill)
+                : g.victory
+                  ? 1
+                  : g.phase
+                    ? [0.52, 0.78, 1][g.phase.music]
+                    : this.live && !g.preview
+                      ? 0.39
+                      : 0.69;
       const value = g.driving && t.variation === "extra" ? 1 : level;
       if (first) v.value = value;
       else v.setTargetAtTime(value, when, 0.044);
@@ -147,7 +169,7 @@ export class Score {
         this.sample(
           g.driving ? "snap" : "roll",
           when + this.clock.seconds(pattern[i] * STEP),
-          0.17 - i * 0.019,
+          (this.live ? 0.092 : 0.17) - i * 0.017,
           1 + i * 0.12,
           "Interactive",
           3,
@@ -215,6 +237,7 @@ export class Score {
     }
     for (const t of this.slots) if (t < tick - STEP) this.slots.delete(t);
     this.flashes = this.flashes.filter((t) => t > tick - 960);
+    this.strikes = this.strikes.filter((n) => n.tick > tick - 1920);
   }
   fail(e: unknown) {
     if (!this.stopped) {
@@ -235,17 +258,18 @@ export class Score {
       this.nodes.delete(src);
       src.disconnect();
       vol.disconnect();
+      voice?.pan?.disconnect();
       if (voice) this.voices.delete(voice);
     };
     src.start(start, offset);
     src.stop(end);
   }
-  sample(id: string, when: number, volume: number, rate = 1, bus = "SFX", priority = 1) {
+  sample(id: string, when: number, volume: number, rate = 1, bus = "SFX", priority = 1, note?: Strike) {
     const b = this.bank.buffers.get(id);
     if (!b || this.stopped) return;
     const last = this.last.get(id + bus) ?? -1;
     if (id === "tap" && bus === "UI") when = Math.min(when + 0.028, Math.max(last + 0.004, when));
-    else if (Math.abs(when - last) < 0.022) return;
+    else if (!note && Math.abs(when - last) < 0.022) return;
     const now = this.c.currentTime;
     if (this.voices.size >= 24) {
       const prev = [...this.voices].sort((a, b) => a.priority - b.priority || a.end - b.end)[0];
@@ -261,17 +285,103 @@ export class Score {
     src.buffer = b;
     src.playbackRate.value = rate;
     const start = Math.max(when, now),
-      end = start + b.duration / rate;
+      end = start + Math.min(b.duration / rate, note ? this.clock.seconds(note.length) : Infinity);
     vol.gain.setValueAtTime(volume * (this.assets.get(id)?.gain ?? 1), start);
-    vol.gain.setTargetAtTime(0, end - 0.017, 0.004);
-    src.connect(vol).connect(this.mixer.bus(bus));
-    const voice = { src, vol, end, priority };
+    const tail = Math.min(end - start, note ? 0.085 : 0.017);
+    vol.gain.setTargetAtTime(0, end - tail, tail / 5);
+    const voice: Voice = { src, vol, end, priority, note };
+    src.connect(vol);
+    if (note) {
+      voice.pan = this.c.createStereoPanner();
+      voice.pan.pan.value = clamp(note.x * 0.67, -0.6, 0.6);
+      vol.connect(voice.pan).connect(this.mixer.bus(bus));
+    } else vol.connect(this.mixer.bus(bus));
     this.voices.add(voice);
     this.schedule(src, start, 0, end, vol, voice);
+    return voice;
+  }
+  perform(actors: Actor[], now: number) {
+    const g = this.g;
+    const keys = actors.map((a) => ({ ...(this.captured.get(a) ?? keyFor(a, g.tick)), x: a.x, y: a.y }));
+    const phrase = stroke(
+      this.clock.now(now + 0.008),
+      keys,
+      g.chords,
+      g.form,
+      g.sky.scene === "Sync" || !!g.phase,
+    );
+    const first = phrase[0].tick;
+    // The next release takes the lead. Already sounding notes keep their decay.
+    // Two taps inside one sixteenth may form a dyad, never an unbounded stack.
+    const simultaneous = [...this.voices].filter((v) => v.note?.tick === first && v.note.head);
+    for (const v of this.voices) {
+      const n = v.note;
+      if (!n || n.tick < first || (v === simultaneous.at(-1) && n.pitch !== phrase[0].pitch)) continue;
+      v.src.stop(now);
+      this.voices.delete(v);
+      this.strikes = this.strikes.filter((q) => q !== n);
+    }
+    for (const note of phrase) {
+      if (note.tick >= g.stage.durationTicks) break;
+      const src = zone(this.zones, note.bank, note.pitch) ?? zone(this.zones, "", note.pitch);
+      if (!src || src.root === null) continue;
+      const when = this.clock.at(note.tick);
+      const played = this.sample(
+        src.id,
+        when,
+        note.gain,
+        2 ** ((note.pitch - src.root) / 12),
+        "Interactive",
+        note.head ? 7 : 6,
+        note,
+      );
+      if (!played) continue;
+      this.strikes.push(note);
+      // The countermelody is voiced by the player's accents, including a
+      // lower octave on the final key. There is no independent sequencer.
+      const ending = note === phrase.at(-1);
+      if (
+        (ending && phrase.length === 8) ||
+        (g.form > 0 && ending && !note.head) ||
+        (g.form === 2 && note.head && phrase.length >= 3)
+      ) {
+        const pitch = note.pitch >= 64 ? note.pitch - 12 : note.pitch + 12;
+        const second = zone(this.zones, note.bank === "Bow" ? "Tine" : "Bow", pitch);
+        if (second?.root != null)
+          this.sample(
+            second.id,
+            when,
+            note.gain * (g.form === 2 ? 0.46 : 0.34),
+            2 ** ((pitch - second.root) / 12),
+            "Interactive",
+            5,
+            note,
+          );
+      }
+    }
   }
   respond: Response = (kind, actors, n) => {
     const now = this.c.currentTime,
       g = this.g;
+    if (this.live) {
+      if (kind === "lock") {
+        const key = keyFor(actors[0], this.clock.now(now));
+        this.captured.set(actors[0], key);
+        this.sample("tap", now, n === 8 ? 0.063 : 0.034, 0.75 + 0.078 * key.degree, "UI");
+        return;
+      }
+      if (kind === "release") {
+        // The small mechanical attack responds at once, the pitched body plays on the grid.
+        this.sample("rim", now, 0.061, 1.12 + 0.02 * n, "SFX");
+        this.perform(actors, now);
+        return;
+      }
+      if (kind === "destroy" || kind === "heal") return;
+      if (kind === "form") {
+        this.fill = true;
+        return;
+      }
+    }
     if (kind === "lock") {
       this.sample(
         n === 8 ? "glass" : "tap",
@@ -304,6 +414,7 @@ export class Score {
     } else if (kind === "release") this.sample("burst", now, 0.21, 1 + n * 0.028);
     else if (kind === "hurt") this.sample("roll", now, 0.43, 0.71);
     else this.sample("grain", now, 0.14, 1, "UI");
+    if (this.live && kind !== "drive" && kind !== "victory") return;
     const roles: Family[] =
       kind === "release"
         ? actors.map((a) => (a.wave.path === "Mixed" ? a.family : a.wave.role))
@@ -313,7 +424,12 @@ export class Score {
             ? ["Echo", "Prism"]
             : [];
     for (const note of notes(this.clock.now(now + 0.012), roles, g.chords, g.volleys)) {
-      if (this.slots.has(note.tick) || note.tick >= g.stage.durationTicks) continue;
+      if (
+        this.slots.has(note.tick) ||
+        note.tick >= g.stage.durationTicks ||
+        this.strikes.some((n) => n.tick === note.tick)
+      )
+        continue;
       this.slots.add(note.tick);
       const id = instruments[note.role],
         root = this.assets.get(id)?.root;
@@ -340,6 +456,7 @@ export class Score {
     this.bank.dispose();
     this.nodes.clear();
     this.voices.clear();
+    this.strikes = [];
   }
 }
 export function withMusic(s: Stage, data: Pick<Stage, "tracks" | "assets" | "events">) {

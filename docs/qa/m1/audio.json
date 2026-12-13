@@ -1,5 +1,5 @@
 {
-  "assets": 178,
+  "assets": 202,
   "stemBytes": 45826351,
   "decoded": 165,
   "frameErrors": 0,
@@ -61,12 +61,84 @@
     "clipped": 0,
     "silent_half_seconds": 0
   },
+  "part-sweep.mp3": {
+    "seconds": 15.0,
+    "LUFS": -21.2,
+    "LRA": 5.4,
+    "dBTP": -7.7,
+    "sample_dBFS": -7.68,
+    "clipped": 0,
+    "silent_half_seconds": 13
+  },
+  "play-boss.mp3": {
+    "seconds": 78.84,
+    "LUFS": -15.4,
+    "LRA": 3.3,
+    "dBTP": -2.6,
+    "sample_dBFS": -2.65,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "play-high.mp3": {
+    "seconds": 44.88,
+    "LUFS": -14.9,
+    "LRA": 1.7,
+    "dBTP": -2.8,
+    "sample_dBFS": -2.88,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "play-low.mp3": {
+    "seconds": 45.0,
+    "LUFS": -15.1,
+    "LRA": 1.0,
+    "dBTP": -2.9,
+    "sample_dBFS": -2.92,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "play-normal.mp3": {
+    "seconds": 44.94,
+    "LUFS": -14.9,
+    "LRA": 2.0,
+    "dBTP": -3.0,
+    "sample_dBFS": -3.05,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
   "reference-mix.mp3": {
     "seconds": 330.0,
     "LUFS": -14.2,
     "LRA": 5.2,
     "dBTP": -1.0,
     "sample_dBFS": -1.32,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "rest.mp3": {
+    "seconds": 15.0,
+    "LUFS": -24.8,
+    "LRA": 3.3,
+    "dBTP": -6.6,
+    "sample_dBFS": -6.64,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "sweep.mp3": {
+    "seconds": 15.0,
+    "LUFS": -21.9,
+    "LRA": 2.4,
+    "dBTP": -5.1,
+    "sample_dBFS": -5.11,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "taps.mp3": {
+    "seconds": 15.0,
+    "LUFS": -19.9,
+    "LRA": 2.2,
+    "dBTP": -6.6,
+    "sample_dBFS": -6.64,
     "clipped": 0,
     "silent_half_seconds": 0
   }

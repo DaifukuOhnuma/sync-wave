@@ -121,6 +121,26 @@ export function carrier(session: Pick<Stage, "assets" | "tracks" | "events">) {
   };
   for (const [i, b] of [0, 4, 8, 12, 16, 19, 22, 25, 28, 31, 34, 37].entries())
     wave(b, [0, 1, 2, 4, 0, 8, 3, 5, 7, 10, 6, 9][i], b < 19 ? "none" : "bolt");
+  // Answering rows leave space to split the next phrase or reverse it.
+  // These have no incoming attacks. The first answer repeats the eight-key layout.
+  const reply = (bar: number, count: number, y: number, family: Family = "Pulse") => {
+    const w = spawn(bar * BAR, family);
+    w.attack = "none";
+    w.count = count;
+    w.y = y;
+    w.score = 80;
+    w.duration = bar < 16 ? 2.375 * BAR : 1.5 * BAR;
+    s.events.push(w);
+  };
+  reply(2, 8, 0.35);
+  reply(6, 5, -0.35, "Prism");
+  reply(10, 6, 0.35, "Echo");
+  reply(14, 8, -0.31);
+  for (let b = 17.5; b < 39; b += 3)
+    reply(b, 4, b % 6 > 3 ? -0.43 : 0.44, b % 6 > 3 ? "Pulse" : "Prism");
+  for (const b of [43, 49, 59, 65, 73, 79, 81, 89, 95, 97, 105, 111, 117, 125, 133, 145, 151, 157]) {
+    reply(b, b >= 104 && b < 128 ? 3 : 4, b % 4 === 1 ? -0.43 : 0.43, b % 4 === 1 ? "Prism" : "Pulse");
+  }
   for (let b = 40; b < 104; b += 2) {
     if ([54, 70, 86, 102].includes(b)) continue;
     const i = (b - 40) / 2;

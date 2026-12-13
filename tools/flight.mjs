@@ -55,7 +55,9 @@ for (let i = 0; i < 11; i++) {
 await p.screenshot({ path: "docs/qa/m1/screens/locks.png" });
 await wait(160);
 await p.mouse.up();
-await wait(600);
+await wait(345);
+await p.screenshot({ path: "docs/qa/m1/screens/playing.png" });
+await wait(175);
 await p.evaluate(() => window.pilot("normal"));
 await wait(8500);
 const result = await p.evaluate(async () => {

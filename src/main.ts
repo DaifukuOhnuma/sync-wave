@@ -399,6 +399,7 @@ document.addEventListener("visibilitychange", () => {
 });
 function render(g: Runner) {
   view.level = score?.mixer.peak("Music") ?? 0;
+  view.strikes = score?.strikes ?? [];
   view.note = score
     ? Math.max(0, ...score.flashes.filter((t) => t <= g.tick).map((t) => 1 - (g.tick - t) / 480))
     : 0;
@@ -431,9 +432,11 @@ function frame(now: number) {
   const i = Math.floor((game.tick - (tutor?.tick ?? 0)) / (BAR * 4));
   el("hint").textContent = game.threats.length
     ? "赤い弾をロック　/　帯は左右に回避"
-    : tutor && i >= 0 && i <= 2
-      ? help[devices.device][i]
-      : "";
+    : tutor && score.live && game.tick >= BAR * 2 && game.tick < BAR * 4
+      ? "逆から弾く　 /　 1体ずつ離すと単音"
+      : tutor && i >= 0 && i <= 2
+        ? help[devices.device][i]
+        : "";
   if (debug)
     el("debug").textContent =
       `${position(game.tick)}　${Math.round(1000 / dt)} FPS　${view.gl.info.render.calls} calls　${(score.bank.bytes / 1048576).toFixed(1)} MiB　${score.bank.pending.size} loading　${score.nodes.size} nodes / ${score.voices.size} voices`;

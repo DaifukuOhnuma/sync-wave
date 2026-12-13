@@ -14,13 +14,20 @@ test("seeks to a chapter and switches browser recordings at the same time", asyn
       [t, duration],
     );
   };
+  await play("無操作", 0, 15);
+  await play("1体ずつ", 0, 15);
+  await audio.evaluate((el: HTMLAudioElement) => {
+    el.currentTime = 4;
+  });
+  await play("なぞり弾き", 4, 15);
+  await play("演奏だけ", 4, 15);
   await play("Synchronize", 135, 330);
   await play("Low", 0, 45);
   await audio.evaluate((el: HTMLAudioElement) => {
     el.currentTime = 12;
   });
   await play("High", 12, 45);
-  await expect(page.locator("#source")).toHaveText("GAME-HIGH");
+  await expect(page.locator("#source")).toHaveText("PLAY-HIGH");
   await play("PHASE ARRAY", 0, 79);
   await play("Resonance", 300, 330);
 });

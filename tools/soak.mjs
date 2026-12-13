@@ -2,7 +2,7 @@
 import { chromium } from "playwright";
 import { writeFileSync, existsSync, mkdirSync } from "node:fs";
 const single = process.argv[3];
-const root = single ? "work/confirm" : "work/capture";
+const root = process.argv[4] ?? (single ? "work/confirm" : "work/capture");
 mkdirSync(root, { recursive: true });
 const browser = await chromium.launch({
   executablePath: existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined,
@@ -12,7 +12,8 @@ const browser = await chromium.launch({
     "--autoplay-policy=no-user-gesture-required",
   ],
 });
-const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
+const width = Number(process.argv[5] ?? 800);
+const page = await browser.newPage({ viewport: { width, height: Math.round((width * 9) / 16) } });
 page.on("pageerror", (e) => console.log(e.message));
 await page.goto((process.argv[2] ?? "http://localhost:4173") + "/?qa");
 const log = [];

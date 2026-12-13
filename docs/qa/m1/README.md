@@ -4,10 +4,16 @@
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
 
+## 現行の主旋律
+
+[演奏の比較と再検証](playing.md)　[最新のテスト抜粋](playing-tests.txt)　[無操作](listen/rest.mp3)　[1体ずつ](listen/taps.mp3)　[なぞり弾き](listen/sweep.mp3)
+
+戦闘中の Motif と Prism をガイドトラックに移し、プレイヤーが主旋律を担当するよう変更しました。以下の初回版の比較音源、性能値と通し記録は変更前の基準です。Studio の移行結果は現行版で更新しました。
+
 ## 最初の一巡
 
 1. [Glass Meridian 全曲](listen/reference-mix.mp3) を通して聴き、1:15 の主題、2:15 の応答、3:15 の引き算、4:00 のボスと5:00 の解決を確認します。ダウンロードしたビルドの `/listen/` に、7区間へ移動し操作密度を同じ位置で切り替える試聴室があります。GitHub では各ファイルの Download raw file から保存してください。
-2. タイトルの Start で冒頭の一列を横切り、8ロックで離します。離した瞬間の反応と、拍に乗る返答を聴き分けます。[約14秒の映像](flight.mp4) はマウスのなぞり・発射後に標準自動プレイヤーへ交代した実行記録です。960×540 の WebGL と HUD を重ねたキャンバスと同じブラウザの音声を収録。別レイヤーの DOM ボタンは映りません。
+2. タイトルの Start で冒頭の一列を横切り、8ロックで離します。離した瞬間の反応と、拍に乗る返答を聴き分けます。[約13秒の映像](flight.mp4) はマウスのなぞり・発射後に標準自動プレイヤーへ交代した実行記録です。960×540 の WebGL と HUD を重ねたキャンバスと同じブラウザの音声を収録。別レイヤーの DOM ボタンは映りません。
 3. [ボス戦の音](listen/boss-transition.mp3) と [Guardian の画面](screens/guardian.png) を確認。Studio の Copy AREA 01 → Bar 129 → Playtest で戦闘から始められます。通しでは5分までに全3段階を倒す必要があります。
 4. [Studio ガイド](../../studio-guide.md) に沿って WAV を置き、敵・カメラを加え、途中から Playtest。Export 後に別ブラウザの Stage Select から読み込みます。[Relay](Relay.syncstage) でインポートだけ先に試すこともできます。
 
@@ -17,7 +23,7 @@
 
 セクション画像と結果画面の取得にはシークを使用。完走結果は下の実時間ログに記録しています。
 
-## 音楽と演奏
+## 初回版の音楽と演奏
 
 [制作方法・パート表](../../music-production.md)　[音源台帳・和声・波形](../../../public/session.json)　[ミキサーと予約](../../audio-system.md)　[測定値](audio.json)　[出典](../../../CREDITS.md)
 
@@ -47,7 +53,7 @@
 |4|PASS|WAV 2本の新規制作、試遊、再読込、端末間移行相当の隔離ブラウザ試験|
 |5|機能 PASS、1080p ソフトウェア描画 FAIL、実機未検収|統合、3周＋再走、復帰、音声・映像・測定記録とビルド|
 
-[最終ローカル検証の抜粋](check.txt) は Node 24、Biome、strict TypeScript、Vitest 20件、Vite、Playwright 9件。4種の高速走破で無操作は27小節付近で敗北、低・標準・高はいずれもクリア。高速走破は音声・映像を含みません。[開発記録](../../decisions.md) と [CI 設定](../../../.github/workflows/verify.yml) も参照してください。
+[初回 CP5 のローカル検証の抜粋](check.txt) は Node 24、Biome、strict TypeScript、Vitest 20件、Vite、Playwright 9件。4種の高速走破で無操作は27小節付近で敗北、低・標準・高はいずれもクリア。高速走破は音声・映像を含みません。[開発記録](../../decisions.md) と [CI 設定](../../../.github/workflows/verify.yml) も参照してください。
 
 ### 入力別
 
@@ -85,7 +91,7 @@
 
 ### Studio
 
-[移行記録](studio.json) は別プロファイルで音源 URL を遮断し、同梱ファイルだけで Music / Master の信号を確認しました。Relay は 13素材、11イベントで 1,053,401 bytes。本編は178素材、8トラック、358イベントで 47,170,184 bytes、Bar 129 から再生。大容量の本編パッケージは Studio で Copy AREA 01 → Export により作成できます。操作の詳細は [ガイド](../../studio-guide.md) にあります。
+[移行記録](studio.json) は別プロファイルで音源 URL を遮断し、同梱ファイルだけで Music / Master の信号を確認しました。Relay は37素材、11イベントで 3,789,842 bytes。本編は202素材、8トラック、388イベントで 49,913,172 bytes、Bar 129 から再生。大容量の本編パッケージは Studio で Copy AREA 01 → Export により作成できます。操作の詳細は [ガイド](../../studio-guide.md) にあります。
 
 ## 再現
 

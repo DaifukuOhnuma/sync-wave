@@ -12,6 +12,10 @@ PC の横幅 1280 px 以上を推奨。タイトルの Studio を押すと CARRI
 6. Play は戦闘を眺めるプレビュー、Playtest はカーソルからの実プレイ。途中再生では移動中の編隊を復元し、耐久と残部位は初期状態、過去の攻撃・スコアは持ち越しません。Esc → Return to Studio で戻ります。全体の難易度を確かめるときは Stop → Playtest。
 7. Save は同じ名前のローカルスロットに保存、Load はスロット一覧。変更は 700 ms 後に Autosave 1 枠へ保存。サイトデータの消去、容量制限、別オリジンでは利用できなくなることがあります。区切りごとに **Export** でバックアップします。別ブラウザの Studio → Import で編集を再開するか、Stage Select → Open .syncstage → Start で直接遊べます。外部サーバーへの WAV 送信はありません。
 
+## 演奏パートの確認
+
+Copy AREA 01 では Play でガイド入り、Playtest で主旋律を自分で演奏します。Motif / Prism のクリップを選び、トラックの Variation を guide から base にするとプレイ中もその録音が流れます。編隊の Role と和音の MIDI notes / density で、実際に撃つ音色と使用音、1回に弾く音数の上限を編集できます。新しい演奏音源は Library の Tine、Flare、Bow、Wire から選択し、Replace WAV で差し替えます。旧プロジェクトに新しい音源は自動追加しません。
+
 ## Studio One 等から持ち込む
 
 - 4/4 の同一 BPM、全トラック同じ範囲、マスター処理の重複を避けてパート別に WAV 書き出し。頭の無音は保持。推奨は stereo 48 kHz 24 bit。44.1 / 48 kHz、1 / 2 ch、PCM 16・24・32 bit / float32、1 本 80 MiB、360 秒まで。8 小節なら 128 BPM で 720000 フレームです。

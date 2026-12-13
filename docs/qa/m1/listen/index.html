@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glass Meridian / Sync-wave</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#102d51,#060b18 61%);color:#f3f9ff;min-height:100vh;font:15px/1.7 system-ui,sans-serif}main{margin:auto;max-width:860px;padding:7vh 5vw}header,small{font:13px monospace;color:#71f4e8;letter-spacing:.14em}h1{letter-spacing:-.06em;font-size:clamp(36px,7vw,78px);line-height:1;margin:20px 0 10px}p{color:#b1bed7;font-size:14px}h2{font-size:17px;margin:28px 0 4px}section{border-top:1px solid #ffffff24;padding:20px 0}audio{width:100%;margin:12px 0}button,a{font:inherit;color:#e3eeff;border:1px solid #496685;background:#142138;padding:8px 15px;border-radius:6px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#74fbf2;color:#06202a}nav{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}b{color:#8eecea;font:13px monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#102d51,#060b18 61%);color:#f3f9ff;min-height:100vh;font:16px/1.7 system-ui,sans-serif}main{margin:auto;max-width:860px;padding:4vh 5vw}header,small{font:13px monospace;color:#71f4e8;letter-spacing:.14em}h1{letter-spacing:-.06em;font-size:clamp(36px,6vw,68px);line-height:1;margin:20px 0 10px}p{color:#b1bed7;font-size:14px}h2{font-size:17px;margin:28px 0 4px}section{border-top:1px solid #ffffff24;padding:20px 0}audio{width:100%;margin:12px 0}button,a{font:inherit;color:#e3eeff;border:1px solid #496685;background:#142138;padding:8px 15px;border-radius:6px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#74fbf2;color:#06202a}nav{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}b{color:#8eecea;font:13px monospace}
 </style>
 <main>
 <header>SYNC-WAVE　 /　 AREA 01　　 128 BPM</header>
@@ -15,13 +15,24 @@
 <small id="source">01　/　REFERENCE MIX</small>
 <audio controls preload="metadata"></audio>
 <p id="note">楽曲単体のオフライン書き出し。各区間の頭から試聴できます。</p>
-<nav id="chapters"></nav>
-<h2>演奏密度を聴き比べる</h2>
-<p>Synchronize 冒頭のブラウザ録音です。切り替えると同じ経過秒数から再生します。録音開始のずれが数十 ms あります。</p>
-<nav><button data-take="game-low">Low</button><button data-take="game-normal">Normal</button><button data-take="game-high">High</button><button data-take="game-high-recheck">High ・ 再計測</button></nav>
+<h2>冒頭の27体をどう弾くか</h2>
+<p>最初の15秒を聴き比べます。1体ずつなら27回の打鍵、列をなぞると4回のフレーズ。演奏だけを選ぶと、なぞり弾きの伴奏が消えます。</p>
+<nav aria-label="冒頭の比較">
+<button data-take="rest">無操作</button>
+<button data-take="taps">1体ずつ</button>
+<button data-take="sweep">なぞり弾き</button>
+<button data-take="part-sweep">演奏だけ</button>
+</nav>
+<h2>Synchronize　 /　 2:15 から</h2>
+<p>操作密度を切り替えて、同じ位置の音を比較できます。旧版では主旋律が自動演奏されます。</p>
+<nav><button data-take="play-low">Low</button><button data-take="play-normal">Normal</button><button data-take="play-high">High</button><button data-take="game-normal">旧版 Normal</button></nav>
 <h2>ボス戦</h2>
-<nav><button data-take="boss-transition">PHASE ARRAY</button></nav>
-<p>約8秒で外周衛星、27秒で内殻、45秒でコア、53秒で撃破。約68秒から最終区間へ。</p>
+<nav><button data-take="play-boss">PHASE ARRAY</button></nav>
+<p>約8秒で外周衛星、27秒で内殻、45秒でコア、68秒で最終区間へ。</p>
+<h2>全曲　 /　 5:30</h2>
+<p>オフライン制作時の参考ミックス。主旋律を含むアレンジです。</p>
+<nav id="chapters"></nav>
+<a href="../">ゲームへ戻る</a>
 </section>
 </main>
 <script>
@@ -71,13 +82,23 @@ async function play(file, t, start = true) {
       : '読み込みに失敗しました。もう一度曲を選んでください。'
   }
 }
-play(take, 0, false)
+const selected=new URLSearchParams(location.search).get('take')
+play(['rest','taps','sweep','part-sweep'].includes(selected)?selected:take, 0, false)
 for(const [i,t] of [0,30,75,135,195,240,300].entries()){
  const b=document.createElement('button')
  b.textContent=['Signal','Link','Transmission','Synchronize','Null Point','Guardian','Resonance'][i]
  b.onclick=()=>play('reference-mix',t)
  document.querySelector('#chapters').append(b)
 }
-for(const b of document.querySelectorAll('[data-take]'))b.onclick=()=>play(b.dataset.take,take.startsWith('game-')&&b.dataset.take.startsWith('game-')?Math.min(40,audio.currentTime):0)
+const opening = new Set(['rest','taps','sweep','part-sweep'])
+const sync = new Set(['play-low','play-normal','play-high','game-normal'])
+for(const b of document.querySelectorAll('[data-take]')){
+ b.onclick = () => {
+   const next = b.dataset.take
+   const compare = !audio.ended && take !== next &&
+     [opening,sync].some(group=>group.has(take) && group.has(next))
+   play(next,compare?audio.currentTime:0)
+ }
+}
 </script>
 </html>

@@ -26,15 +26,28 @@
 |Harmony|22|1.00|配置をずらした五声、離調した帯域制限倍音群、応答のスタブ|
 |Motif|22|1.00|FM 打鍵、非整数倍の共鳴、プラックとリードの交代|
 |Atmosphere|22|0.89|息の帯域、帯域ノイズの上昇と衝撃、空間の残響|
-|Prism|18|0.49|左右に動く高域の対旋律。ゲーム中は FORM で強度変化|
+|Prism|18|0.49|左右に動く高域の対旋律。Studio 試聴と勝利後のガイド|
 |Array|15|0.82|母音状のフォルマントとタムの応答。ボスの段階と決着に連動|
 
 音響処理はハイパス、成分別の飽和、約3 ms のダッキング導入、テンポ同期の交差エコー、独自の初期反射と減衰ノイズによる畳み込み。音色は全てコードで生成しました。外部ループ、既存録音、商用プラグイン、音楽生成サービスは未使用です。出典と再利用条件は [CREDITS](../CREDITS.md) を参照。
 
+## 主旋律を弾く
+
+参考ミックスにある Motif と Prism は、戦闘中にプレイヤーへ渡すパートです。[冒頭の録音](qa/m1/playing.md) では同じ27体に単音と連続の二つの奏法を使っています。
+
+|音色|楽器の構成|演奏する敵|
+|---|---|---|
+|Tine|打鍵、ベル、低いリードと木質のアタック|Pulse|
+|Flare|金属倍音、柔らかい打鍵とハット|Shard の短音、Prism のアルペジオ|
+|Bow|声のような共鳴と打鍵|Echo、Anomaly、強拍の補助声部|
+|Wire|離調したリードと低いリード楽器|Orbit の低音、Guardian、Sync 中の Pulse|
+
+MIDI 50 / 57 / 64 / 71 / 78 / 85 を基音にした mono 48 kHz 16-bit WAV です。最初の180 ms で打鍵感を揃え、各音の余韻と立ち上がりは残します。発音時は半音距離が最も近い録音を選び、鍵の位置で左右に振り分けます。Studio の Library から同じ ID の WAV を差し替えられます。
+
 ## 再レンダー
 
-Python 3.12、NumPy 2.3.5、SciPy 1.17.0、FFmpeg（libopus、libmp3lame、ebur128）を使用。リポジトリ直下で `python tools/carrier.py` → `python tools/audit.py`。制作中間データには約2 GBの空き領域が必要です。原盤は work/session 内の 48 kHz 24-bit WAV 8本と reference-mix.wav。制作キャッシュがある場合の --remix はアレンジを再生成しないので通常は付けません。FFmpeg のバージョンや Ogg のストリーム番号によりファイルハッシュが変わり得るため、再生成した素材と session.json は一組で扱います。
+Python 3.12、NumPy 2.3.5、SciPy 1.17.0、FFmpeg（libopus、libmp3lame、ebur128）を使用。リポジトリ直下で `python tools/carrier.py` → `python tools/live_bank.py` → `python tools/audit.py`。制作中間データには約2 GBの空き領域が必要です。原盤は work/session 内の 48 kHz 24-bit WAV 8本と reference-mix.wav。制作キャッシュがある場合の --remix はアレンジを再生成しないので通常は付けません。FFmpeg のバージョンや Ogg のストリーム番号によりファイルハッシュが変わり得るため、再生成した素材と session.json は一組で扱います。
 
-配信の165チャンクは Ogg Opus 92〜152 kbps 指定の VBR。12種の短い演奏・応答サンプルと2小節の Workshop ループは 48 kHz / 16-bit PCM WAV。音声全178素材で 46,858,023 bytes。長い原盤は Git の対象外です。持ち込み WAV の差し替えは [Studio ガイド](studio-guide.md) を参照。
+配信の165チャンクは Ogg Opus 92〜152 kbps 指定の VBR。12種の短い演奏・応答サンプルと2小節の Workshop ループは 48 kHz / 16-bit PCM WAV。さらに [live_bank.py](../tools/live_bank.py) で原曲の楽器を鍵域別に録音。4音色各6サンプルを加え、全202素材で 49,559,079 bytes。長い原盤は Git の対象外です。持ち込み WAV の差し替えは [Studio ガイド](studio-guide.md) を参照。
 
 **音楽品質はオーナー検収待ちです。** 参考原盤は −13.9 LUFS、−1.3 dBTP、サンプルピーク −1.55 dBFS。聴感を確認できていないため、機能検収用の暫定曲として扱います。特にキックとベースの分離、主題の印象、低・高密度での聴き疲れ、ボス決着の解放感の評価が必要です。

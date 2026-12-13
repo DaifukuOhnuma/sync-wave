@@ -6,6 +6,12 @@
 
 [全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[プレイ動画](docs/qa/m1/flight.mp4)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
 
+### 冒頭の8体を弾く
+
+まず一列を左から右へなぞって離し、次の列では右から左へ。次に1体ずつ、好きな間隔で離してみてください。戦闘中の主旋律は捕捉順と離すタイミングで決まります。両手を休めると伴奏が残ります。
+
+[無操作](docs/qa/m1/listen/rest.mp3) · [1体ずつ](docs/qa/m1/listen/taps.mp3) · [なぞり弾き](docs/qa/m1/listen/sweep.mp3) · [演奏トラックだけ](docs/qa/m1/listen/part-sweep.mp3) · [比較の記録](docs/qa/m1/playing.md)
+
 ![Sync-wave タイトル](docs/qa/m1/screens/title.png)
 
 ## 試遊を始める
