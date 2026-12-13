@@ -2,7 +2,7 @@
   {
     "rate": 44100,
     "events": [],
-    "firstFrameMargin": 3969,
+    "firstFrameMargin": 3585,
     "mode": "rest",
     "volleys": 0,
     "locks": 0,
@@ -13,17 +13,17 @@
     "events": [
       {
         "row": "wave0",
-        "release": 0.5718,
+        "release": 0.5921,
         "pitch": [
           62
         ],
         "at": [
-          0.5859
+          0.7031
         ]
       },
       {
         "row": "wave0",
-        "release": 0.891,
+        "release": 0.8707,
         "pitch": [
           69
         ],
@@ -33,17 +33,17 @@
       },
       {
         "row": "wave0",
-        "release": 1.0594,
+        "release": 1.28,
         "pitch": [
           72
         ],
         "at": [
-          1.1719
+          1.2891
         ]
       },
       {
         "row": "wave0",
-        "release": 1.4512,
+        "release": 1.4599,
         "pitch": [
           65
         ],
@@ -53,7 +53,7 @@
       },
       {
         "row": "wave0",
-        "release": 1.7792,
+        "release": 1.8402,
         "pitch": [
           76
         ],
@@ -63,17 +63,17 @@
       },
       {
         "row": "wave0",
-        "release": 2.171,
+        "release": 2.2697,
         "pitch": [
           74
         ],
         "at": [
-          2.2266
+          2.3438
         ]
       },
       {
         "row": "wave0",
-        "release": 2.589,
+        "release": 2.6006,
         "pitch": [
           81
         ],
@@ -83,17 +83,17 @@
       },
       {
         "row": "wave0",
-        "release": 2.9692,
+        "release": 3.0998,
         "pitch": [
           77
         ],
         "at": [
-          3.0469
+          3.1641
         ]
       },
       {
         "row": "wave7680",
-        "release": 4.1796,
+        "release": 4.1912,
         "pitch": [
           79
         ],
@@ -103,17 +103,17 @@
       },
       {
         "row": "wave7680",
-        "release": 4.7514,
+        "release": 4.5017,
         "pitch": [
           74
         ],
         "at": [
-          4.8047
+          4.5703
         ]
       },
       {
         "row": "wave7680",
-        "release": 4.8907,
+        "release": 4.8413,
         "pitch": [
           72
         ],
@@ -123,47 +123,47 @@
       },
       {
         "row": "wave7680",
-        "release": 5.2303,
+        "release": 5.0706,
         "pitch": [
           77
         ],
         "at": [
-          5.2734
+          5.1563
         ]
       },
       {
         "row": "wave7680",
-        "release": 5.6598,
+        "release": 5.5205,
         "pitch": [
           67
         ],
         "at": [
-          5.7422
+          5.625
         ]
       },
       {
         "row": "wave7680",
-        "release": 5.9907,
+        "release": 5.8804,
         "pitch": [
           69
         ],
         "at": [
-          6.0938
+          5.9766
         ]
       },
       {
         "row": "wave7680",
-        "release": 6.3593,
+        "release": 6.2897,
         "pitch": [
           62
         ],
         "at": [
-          6.4453
+          6.3281
         ]
       },
       {
         "row": "wave7680",
-        "release": 6.7396,
+        "release": 6.7715,
         "pitch": [
           65
         ],
@@ -173,7 +173,7 @@
       },
       {
         "row": "wave15360",
-        "release": 7.8599,
+        "release": 7.9499,
         "pitch": [
           62
         ],
@@ -183,7 +183,7 @@
       },
       {
         "row": "wave15360",
-        "release": 8.1995,
+        "release": 8.2924,
         "pitch": [
           65
         ],
@@ -193,17 +193,17 @@
       },
       {
         "row": "wave15360",
-        "release": 8.6784,
+        "release": 8.6204,
         "pitch": [
           70
         ],
         "at": [
-          8.7891
+          8.6719
         ]
       },
       {
         "row": "wave15360",
-        "release": 8.8903,
+        "release": 8.812,
         "pitch": [
           74
         ],
@@ -213,7 +213,7 @@
       },
       {
         "row": "wave15360",
-        "release": 9.2909,
+        "release": 9.3112,
         "pitch": [
           74
         ],
@@ -223,17 +223,17 @@
       },
       {
         "row": "wave15360",
-        "release": 9.6217,
+        "release": 9.7698,
         "pitch": [
           81
         ],
         "at": [
-          9.7266
+          9.8438
         ]
       },
       {
         "row": "wave23040",
-        "release": 11.6303,
+        "release": 11.6709,
         "pitch": [
           81
         ],
@@ -243,7 +243,7 @@
       },
       {
         "row": "wave23040",
-        "release": 11.9815,
+        "release": 12.0308,
         "pitch": [
           76
         ],
@@ -253,36 +253,36 @@
       },
       {
         "row": "wave23040",
-        "release": 12.3907,
+        "release": 12.292,
         "pitch": [
           74
         ],
         "at": [
-          12.4219
+          12.3047
         ]
       },
       {
         "row": "wave23040",
-        "release": 12.53,
+        "release": 12.5504,
         "pitch": [
           69
         ],
         "at": [
-          12.5391
+          12.6563
         ]
       },
       {
         "row": "wave23040",
-        "release": 12.9712,
+        "release": 13.0815,
         "pitch": [
           62
         ],
         "at": [
-          13.0078
+          13.125
         ]
       }
     ],
-    "firstFrameMargin": 3457,
+    "firstFrameMargin": 3969,
     "mode": "taps",
     "volleys": 27,
     "locks": 1,
@@ -293,7 +293,7 @@
     "events": [
       {
         "row": "wave0",
-        "release": 1.0507,
+        "release": 0.9491,
         "pitch": [
           62,
           65,
@@ -305,19 +305,19 @@
           81
         ],
         "at": [
+          1.0547,
           1.1719,
           1.2891,
           1.4063,
           1.5234,
           1.6406,
           1.7578,
-          1.875,
-          1.9922
+          1.875
         ]
       },
       {
         "row": "wave7680",
-        "release": 4.6498,
+        "release": 4.6091,
         "pitch": [
           79,
           77,
@@ -341,9 +341,9 @@
       },
       {
         "row": "wave15360",
-        "release": 8.3301,
+        "release": 8.3708,
         "pitch": [
-          65,
+          62,
           65,
           70,
           74,
@@ -361,7 +361,7 @@
       },
       {
         "row": "wave23040",
-        "release": 12.1905,
+        "release": 12.0918,
         "pitch": [
           81,
           76,
@@ -370,15 +370,15 @@
           62
         ],
         "at": [
+          12.1875,
           12.3047,
           12.4219,
           12.5391,
-          12.6563,
-          12.7734
+          12.6563
         ]
       }
     ],
-    "firstFrameMargin": 3713,
+    "firstFrameMargin": 3969,
     "mode": "sweep",
     "volleys": 4,
     "locks": 8,

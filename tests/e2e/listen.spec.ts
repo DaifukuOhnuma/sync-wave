@@ -21,6 +21,11 @@ test("seeks to a chapter and switches browser recordings at the same time", asyn
   });
   await play("なぞり弾き", 4, 15);
   await play("演奏だけ", 4, 15);
+  await play("ゲートの演奏", 0, 16.5);
+  await expect(page.getByRole("link", { name: "冒頭から通過までを動画で見る" })).toHaveAttribute(
+    "href",
+    "../flight.mp4",
+  );
   await play("Synchronize", 135, 330);
   await play("Low", 0, 45);
   await audio.evaluate((el: HTMLAudioElement) => {

@@ -1,0 +1,87 @@
+{
+  "start": 0,
+  "end": 37.71666666666667,
+  "kills": 42,
+  "lock": 8,
+  "log": [
+    {
+      "time": 0.16666666666666666,
+      "chart": 0.08888888888888888,
+      "section": "s0",
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.32090091705322266
+    },
+    {
+      "time": 22.6,
+      "chart": 12.053333333333335,
+      "section": "s0",
+      "hits": 0,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.2477499544620514
+    },
+    {
+      "time": 24.1,
+      "chart": 12.853333333333333,
+      "section": "s0",
+      "hits": 1,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.18422406911849976
+    },
+    {
+      "time": 25.558333333333334,
+      "chart": 13.631111111111112,
+      "section": "s0",
+      "hits": 2,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.14799456298351288
+    },
+    {
+      "time": 29.791666666666668,
+      "chart": 15.88888888888889,
+      "section": "s0",
+      "hits": 2,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.1714761108160019
+    },
+    {
+      "time": 30.041666666666668,
+      "chart": 15.022222222222222,
+      "section": "s0",
+      "hits": 2,
+      "hold": true,
+      "scheduledNext": false,
+      "master": 0.22246937453746796
+    },
+    {
+      "time": 31.675,
+      "chart": 15.893333333333334,
+      "section": "s0",
+      "hits": 2,
+      "hold": true,
+      "scheduledNext": false,
+      "master": 0.17680510878562927
+    },
+    {
+      "time": 32,
+      "chart": 15.066666666666666,
+      "section": "s0",
+      "hits": 3,
+      "hold": true,
+      "scheduledNext": true,
+      "master": 0.19450314342975616
+    },
+    {
+      "time": 33.75833333333333,
+      "chart": 16.004444444444445,
+      "section": "s1",
+      "hold": false,
+      "scheduledNext": true,
+      "master": 0.4102051258087158
+    }
+  ]
+}

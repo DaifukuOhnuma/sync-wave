@@ -95,6 +95,12 @@ for (const name of single ? [single] : ["normal", "low", "high"]) {
           maxLocks: g.maxLocks,
           score: g.score,
           time: t,
+          gates: g.route.gates.map((q) => ({
+            target: q.section.name,
+            hits: q.hits,
+            openedBar: q.opened / 3840,
+            repeats: q.repeats,
+          })),
           finalNodes: s.nodes.size,
           endBytes: s.bank.bytes,
           gl: q.view.gl.info.memory,

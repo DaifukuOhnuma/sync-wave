@@ -1,0 +1,69 @@
+Linux / Chromium 156 / SwiftShader / Node v24.22.3
+> npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+> biome lint src tests
+Checked 45 files in 39ms. No fixes applied.
+> tsc --noEmit
+> vitest run --exclude 'tests/e2e/**'
+ Test Files  8 passed (8)
+      Tests  32 passed (32)
+> vite build && node tools/notices.mjs
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 863ms
+> playwright test
+  ✓   1 tests/e2e/depth.spec.ts:3:1 › projects the rendered instance center onto the actual pointer target (6.3s)
+  ✓   2 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (12.1s)
+  ✓   3 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (4.3s)
+  ✓   4 tests/e2e/gate.spec.ts:3:1 › holds the actual outgoing stems until three releases, including across pause (7.7s)
+  ✓   5 tests/e2e/input.spec.ts:9:1 › pointer capture, cancel, blur, touch, mobile HUD (3.8s)
+  ✓   6 tests/e2e/input.spec.ts:29:1 › standard controller drives live UI and trigger, disconnect safe (2.4s)
+  ✓   7 tests/e2e/input.spec.ts:70:1 › touch cancel, multi-pointer and orientation never commit a volley (2.5s)
+  ✓   8 tests/e2e/input.spec.ts:92:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (2.6s)
+  ✓   9 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (1.2s)
+  ✓  10 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (4.1s)
+  ✓  11 tests/e2e/performance.spec.ts:37:1 › a second phrase can interrupt a scheduled run without deleting its own attack (2.3s)
+  ✓  12 tests/e2e/performance.spec.ts:54:1 › Studio Play keeps the guide, Playtest hands the melody to the player (4.6s)
+  ✓  13 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (14.1s)
+  ✓  14 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (7.1s)
+  14 passed (1.3m)
+
+Vitest --reporter=verbose
+idle lost 16 0 0 0 0 []
+ ✓ tests/gate.test.ts > requires separate manual hits and never charges from overdrive or a cancelled input 25ms
+ ✓ tests/gate.test.ts > repeats only the backing, preserves progress and resumes combat on a downbeat 73ms
+ ✓ tests/gate.test.ts > does not replay missed gates on seek or stop the guide, and never advances on timeout 24ms
+ ✓ tests/gate.test.ts > validates gate spacing, hit limits and safe v1 defaults 75ms
+low clear 176 319 0 4 86411 [ 1, 2, 3 ]
+ ✓ tests/carrier.test.ts > plays carrier / idle 82ms
+ ✓ tests/carrier.test.ts > plays carrier / low 258ms
+ ✓ tests/audio.test.ts > ships aligned independent sections with matching hashes 463ms
+normal clear 176 451 0 5 228669 [ 1, 2, 3 ]
+ ✓ tests/carrier.test.ts > plays carrier / normal 131ms
+ ✓ tests/audio.test.ts > plays in the destination harmony and bounds the bus 9ms
+high clear 176 447 0 8 236040 [ 1, 2, 3 ]
+ ✓ tests/carrier.test.ts > plays carrier / high 37ms
+ ✓ tests/carrier.test.ts > times out behind a closed core and restarts with clean state 15ms
+ ✓ tests/lead.test.ts > puts the printed leads on guide tracks and leaves the groove to the band 4ms
+ ✓ tests/lead.test.ts > plays the eight keys in capture order, with identical pitches for split gestures 8ms
+ ✓ tests/lead.test.ts > keeps a deliberate break in the sweep, caps rests and respects the authored note limit 1ms
+ ✓ tests/lead.test.ts > retunes across a chord boundary and chooses in-range multisamples in every section 102ms
+ ✓ tests/lead.test.ts > maps simultaneous captures to sixteenths with a bounded wait, independent of input device 11ms
+ ✓ tests/input.test.ts > same swept volley on mouse 41ms
+ ✓ tests/input.test.ts > same swept volley on touch 2ms
+ ✓ tests/input.test.ts > same swept volley on pad 1ms
+ ✓ tests/input.test.ts > checks eligibility at both ends, cancellation never shoots 2ms
+ ✓ tests/input.test.ts > maps letterboxing, assist, stick time, deadzone, edges, reconnect and hysteresis 1ms
+ ✓ tests/input.test.ts > replays identically at low fps, resolves damage, invincibility, form, drive, retry and both outcomes 44ms
+ ✓ tests/input.test.ts > sorts by first intersection, excludes fully hidden actors and keeps the nearest eight 1ms
+ ✓ tests/input.test.ts > holds RB/menu until a fresh edge and rejects a held RT after a reconnect 0ms
+ ✓ tests/space.test.ts > matches WebGL projection, even on a banked rail with steering and a changing lens 86ms
+ ✓ tests/space.test.ts > keeps fixed-size meshes and lets focal length alter both position and hit size 18ms
+ ✓ tests/space.test.ts > brings the same phrase forward from depth, then separates into upper and lower passes 5ms
+ ✓ tests/core.test.ts > has exact boundaries and lookahead grid 5ms
+ ✓ tests/core.test.ts > validates and migrates without mutation 40ms
+ ✓ tests/studio.test.ts > preserves contracts through undo and redo and reports stale tempo 24ms
+ ✓ tests/studio.test.ts > rejects missing links, executable data and non-local URLs 87ms
+ ✓ tests/studio.test.ts > bounds archives before decompression and rejects broken PCM 9ms
+
+ffprobe flight.mp4
+stream|codec_name=h264|avg_frame_rate=266500/18717|start_time=0.013000|duration=37.344000|nb_frames=533
+stream|codec_name=aac|avg_frame_rate=0/0|start_time=0.000000|duration=37.478000|nb_frames=1756

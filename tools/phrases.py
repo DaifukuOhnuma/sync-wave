@@ -23,9 +23,10 @@ for take in json.loads((root / "gestures.json").read_text()):
         interactivePeak=float(abs(part).max()), minNoteWindowPeak=min(strengths,default=None),
         minWaitMs=round(min(waits,default=0),2), maxWaitMs=round(max(waits,default=0),2)))
 for m in ["normal","low","high"]:
-    source = Path(f"work/lead-{m}")
+    source = Path(f"work/rail-{m}")
     row = json.loads((source / "soak.json").read_text())[0]
     assert row["name"] == m and row["metrics"]["result"] == "clear"
+    assert [g["hits"] for g in row["metrics"]["gates"]] == [3, 3, 4, 4, 5]
     report["runs"].append(row)
     for name in (["game","boss"] if m == "normal" else ["game"]):
         dest = "play-boss" if name == "boss" else f"play-{m}"

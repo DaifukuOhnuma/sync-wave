@@ -1,4 +1,6 @@
 // Capture the game's real Web Audio output plus WebGL and HUD at the end of each render.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 import { existsSync, writeFileSync } from "node:fs";
 const browser = await chromium.launch({
@@ -40,31 +42,117 @@ const record = await p.evaluate(async () => {
     ctx.drawImage(view.canvas, 0, 0, 960, 540);
     ctx.drawImage(view.hud, 0, 0, 960, 540);
   };
-  window.movie = { rec, done, game };
+  const log = [];
+  let last = "";
+  const state = () => {
+    const gate = game.gate;
+    const key = [game.song.name, gate?.hits, gate?.repeats, game.holding].join("/");
+    if (key === last) return;
+    last = key;
+    log.push({
+      time: game.time,
+      chart: game.tick / 3840,
+      section: game.song.id,
+      hits: gate?.hits,
+      hold: game.holding,
+      scheduledNext: [...score.scheduled].some((k) => k.endsWith(":cDrums16")),
+      master: score.mixer.peak("Master"),
+    });
+  };
+  setInterval(state, 40);
+  window.movie = { rec, done, game, log };
   rec.start();
   return game.time;
 });
-const wait = (ms) => p.waitForTimeout(ms);
-await wait(320);
-await p.mouse.move(168, 270);
-await p.mouse.down();
-for (let i = 0; i < 11; i++) {
-  await p.mouse.move(168 + 62 * i, 270);
-  await wait(62);
+const at = async (sec) => p.waitForFunction((t) => window.read().time >= t, sec);
+async function shot(name) {
+  await p.screenshot({ path: "docs/qa/m1/screens/" + name + ".png" });
 }
-await p.screenshot({ path: "docs/qa/m1/screens/locks.png" });
-await wait(160);
+await at(0.52);
+await shot("approach");
+await at(4.28);
+await shot("flyby");
+await at(5.05);
+await p.mouse.move(835, 188);
+await p.mouse.down();
+await p.mouse.move(126, 188, { steps: 8 });
+await shot("locks");
 await p.mouse.up();
-await wait(345);
-await p.screenshot({ path: "docs/qa/m1/screens/playing.png" });
-await wait(175);
+await p.waitForTimeout(280);
+await shot("playing");
+await at(8.12);
 await p.evaluate(() => window.pilot("normal"));
-await wait(8500);
+await at(21.4);
+await p.evaluate(() => window.pilot("idle"));
+await p.mouse.move(480, 248);
+await at(23.7);
+await shot("gate");
+await p.mouse.click(480, 248);
+await at(25.5);
+await p.mouse.click(480, 248);
+await at(30.3);
+await shot("hold");
+await at(31.95);
+await p.mouse.click(480, 248);
+await at(32.65);
+await shot("open");
+await at(34.8);
+await p.evaluate(() => window.pilot("normal"));
+await at(37.5);
 const result = await p.evaluate(async () => {
   const { rec, done, game } = window.movie;
   rec.stop();
-  return { data: await done, end: game.time, kills: game.kills, lock: game.maxLocks };
+  return {
+    data: await done,
+    end: game.time,
+    kills: game.kills,
+    lock: game.maxLocks,
+    log: window.movie.log,
+  };
 });
 writeFileSync("work/flight.webm", Buffer.from(result.data, "base64"));
 console.log({ start: record, end: result.end, kills: result.kills, locks: result.lock });
 await browser.close();
+const { data, ...metrics } = result;
+writeFileSync("docs/qa/m1/gate.json", JSON.stringify({ start: record, ...metrics }, null, 2) + "\n");
+assert.equal(result.lock, 8);
+assert(result.log.some((e) => e.hold && e.hits === 2 && !e.scheduledNext));
+assert(result.log.some((e) => e.hits === 3));
+assert(result.log.at(-1).section === "s1");
+execFileSync("ffmpeg", [
+  "-v",
+  "error",
+  "-y",
+  "-i",
+  "work/flight.webm",
+  "-c:v",
+  "libx264",
+  "-preset",
+  "fast",
+  "-crf",
+  "24",
+  "-pix_fmt",
+  "yuv420p",
+  "-c:a",
+  "aac",
+  "-b:a",
+  "192k",
+  "-movflags",
+  "+faststart",
+  "docs/qa/m1/flight.mp4",
+]);
+execFileSync("ffmpeg", [
+  "-v",
+  "error",
+  "-y",
+  "-i",
+  "work/flight.webm",
+  "-vn",
+  "-af",
+  "asetpts=N/SR/TB,atrim=start=21,asetpts=PTS-STARTPTS,volume=-1.5dB,afade=t=in:d=0.03",
+  "-c:a",
+  "libmp3lame",
+  "-b:a",
+  "224k",
+  "docs/qa/m1/listen/gate.mp3",
+]);

@@ -23,6 +23,9 @@
 <button data-take="sweep">なぞり弾き</button>
 <button data-take="part-sweep">演奏だけ</button>
 </nav>
+<h2>最初のゲート</h2>
+<p>白いコアを2回撃って待ち、最後の1回で開きます。3音目のあと、次の小節で伴奏が変わります。</p>
+<nav><button data-take="gate">ゲートの演奏</button>　<a href="../flight.mp4">冒頭から通過までを動画で見る</a></nav>
 <h2>Synchronize　 /　 2:15 から</h2>
 <p>操作密度を切り替えて、同じ位置の音を比較できます。旧版では主旋律が自動演奏されます。</p>
 <nav><button data-take="play-low">Low</button><button data-take="play-normal">Normal</button><button data-take="play-high">High</button><button data-take="game-normal">旧版 Normal</button></nav>
@@ -83,7 +86,7 @@ async function play(file, t, start = true) {
   }
 }
 const selected=new URLSearchParams(location.search).get('take')
-play(['rest','taps','sweep','part-sweep'].includes(selected)?selected:take, 0, false)
+play(['rest','taps','sweep','part-sweep','gate'].includes(selected)?selected:take, 0, false)
 for(const [i,t] of [0,30,75,135,195,240,300].entries()){
  const b=document.createElement('button')
  b.textContent=['Signal','Link','Transmission','Synchronize','Null Point','Guardian','Resonance'][i]

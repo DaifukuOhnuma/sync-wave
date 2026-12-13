@@ -52,6 +52,7 @@ for (const [name, command] of [
       local: score.bank.files.size,
       tracks: game.stage.tracks.length,
       cues: game.stage.events.length,
+      gateHits: game.section.map((s) => s.gateHits),
       at: game.tick,
       master: score.mixer.peak("Master"),
     };

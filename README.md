@@ -4,7 +4,7 @@
 
 音楽に参加するブラウザ向け3Dレールシューティング。AREA 01 — CARRIER の全176小節を飛び、敵をなぞって旋律を加えます。制作ツール **Sync-wave Studio** はゲームと同じタイムライン、音源、3D描画、戦闘処理を使います。
 
-[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[プレイ動画](docs/qa/m1/flight.mp4)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
+[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[プレイ動画](docs/qa/m1/flight.mp4)　[ゲートと奥行きの検証](docs/qa/m1/passage.md)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
 
 ### 冒頭の8体を弾く
 
