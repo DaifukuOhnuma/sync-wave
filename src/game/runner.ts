@@ -76,6 +76,7 @@ export class Runner {
   damages = 0;
   result: "" | "clear" | "lost" | "timeout" = "";
   victory = false;
+  victoryTick = Infinity;
   aim: Aim;
   ship = { x: 0, y: -0.69 };
   section;
@@ -394,6 +395,7 @@ export class Runner {
       this.effect({ x: 0, y: 0 }, "ring");
       this.phase = undefined;
       this.victory = this.cleared.size === this.bosses.length;
+      if (this.victory) this.victoryTick = this.playTick;
       this.respond(this.victory ? "victory" : "phase", [a], a.phase.phase);
       if (this.victory)
         for (const b of this.actors) {

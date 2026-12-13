@@ -1,6 +1,7 @@
 import * as T from "three";
 import { BAR, clamp, PPQ } from "../core/time";
 import type { Runner } from "../game/runner";
+import { passage } from "./resonance";
 import { ASPECT } from "../input/aim";
 
 const tau = Math.PI * 2;
@@ -60,7 +61,7 @@ export class Iris extends T.Group {
     this.visible = !!gate;
     if (!gate) return;
     const progress = clamp((g.railTick - gate.start) / (BAR * 4));
-    const exit = gate.ready ? clamp(1 - (gate.section.tick - g.railTick) / BAR) : 0;
+    const { exit } = passage(g);
     const open = gate.ready ? clamp(((g.playTick - gate.opened) / PPQ) * 1.8) : 0;
     const hit = Math.exp(-10 * (g.time - gate.lastHit));
     const beat = (1 - (g.playTick % PPQ) / PPQ) ** 3;

@@ -23,6 +23,13 @@ test("the lead waits for release and player order drives the actual Interactive 
   expect(idle).toEqual([8, 0, 0, 0, 0]);
   await page.mouse.up();
   await page.waitForFunction(() => Reflect.get(window, "qa")().score?.mixer.peak("Interactive") > 0.025);
+  // The moving wave uses exactly the sampler's onset. A queued note must
+  // not light the world even when the whole phrase is already scheduled.
+  await page.waitForFunction(() => {
+    const { view, game } = Reflect.get(window, "qa")();
+    const voices = view.field.lattice.song.voices;
+    return voices[7].x >= 0 && voices[7].y > 0 && game.playTick > 0;
+  });
   const notes = await page.evaluate(() => {
     const { score: s, game: g } = Reflect.get(window, "qa")();
     return [g.kills, g.volleys, s.strikes.map((n: { pitch: number }) => n.pitch)];
@@ -32,6 +39,7 @@ test("the lead waits for release and player order drives the actual Interactive 
   await page.getByRole("button", { name: "Resume" }).click();
   await page.waitForFunction(() => Reflect.get(window, "qa")().score?.mixer.peak("Master") > 0.001);
   expect(await page.evaluate(() => Reflect.get(window, "qa")().score.strikes.length)).toBe(0);
+  await page.waitForFunction(() => Reflect.get(window, "qa")().view.field.lattice.song.energy === 0);
 });
 
 test("a second phrase can interrupt a scheduled run without deleting its own attack", async ({

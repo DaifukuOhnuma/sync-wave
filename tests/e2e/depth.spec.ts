@@ -33,5 +33,19 @@ test("projects the rendered instance center onto the actual pointer target", asy
   expect(near.r).toBeGreaterThan(start.r);
   await page.mouse.click(near.x, near.y);
   expect(await page.evaluate(() => window.read().kills)).toBe(1);
+  // Force the reduced-cost render path and verify the live context.
+  const status = await page.evaluate(() => {
+    const { view, game, quality } = Reflect.get(window, "qa")();
+    const gl = view.gl.getContext();
+    const errors = [];
+    for (const level of [0, 2, 1]) {
+      quality.level = level;
+      view.resize();
+      view.draw(game);
+      errors.push(gl.getError());
+    }
+    return errors;
+  });
+  expect(status).toEqual([0, 0, 0]);
   expect(issues).toEqual([]);
 });

@@ -1,8 +1,11 @@
 import * as T from "three";
-import { random, PPQ } from "../core/time";
+import { random, PPQ, BAR, clamp } from "../core/time";
 import { scenes } from "../content/schema";
 import type { Runner } from "../game/runner";
 import { quality } from "./view";
+import { pose } from "../game/space";
+import { Lattice } from "./lattice";
+import type { Strike } from "../audio/lead";
 
 const halo = `
  varying vec2 vUv;
@@ -74,11 +77,11 @@ export class Field {
   rings = new T.Group();
   array = new T.Group();
   stars: T.Points;
-  gates: T.InstancedMesh;
-  pillars: T.InstancedMesh;
-  terrain: T.LineSegments;
-  scratch = new T.Object3D();
-  constructor(scene: T.Scene, rig: T.Group) {
+  lattice = new Lattice();
+  rig = new T.Group();
+  constructor(scene: T.Scene) {
+    const rig = this.rig;
+    scene.add(rig, this.lattice);
     const sky = new T.Mesh(
       new T.PlaneGeometry(2, 2),
       new T.ShaderMaterial({
@@ -177,40 +180,11 @@ export class Field {
       new T.MeshPhongMaterial({ color: 0x351532, emissive: 0x270f22, flatShading: true }),
     );
     this.array.add(core);
-    this.gates = new T.InstancedMesh(
-      new T.TorusGeometry(1, 0.003, 4, 40),
-      new T.MeshBasicMaterial({ ...neon }),
-      28,
-    );
-    this.pillars = new T.InstancedMesh(
-      new T.BoxGeometry(1, 1, 1),
-      new T.MeshPhongMaterial({ color: 0x0c1330, emissive: 0x050a21, flatShading: true }),
-      320,
-    );
-    // Background towers must never conceal an eligible lock.
-    this.pillars.renderOrder = -20;
-    (this.pillars.material as T.Material).depthWrite = false;
-    for (const m of [this.gates, this.pillars]) {
-      m.frustumCulled = false;
-      scene.add(m);
-    }
-    const lines: number[] = [];
-    const height = (i: number, j: number) =>
-      -15 +
-      Math.min(1, Math.max(0, (Math.abs(i) - 3) * 0.14)) *
-        (14 + 7 * Math.sin(i * 0.54 + j * 0.34) + 5 * Math.cos(j * 0.87 - i * 0.17));
-    for (let j = 0; j < 104; j++)
-      for (let i = -36; i < 36; i++) {
-        const pt = (i: number, j: number) => [i * 3, height(i, j), -j * 3];
-        lines.push(...pt(i, j), ...pt(i + 1, j), ...pt(i, j), ...pt(i, j + 1));
-      }
-    this.terrain = new T.LineSegments(
-      geometry(lines),
-      new T.LineBasicMaterial({ ...neon, color: 0x2050a1, opacity: 0.42 }),
-    );
-    scene.add(this.terrain);
   }
-  update(g: Runner, camera: T.PerspectiveCamera, title = false, level = 0) {
+  update(g: Runner, camera: T.PerspectiveCamera, title = false, level = 0, notes: Strike[] = []) {
+    this.rig.position.copy(camera.position);
+    this.rig.quaternion.copy(camera.quaternion);
+    this.lattice.visible = !title;
     const u = this.uniforms,
       sky = g.sky,
       mode = title ? -1 : scenes.indexOf(sky.scene),
@@ -231,12 +205,25 @@ export class Field {
     this.rings.scale.copy(this.orb.scale);
     this.rings.rotation.z = 0.34 + Math.sin(t * 0.24) * 0.12;
     if (!title) {
-      this.orb.position.multiplyScalar(14);
+      const bar = (g.railTick - sky.tick) / BAR;
+      if (mode === 4) {
+        // The carrier hangs off the port side of the route. Glide alongside
+        // its actual surface, then watch it disappear behind the camera.
+        const p = pose(g.camera, sky.tick + BAR * 13);
+        this.orb.position
+          .set(p.x - 70, p.y + 28, p.z)
+          .sub(camera.position)
+          .applyQuaternion(g.space.inverse);
+        this.orb.scale.setScalar(56 * clamp(bar / 2 + 0.2));
+      } else if (mode === 6) {
+        const ascent = clamp(bar / 15);
+        this.orb.position.set(16 - 49 * ascent, -9 + 61 * ascent, -156 + 47 * ascent);
+        this.orb.scale.setScalar(28 + 28 * ascent);
+      }
       this.rings.position.copy(this.orb.position);
-      this.orb.scale.multiplyScalar(14);
       this.rings.scale.copy(this.orb.scale);
     }
-    this.stars.position.z = (t * (title ? 0.13 : 1.2)) % 12;
+    this.stars.position.z = title ? (t * 0.13) % 12 : 0;
     this.stars.geometry.setDrawRange(
       0,
       ((title ? 1 : sky.particles) * [1800, 4100, 6400][quality.level]) | 0,
@@ -246,59 +233,14 @@ export class Field {
       if (m instanceof T.Points) m.visible = quality.level !== 0;
     }
     if (this.array.visible) {
-      this.array.position.set(0, 1, -48);
+      const entrance = clamp((g.railTick - sky.tick) / (BAR * 1.7));
+      this.array.position.set(0, 1, -48 - 66 * (1 - entrance) ** 2);
       this.array.scale.setScalar((10 + beat * 0.96) * (g.phase?.phase === 3 ? 0.79 : 1));
       for (const [i, m] of this.array.children.entries()) {
         m.rotation.set(t * (i % 2 ? 0.15 : 0.25), t * (i % 2 ? 0.34 : -0.13), i + t * 0.1);
         m.visible = i >= (g.phase?.phase ?? 1) - 1;
       }
     }
-    this.gates.visible = !title && [0, 1, 2, 3, 5].includes(mode);
-    this.pillars.visible = !title && [1, 2, 3, 5].includes(mode);
-    this.terrain.visible = !title && [0, 2, 4, 6].includes(mode);
-    if (title) return;
-    const m = this.scratch,
-      z = camera.position.z,
-      tint = u.tint.value;
-    // Wrap only after crossing the mesh; avoid a one-cell jump at each rail step.
-    this.terrain.position.z = 18 + Math.ceil(z / 192) * 192;
-    this.terrain.geometry.setDrawRange(
-      0,
-      quality.level === 0 ? 72 * 4 * (Math.floor((this.terrain.position.z - z) / 3) + 30) : Infinity,
-    );
-    this.terrain.position.y = camera.position.y;
-    const mat = this.terrain.material as T.LineBasicMaterial;
-    mat.color.copy(tint).multiplyScalar(0.5 + beat * 0.16);
-    this.gates.count = [11, 19, 28][quality.level];
-    const gate = this.gates.material as T.MeshBasicMaterial;
-    gate.color.copy(tint);
-    gate.opacity = 0.26 + beat * 0.16;
-    for (let i = 0; i < this.gates.count; i++) {
-      const n = Math.floor(-z / 12) + i;
-      m.position.set(8 * Math.sin(n * 0.35), camera.position.y - 2, -n * 12);
-      m.rotation.set(0.08 * Math.sin(n), 0.15 * Math.cos(n), n * 0.27 + t * 0.08);
-      const r = (mode === 3 ? 19 : 31) + Math.sin(n * 0.33 + t) * 3 + beat * 1.6 + level * 3;
-      m.scale.set(r, r * (mode === 2 ? 0.61 : 1), 1);
-      m.updateMatrix();
-      this.gates.setMatrixAt(i, m.matrix);
-    }
-    this.gates.instanceMatrix.needsUpdate = true;
-    this.pillars.count = [86, 190, 320][quality.level];
-    for (let i = 0; i < this.pillars.count; i++) {
-      const n = Math.floor(-z / 2.2) + i,
-        sign = n % 2 ? 1 : -1;
-      const a = n * 0.51 + t * 0.06,
-        r = 38 + 11 * Math.sin(n * 7);
-      m.position.set(
-        mode === 3 ? Math.cos(a) * r : sign * r,
-        mode === 3 ? Math.sin(a) * r : -13 + Math.sin(n * 4) * 10,
-        -n * 2.2,
-      );
-      m.rotation.set(mode === 2 ? 0.45 : 0, n, mode === 3 ? a : 0);
-      m.scale.set(0.7 + 4 * (1 + Math.sin(n)), mode === 3 ? 2 : 16 + 14 * (1 + Math.cos(n)), 3);
-      m.updateMatrix();
-      this.pillars.setMatrixAt(i, m.matrix);
-    }
-    this.pillars.instanceMatrix.needsUpdate = true;
+    if (!title) this.lattice.update(g, quality, level, notes, beat);
   }
 }

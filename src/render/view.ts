@@ -9,14 +9,18 @@ import type { Runner } from "../game/runner";
 export const quality = { level: 1, flash: true, motion: true, trails: true, rgb: true };
 import { Iris, gateHud } from "./iris";
 import { Field } from "./field";
+import { Glow } from "./glow";
+import { spectrum } from "./resonance";
 export class View {
   field: Field;
+  glow = new Glow();
   iris = new Iris();
   strikes: Strike[] = [];
   note = 0;
   level = 0;
   gl: T.WebGLRenderer;
   scene = new T.Scene();
+  world = new T.Scene();
   camera = new T.PerspectiveCamera(60, ASPECT, 0.1, 380);
   rig = new T.Group();
   fleet = new Fleet();
@@ -28,7 +32,8 @@ export class View {
   adapt(dt: number) {
     // Resize in small steps only after sustained pressure. Never skip input, audio or cues.
     const target = quality.level === 0 ? 33.4 : 16.8;
-    this.pressure = clamp(this.pressure + (dt > target * 1.35 ? 1 : -0.45), -280, 70);
+    const load = dt > target * 2.4 ? 4 : dt > target * 1.35 ? 1 : -0.45;
+    this.pressure = clamp((load > 0 ? Math.max(-28, this.pressure) : this.pressure) + load, -280, 70);
     if (this.pressure >= 69 && this.resolution > 0.66) {
       this.resolution = Math.max(0.65, this.resolution - 0.12);
       this.pressure = 0;
@@ -46,15 +51,17 @@ export class View {
   }
   dispose() {
     const resources = new Set<T.Material | T.BufferGeometry>();
-    this.scene.traverse((m) => {
-      if (m instanceof T.Mesh || m instanceof T.Line || m instanceof T.Points) {
-        resources.add(m.geometry);
-        for (const mat of Array.isArray(m.material) ? m.material : [m.material]) resources.add(mat);
-        if (m instanceof T.InstancedMesh) m.dispose();
-      }
-    });
+    for (const tree of [this.scene, this.world])
+      tree.traverse((m) => {
+        if (m instanceof T.Mesh || m instanceof T.Line || m instanceof T.Points) {
+          resources.add(m.geometry);
+          for (const mat of Array.isArray(m.material) ? m.material : [m.material]) resources.add(mat);
+          if (m instanceof T.InstancedMesh) m.dispose();
+        }
+      });
     for (const obj of resources) obj.dispose();
 
+    this.glow.dispose();
     this.gl.dispose();
   }
   ctx: CanvasRenderingContext2D;
@@ -69,7 +76,7 @@ export class View {
       powerPreference: "high-performance",
     });
     this.ctx = hud.getContext("2d")!;
-    this.scene.background = new T.Color("#030919");
+    this.gl.autoClear = false;
     this.scene.fog = new T.FogExp2(0x071530, 0.009);
     this.scene.add(this.camera);
     this.camera.add(this.rig);
@@ -77,7 +84,8 @@ export class View {
     const sun = new T.DirectionalLight(0xffffff, 3.7);
     sun.position.set(-4, 6, 2);
     this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.06));
-    this.field = new Field(this.scene, this.rig);
+    this.field = new Field(this.world);
+    this.world.add(sun.clone(), new T.HemisphereLight(0x9ddcff, 0x602f90, 1.06));
     this.rig.add(this.ship);
     const rim = new T.DirectionalLight(0xffb885, 1.4);
     rim.position.set(2, 0, -4);
@@ -132,6 +140,24 @@ export class View {
     this.camera.fov = g.space.fov;
     this.camera.updateProjectionMatrix();
   }
+  private render() {
+    // Let architecture self-occlude without ever occluding an eligible lock.
+    this.camera.updateMatrixWorld(true);
+    if (quality.level > 0 && this.field.lattice.visible)
+      this.glow.draw(
+        this.gl,
+        this.world,
+        this.camera,
+        this.resolution >= 0.8 ? quality.level : 0,
+        quality.flash,
+      );
+    else {
+      this.gl.clear();
+      this.gl.render(this.world, this.camera);
+      this.gl.clearDepth();
+    }
+    this.gl.render(this.scene, this.camera);
+  }
   title(g: Runner) {
     this.iris.visible = false;
     this.ship.visible = false;
@@ -142,7 +168,7 @@ export class View {
     this.camera.fov = 55;
     this.camera.updateProjectionMatrix();
     this.field.update(g, this.camera, true);
-    this.gl.render(this.scene, this.camera);
+    this.render();
     this.ctx.clearRect(0, 0, 1600, 900);
   }
   draw(g: Runner) {
@@ -151,7 +177,7 @@ export class View {
       m.visible = i < 3 + g.form * 2;
     });
     this.pose(g);
-    this.field.update(g, this.camera, false, this.level);
+    this.field.update(g, this.camera, false, this.level, this.strikes);
     const k = Math.tan((this.camera.fov * Math.PI) / 360);
     this.iris.update(g, k, quality.motion);
     const place = (m: T.Object3D, p: Point, z: number, r: number) => {
@@ -167,7 +193,7 @@ export class View {
     this.arcs.draw(g, quality.flash, quality.trails);
     this.gl.info.autoReset = false;
     this.gl.info.reset();
-    this.gl.render(this.scene, this.camera);
+    this.render();
     this.overlay(g);
   }
   overlay(g: Runner) {
@@ -298,16 +324,7 @@ export class View {
     let prev: Strike | undefined;
     for (const n of this.strikes) {
       const elapsed = (g.playTick - n.tick) / 960;
-      const color = [
-        "#5cf4f0",
-        "#62faff",
-        "#8adfff",
-        "#a4afff",
-        "#c9a6ff",
-        "#ffa7e6",
-        "#ffbf9c",
-        "#ffe187",
-      ][n.degree];
+      const color = spectrum[n.degree];
       const [x, y] = xy(n);
       if (elapsed < 0.82) {
         const u = clamp(elapsed / 0.82);
