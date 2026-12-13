@@ -113,6 +113,17 @@ export class Runner {
     this.frames = Math.floor(this.clock.seconds(start) / step);
     this.time = this.frames * step;
     this.tick = start;
+    // A seek restores still-travelling formations with full HP. Old attacks do not follow the player.
+    if (start > 0)
+      for (const wave of lane(stage, "spawn")) {
+        for (let i = 0; i < wave.count; i++) {
+          const born = wave.tick + wave.interval * i;
+          if (born < start && start - born < wave.duration) {
+            const a = this.add(wave, i);
+            a.shot = start - born >= wave.duration * 0.55;
+          }
+        }
+      }
     while (this.queue[this.cursor]?.tick < start) this.cursor++;
     for (const boss of this.bosses)
       if (boss.deadline <= start || this.bosses.some((b) => b.tick <= start && b.tick > boss.tick))

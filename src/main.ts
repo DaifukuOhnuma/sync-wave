@@ -145,6 +145,11 @@ function result() {
   );
 }
 function failure(e: unknown) {
+  if (preview) {
+    editor?.restore();
+    notify(e);
+    return;
+  }
   halt();
   mode = "info";
   sheet(
@@ -250,9 +255,34 @@ function go(k: string) {
       "Stage Select",
       button("start", "01　CARRIER　　 05:30", "primary") +
         "<p>128 BPM　 /　 D MINOR　 /　 176 BARS</p>" +
+        button("open-stage", "Open .syncstage") +
+        '<input id="cartridge" type="file" hidden accept=".syncstage,.zip">' +
         button("studio", "Studio") +
         button("home", "Back"),
     );
+  }
+  if (k === "open-stage") {
+    const input = el<HTMLInputElement>("cartridge");
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const { unpack } = await import("./studio/io");
+        const data = await unpack(file);
+        if (!input.isConnected) return;
+        stage = data.stage;
+        mix = data.mix;
+        files = data.files;
+        sheet(
+          "LOCAL STAGE",
+          esc(stage.name),
+          button("start", "Start", "primary") + button("home", "Back"),
+        );
+      } catch (e) {
+        notify(e);
+      }
+    };
+    input.click();
   }
   if (k === "credits") {
     mode = "info";
@@ -264,11 +294,48 @@ function go(k: string) {
     );
   }
   if (k === "return") editor?.restore();
-  if (k === "studio") notify("Studio");
+  if (k === "studio") {
+    Promise.all([load(), import("./studio/studio")])
+      .then(([, module]) => {
+        halt();
+        mode = "studio";
+        show("");
+        pilot = undefined;
+        editor = new module.Studio({
+          screen: screenBox,
+          original,
+          audio,
+          home,
+          pause() {
+            halt();
+            mode = "studio";
+            show("");
+            testing = false;
+            preview = false;
+          },
+          render(g) {
+            game = g;
+            view.resize();
+            render(g);
+          },
+          play(s, tick, test) {
+            stage = s.stage;
+            files = s.files;
+            mix = s.mix;
+            testing = test;
+            preview = !test;
+            view.resize();
+            void start(tick);
+          },
+          notify,
+        });
+      })
+      .catch(notify);
+  }
 }
 function menu(k: string) {
   if (mode === "studio" || preview) return;
-  const items = Array.from(page.querySelectorAll<HTMLElement>("button,input,select"));
+  const items = Array.from(page.querySelectorAll<HTMLElement>("button,input:not([hidden]),select"));
   const i = items.indexOf(document.activeElement as HTMLElement),
     item = items[i];
   if (k === "ok") (item ?? items[0])?.click();
@@ -322,7 +389,13 @@ canvas.addEventListener("webglcontextrestored", () => {
   view.resize();
   notify("描画を復旧しました");
 });
-new ResizeObserver(() => view.resize()).observe(screenBox);
+new ResizeObserver(() => {
+  view.resize();
+  if (mode === "studio") render(game);
+}).observe(screenBox);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && preview) pause();
+});
 function render(g: Runner) {
   view.level = score?.mixer.peak("Music") ?? 0;
   view.note = score

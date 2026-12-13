@@ -1,0 +1,23 @@
+# Sync-wave Studio で1面作る
+
+PC の横幅 1280 px 以上を推奨。タイトルの Studio を押すと CARRIER の編集用コピーが開きます。左上の Sync-wave Studio でタイトルへ戻ります。Copy AREA 01 は常に原本を複製し、New は 24 小節の空セッション、Relay 45s は [持ち運べる作例](qa/m1/Relay.syncstage) と同じ構成を生成します。
+
+## 45 秒の制作例
+
+1. New を選び Inspector の Name に曲名、Bars に 24、BPM に 128。4/4 固定です。短縮すると末尾の範囲外データを切り詰めるため、意図しない変更は Undo で戻してください。
+2. [Workshop.wav](../public/audio/Workshop.wav) を保存し、Bar 1 で Import WAV。音源の単体試聴は Library の ▷。クリップを選び、Loop をオン、Length を 92160 ticks にします。2 小節のリズムが 12 回繰り返されます。頭・末尾を数 ms フェードし、音量を Mixer で調整します。
+3. Bar 1 で + Enemies、Family と Role を Pulse に、Count を 8 にします。Bar 5 で同様に Shard と Wave、Bar 11 で Orbit と Ring を置きます。Family は形と動き、Role は演奏音色です。Attack の bolt は迎撃、beam は横移動。左のプリセットをドラッグして直接置くこともできます。
+4. Bar 9 で + Camera、FOV 70、Yaw 5、Z −144、+ Visual FX の Scene を Transmission に。+ Harmony を加え Bbmaj7、Bass 34、MIDI notes に `62,65,69,70`。ステム自体の調は外部 DAW で合わせます。Bar 17 の + Boss は衛星テンプレート。必要なら部位数 Parts と必須数 Required を調整します。部位を減らす場合は先に Required を下げます。
+5. 横スクロール、Zoom、Snap を使い、クリップ本体をドラッグして移動、右端で長さを変更。先頭側のカットは Offset 秒で指定。クリックで Inspector が切り替わります。Bar 入力やルーラーでシーク。Loop 1 — 5 なら最初の 4 小節を試聴。範囲リピートは停止・再予約する確認用で、クリップのサンプルループには Loop in / out を使います。
+6. Play は戦闘を眺めるプレビュー、Playtest はカーソルからの実プレイ。途中再生では移動中の編隊を復元し、耐久と残部位は初期状態、過去の攻撃・スコアは持ち越しません。Esc → Return to Studio で戻ります。全体の難易度を確かめるときは Stop → Playtest。
+7. Save は同じ名前のローカルスロットに保存、Load はスロット一覧。変更は 700 ms 後に Autosave 1 枠へ保存。サイトデータの消去、容量制限、別オリジンでは利用できなくなることがあります。区切りごとに **Export** でバックアップします。別ブラウザの Studio → Import で編集を再開するか、Stage Select → Open .syncstage → Start で直接遊べます。外部サーバーへの WAV 送信はありません。
+
+## Studio One 等から持ち込む
+
+- 4/4 の同一 BPM、全トラック同じ範囲、マスター処理の重複を避けてパート別に WAV 書き出し。頭の無音は保持。推奨は stereo 48 kHz 24 bit。44.1 / 48 kHz、1 / 2 ch、PCM 16・24・32 bit / float32、1 本 80 MiB、360 秒まで。8 小節なら 128 BPM で 720000 フレームです。
+- 例として 1 小節目から Kick、Bass、Pad を複数選択すると同じ開始位置に別トラックができます。後続の素材は Library の＋で配置後、目的のトラックへドラッグ。既存の素材を差し替える場合はクリップ → Edit audio asset → Replace WAV。元の長さを維持するため短い素材には警告が出ます。素材 BPM・拍数・ループ範囲・Root は Inspector で確認。速度やピッチを自動で変えません。
+- ループ素材の残響は DAW で前へ折り返すか、別のテールトラックを用意。ループ終端は排他。CARRIER の配信素材は次の 20 ms までを含み、次の素材とクロスフェードします。通常の差し替え WAV にはこの余白を含めず、フェード時間を素材に合わせ直します。
+- Mixer の M / S はミュート / ソロ、Send は付点8分のディレイと残響へ送ります。Interactive / SFX / UI / Music / Master のバスを含みます。Meter は直近の解析窓のピークです。録音・VST ホスト・可変拍子・汎用タイムストレッチ・共同編集は対象外です。
+
+編集欄以外では Space で再生 / 一時停止、Ctrl または ⌘ と S / Z / Shift+Z / D で保存・Undo・Redo・複製、Delete で削除。編集履歴は最大40回です。
+

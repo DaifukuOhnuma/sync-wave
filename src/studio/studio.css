@@ -1,0 +1,455 @@
+.desk {
+  --border: #273549;
+  --panel: #101823;
+  --ink: #c6d5e9;
+  position: fixed;
+  inset: 0;
+  background: #070e18;
+  color: var(--ink);
+  font: 500 13px var(--sans);
+  display: grid;
+  grid-template-rows: 50px 46px 43fr 39px 36fr 26px;
+  min-width: 970px;
+  min-height: 590px;
+  z-index: 5;
+  overflow: auto;
+  scrollbar-color: #35455e #0b121d;
+  scrollbar-width: thin;
+}
+.desk[hidden],
+.desk [hidden] {
+  display: none !important;
+}
+.desk button,
+.desk input,
+.desk select {
+  background: #182435;
+  color: var(--ink);
+  font-size: 12px;
+  padding: 5px 9px;
+  border: 1px solid #304159;
+  border-radius: 4px;
+  min-width: 0;
+  outline-offset: 1px;
+}
+.desk button:hover,
+.desk button:focus-visible,
+.desk .selected button,
+.desk .selected,
+.desk button.accent {
+  background: #123f48;
+  color: #76fff1;
+  border-color: #408587;
+}
+.desk .accent:hover {
+  background: var(--ice);
+  color: #051024;
+}
+.desk input,
+.desk select {
+  font: 12px var(--mono);
+  background: #0a111b;
+  padding: 4px;
+  max-width: 100%;
+}
+.desk input:focus,
+.desk select:focus {
+  outline: 1px solid var(--ice);
+}
+.desk input[type="checkbox"] {
+  vertical-align: middle;
+}
+.desk input[type="range"] {
+  height: 16px;
+  padding: 0;
+}
+.desk h3,
+.desk summary,
+.editbar b {
+  color: #e2ecff;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.135em;
+}
+.desk h3 {
+  margin: 0 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.desk h3 span {
+  font: 11px var(--mono);
+  color: #7cc5cc;
+}
+.desk h3:not(:first-child) {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+  margin-top: 14px;
+}
+.topstrip,
+.transport,
+.editbar,
+#status {
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.topstrip {
+  background: #0a111c;
+}
+.desk i {
+  flex: 1;
+}
+.desk .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: bold 17px var(--sans);
+  background: none;
+  border: none;
+  padding: 0;
+  color: #fff;
+}
+.wordmark svg {
+  color: var(--ice);
+  width: 32px;
+  margin-right: 5px;
+}
+.wordmark em {
+  color: #68f7f3;
+  font-style: normal;
+}
+#dirty,
+#summary {
+  font: 11px var(--mono);
+  color: #93a4bb;
+}
+#bbt {
+  color: var(--ice);
+  font: 15px var(--mono);
+  margin: 0 10px;
+  min-width: 88px;
+}
+.transport input[type="number"] {
+  width: 53px;
+}
+.transport label,
+.editbar label {
+  font: 11px var(--mono);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.transport [data-act="test"] {
+  background: var(--ice);
+  color: #042930;
+  font-weight: bold;
+  padding-inline: 16px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(204px, 19%, 294px) minmax(0, 1fr) clamp(250px, 22%, 330px);
+  min-height: 0;
+}
+.panel {
+  background: var(--panel);
+  overflow: auto;
+  padding: 14px;
+  border-right: 1px solid var(--border);
+}
+#inspector {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+.desk details {
+  margin: 7px 0;
+}
+.desk summary {
+  font-size: 10px;
+  color: #a7b9d1;
+  padding: 7px 2px;
+  cursor: pointer;
+}
+.desk .wide {
+  width: 100%;
+  padding: 7px;
+  margin-bottom: 6px;
+  text-align: left;
+}
+.tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.desk .drag {
+  font-size: 11px;
+  padding: 4px 7px;
+  cursor: grab;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.asset {
+  display: grid;
+  grid-template-columns: 30px 1fr 30px;
+  border-bottom: 1px solid #243041;
+}
+.asset button {
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+.asset button:first-child {
+  color: var(--ice);
+}
+.viewport {
+  position: relative;
+  background: #050911;
+  min-height: 0;
+  overflow: hidden;
+}
+#monitor {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+#monitor #screen {
+  width: min(100cqw, 177.777cqh);
+}
+#inspector label {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  align-items: center;
+  margin: 5px 0;
+  font-size: 12px;
+}
+#inspector label span {
+  text-transform: capitalize;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#inspector input[type="checkbox"] {
+  justify-self: start;
+}
+#inspector p {
+  font: 11px var(--mono);
+}
+.wave {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wave.large {
+  height: 72px;
+  background: #091523;
+  color: #42e4de;
+}
+#meters {
+  position: absolute;
+  inset: 0;
+  background: #0b141ff5;
+  padding: 9px;
+  overflow: auto;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  border-bottom: 1px solid var(--border);
+  font: 11px var(--mono);
+}
+.strip strong {
+  width: 86px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.strip label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.strip input[type="range"] {
+  width: 6vw;
+}
+.strip meter {
+  flex: 1;
+  min-width: 36px;
+}
+.editbar {
+  background: #142031;
+  border-top: 1px solid var(--border);
+}
+#timeline {
+  overflow: auto;
+  min-height: 0;
+  user-select: none;
+}
+.roll {
+  position: relative;
+  min-height: 100%;
+  background:
+    repeating-linear-gradient(to right, #536c8e44 0 1px, transparent 1px var(--bar)),
+    repeating-linear-gradient(to right, #536c8e1c 0 1px, transparent 1px calc(var(--bar) / 4));
+  background-position: 128px;
+}
+.lane {
+  height: 33px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  --tone: #66dfd4;
+}
+.lane:nth-child(2n) {
+  background: #385b8811;
+}
+.lane > b {
+  background: #121d2b;
+  border-right: 1px solid #344861;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  width: 128px;
+  height: 100%;
+  line-height: 32px;
+  font-size: 12px;
+  padding-left: 12px;
+  color: #dae7f7;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lane > b::before {
+  content: "";
+  display: inline-block;
+  border-left: 3px solid var(--tone);
+  height: 10px;
+  margin-right: 9px;
+}
+.ruler {
+  position: sticky;
+  top: 0;
+  height: 27px;
+  z-index: 4;
+  background: #101a28;
+}
+.ruler span {
+  font: 11px var(--mono);
+  line-height: 24px;
+  padding-left: 5px;
+  border-left: 1px solid #394764;
+}
+.spawn {
+  --tone: #ff996e;
+}
+.camera {
+  --tone: #70adf8;
+}
+.visual {
+  --tone: #e087ff;
+}
+.section {
+  --tone: #93b0ff;
+}
+.harmony {
+  --tone: #b896ff;
+}
+.boss {
+  --tone: #ff697d;
+}
+.gameplay {
+  --tone: #f9cf69;
+}
+.music:nth-child(3n) {
+  --tone: #64b4ff;
+}
+.music:nth-child(3n + 1) {
+  --tone: #80dac0;
+}
+.cue {
+  position: absolute;
+  height: 28px;
+  line-height: 26px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tone) 19%, #081924);
+  border: 1px solid color-mix(in srgb, var(--tone) 42%, #071920);
+  border-radius: 3px;
+  color: var(--tone);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+}
+.cue:hover,
+.cue.selected {
+  border-color: var(--tone);
+  box-shadow: inset 0 0 0 1px var(--tone);
+  z-index: 2;
+}
+.cue span {
+  position: relative;
+  padding: 0 7px;
+  pointer-events: none;
+}
+.cue svg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.64;
+  pointer-events: none;
+}
+.music .cue span {
+  background: #0c1628ab;
+  color: white;
+  font: 10px var(--mono);
+  padding: 2px 4px;
+}
+.cue u {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 9px;
+  background: #eaf7ff22;
+  cursor: ew-resize;
+}
+#playhead {
+  position: absolute;
+  width: 1px;
+  top: 0;
+  bottom: 0;
+  background: #fff3b2;
+  z-index: 5;
+  pointer-events: none;
+}
+#playhead:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top: 10px solid #fff3b2;
+}
+#status {
+  font: 11px var(--mono);
+  border-top: 1px solid var(--border);
+  color: #a4bed4;
+}
+@media (max-width: 970px) {
+  #app:has(.desk:not([hidden])) {
+    display: block;
+    overflow: auto;
+  }
+  .desk {
+    position: relative;
+    width: 1000px;
+    height: 690px;
+  }
+}
