@@ -57,6 +57,10 @@ const record = await p.evaluate(async () => {
       hold: game.holding,
       scheduledNext: [...score.scheduled].some((k) => k.endsWith(":cDrums16")),
       master: score.mixer.peak("Master"),
+      arrival: gate?.ready ? game.clock.seconds(game.route.arrival(gate)) : null,
+      swells: [...score.scheduled].filter((k) => k.startsWith("swell:")).length,
+      charge: view.field.lattice.crossing.charge,
+      rush: view.field.lattice.crossing.rush,
     });
   };
   setInterval(state, 40);
@@ -125,6 +129,8 @@ assert.equal(result.lock, 8);
 assert(result.log.some((e) => e.hold && e.hits === 2 && !e.scheduledNext));
 assert(result.log.some((e) => e.hits === 3));
 assert(result.log.at(-1).section === "s1");
+assert.equal(result.log.at(-1).swells, 2);
+assert(result.log.filter((e) => e.hold && e.hits < 3).every((e) => e.rush === 0 && e.swells === 0));
 execFileSync("ffmpeg", [
   "-v",
   "error",
@@ -136,7 +142,7 @@ execFileSync("ffmpeg", [
   "-preset",
   "fast",
   "-crf",
-  "24",
+  "26",
   "-pix_fmt",
   "yuv420p",
   "-c:a",

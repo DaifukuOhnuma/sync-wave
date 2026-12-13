@@ -4,9 +4,13 @@
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
 
+## ゲート前後の演出
+
+[2つのゲートの再描画と実音声 · 19秒](crossings.mp4)　[5か所のタイミング・通し記録・入力確認](crossings.md)　[最新のテスト抜粋](crossing-tests.txt)　[通し試遊](crossing-run.json)
+
 ## 演奏と空間
 
-[飛行経路と10地点の静止画](immersion.md)　[9場面の抜粋](reel.mp4)　[最新の通し試遊](immersion-run.json)　[テスト抜粋](immersion-tests.txt)
+[飛行経路と10地点の静止画](immersion.md)　[9場面の抜粋](reel.mp4)　[前回の通し試遊](immersion-run.json)　[テスト抜粋](immersion-tests.txt)
 
 ## ゲートと奥行き
 

@@ -4,13 +4,15 @@
 
 音楽に参加するブラウザ向け3Dレールシューティング。AREA 01 — CARRIER の全176小節を飛び、敵をなぞって旋律を加えます。制作ツール **Sync-wave Studio** はゲームと同じタイムライン、音源、3D描画、戦闘処理を使います。
 
-[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[全7区間の映像](docs/qa/m1/reel.mp4)　[演奏と空間の検証](docs/qa/m1/immersion.md)　[冒頭の連続プレイ](docs/qa/m1/flight.mp4)　[ゲートと奥行きの検証](docs/qa/m1/passage.md)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
+[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[ゲートの通過を聴く・見る · 19秒](docs/qa/m1/crossings.mp4)　[全7区間の映像](docs/qa/m1/reel.mp4)　[演奏と空間の検証](docs/qa/m1/immersion.md)　[冒頭の連続プレイ](docs/qa/m1/flight.mp4)　[ゲートと奥行きの検証](docs/qa/m1/passage.md)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
 
 ### 冒頭の8体を弾く
 
 まず一列を左から右へなぞって離し、次の列では右から左へ。次に1体ずつ、好きな間隔で離してみてください。戦闘中の主旋律は捕捉順と離すタイミングで決まります。両手を休めると伴奏が残ります。弾いた音の順に、周囲の柱や光の帯にも同じ色が走ります。
 
 約22.5秒で白いコアを囲むゲートが出ます。中心を狙って「押す → 離す」を3回。1回ずつ羽根が点灯し、次の区間が開きます。途中でやめると直前の伴奏が続きます。4小節の猶予を過ぎたら Retry gate から再挑戦できます。
+
+コアの打数に合わせて周囲の格子が狭まり、最後の小節で粒子と逆再生した音が加速します。切り替わる拍で背景のブラーが最大になり、次の景色が見えてきます。強い光や動きが気になる場合は Settings の flash、motion、trails、rgb で軽減できます。[ゲートのタイミングと検証結果](docs/qa/m1/crossings.md)
 
 [無操作](docs/qa/m1/listen/rest.mp3) · [1体ずつ](docs/qa/m1/listen/taps.mp3) · [なぞり弾き](docs/qa/m1/listen/sweep.mp3) · [演奏トラックだけ](docs/qa/m1/listen/part-sweep.mp3) · [比較の記録](docs/qa/m1/playing.md)
 
@@ -41,7 +43,7 @@ npm run dev
 |OVERDRIVE|右クリック / Space|RB / R1|OD ボタン|
 |ポーズ|Esc|Menu / Options|Ⅱ ボタン|
 
-冒頭の列を横切ると最大8体を捕捉。離すと即座に発射し、楽音が次の16分音符に、編曲が小節に同期します。キャンセル時は発射しません。赤い弾は迎撃し、赤い帯は照準を左右へ移動して回避します。連続撃破で FORM を上げ、ゲージ満タンで OVERDRIVE。4分からの PHASE ARRAY は外周、内殻、コアの順に5分までに撃破してください。
+冒頭の列を横切ると最大8体を捕捉。同じ敵や同じボス部位には1回の長押しにつき1ロックです。耐久2の敵を通常射撃で倒すには2回に分けて撃ちます。離すと即座に発射し、楽音が次の16分音符に、編曲が小節に同期します。キャンセル時は発射しません。赤い弾は迎撃し、赤い帯は照準を左右へ移動して回避します。連続撃破で FORM を上げ、ゲージ満タンで OVERDRIVE。4分からの PHASE ARRAY は外周、内殻、コアの順に5分までに撃破してください。
 
 ## ステージを作る
 

@@ -1,0 +1,71 @@
+[
+  {
+    "device": "mouse",
+    "target": "wave161280-0",
+    "elapsed": 0.9312500000000057,
+    "locks": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "hp": [
+      2,
+      1,
+      0
+    ],
+    "volleysBeforeRelease": 0,
+    "volleys": 2
+  },
+  {
+    "device": "touch",
+    "target": "wave161280-0",
+    "elapsed": 0.9312500000000057,
+    "locks": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "hp": [
+      2,
+      1,
+      0
+    ],
+    "volleysBeforeRelease": 0,
+    "volleys": 2
+  },
+  {
+    "device": "pad",
+    "target": "wave161280-0",
+    "elapsed": 0.9312500000000057,
+    "locks": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "hp": [
+      2,
+      1,
+      0
+    ],
+    "volleysBeforeRelease": 0,
+    "volleys": 2
+  }
+]

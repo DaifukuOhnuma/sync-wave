@@ -1,4 +1,4 @@
-// Short chapter excerpts with live master audio and normal controller simulation.
+// Short chapter excerpts with live master audio and the normal/high test pilots.
 // Each clip runs in real time, starting with a seek. No pitch or time changes.
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 const root = "work/reel";
 mkdirSync(root, { recursive: true });
-const cuts = [1, 14, 25, 49, 80, 110, 126, 148, 163];
+const cuts = [1, 14, 25, 38, 70, 102, 110, 126, 163];
 if (!process.argv.includes("--encode")) {
   const browser = await chromium.launch({
     executablePath: existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined,
@@ -25,7 +25,7 @@ if (!process.argv.includes("--encode")) {
     await page.waitForFunction(() => window.qa().mode === "play");
     for (const bar of cuts) {
       const { data, ...row } = await page.evaluate(async (b) => {
-        window.pilot("normal");
+        window.pilot([38, 70, 102, 126].includes(b) ? "high" : "normal");
         await window.seek(b);
         const { view, score, game } = window.qa();
         const layer = document.createElement("canvas");
@@ -46,7 +46,10 @@ if (!process.argv.includes("--encode")) {
         rec.ondataavailable = (e) => chunks.push(e.data);
         const start = game.time;
         return new Promise((resolve) => {
-          let before = 0;
+          let before = 0,
+            peak = 0,
+            peakTime = 0;
+          const envelope = [];
           rec.onstop = () => {
             stream.getTracks().forEach((t) => t.stop());
             score.mixer.out.disconnect(dest);
@@ -57,6 +60,10 @@ if (!process.argv.includes("--encode")) {
                 from: start,
                 to: game.time,
                 frames: before,
+                peak,
+                peakTime,
+                envelope,
+                sweeps: [...score.scheduled].filter((k) => k.startsWith("swell:")).length,
                 kills: game.kills,
                 endScene: game.sky.scene,
                 won: game.victory,
@@ -66,6 +73,14 @@ if (!process.argv.includes("--encode")) {
           };
           view.draw = (g) => {
             base(g);
+            const { charge, rush } = view.field.lattice.crossing;
+            if (rush > peak) {
+              peak = rush;
+              peakTime = g.time;
+            }
+            if (!envelope.length || g.time - envelope.at(-1)[0] >= 0.23) {
+              envelope.push([g.time, g.gate?.hits ?? 0, charge, rush].map((x) => +x.toFixed(4)));
+            }
             c.drawImage(view.canvas, 0, 0, 848, 476);
             c.drawImage(view.hud, 0, 0, 848, 476);
             if (!before++) rec.start();
@@ -77,9 +92,14 @@ if (!process.argv.includes("--encode")) {
         });
       }, bar);
       log.push(row);
-      console.log(row);
+      console.log(row.bar, row.endScene, row.peak, row.peakTime, row.sweeps, row.frames);
       writeFileSync(root + "/" + bar + ".webm", Buffer.from(data, "base64"));
       assert(row.frames > 8);
+      if ([14, 38, 70, 102, 126].includes(bar)) {
+        assert(row.peak > 0.8);
+        assert.equal(row.sweeps, 2);
+        assert(Math.abs(row.peakTime - (bar + 2) * 1.875) < 0.21);
+      }
     }
     assert.deepEqual(issues, []);
   } finally {
@@ -114,7 +134,7 @@ execFileSync("ffmpeg", [
   "-preset",
   "fast",
   "-crf",
-  "26",
+  "27",
   "-r",
   "24",
   "-pix_fmt",

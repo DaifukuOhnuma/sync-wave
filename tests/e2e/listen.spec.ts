@@ -30,6 +30,10 @@ test("seeks to a chapter and switches browser recordings at the same time", asyn
     "href",
     "../reel.mp4",
   );
+  await expect(page.getByRole("link", { name: /2つのゲートを音付きで見る/ })).toHaveAttribute(
+    "href",
+    "../crossings.mp4",
+  );
   await play("Synchronize", 135, 330);
   await play("Low", 0, 45);
   await audio.evaluate((el: HTMLAudioElement) => {

@@ -63,10 +63,10 @@
   },
   "gate.mp3": {
     "seconds": 16.2,
-    "LUFS": -19.2,
-    "LRA": 8.8,
-    "dBTP": -3.7,
-    "sample_dBFS": -3.75,
+    "LUFS": -19.0,
+    "LRA": 9.1,
+    "dBTP": -3.8,
+    "sample_dBFS": -3.76,
     "clipped": 0,
     "silent_half_seconds": 0
   },
