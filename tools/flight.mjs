@@ -60,7 +60,7 @@ const record = await p.evaluate(async () => {
     });
   };
   setInterval(state, 40);
-  window.movie = { rec, done, game, log };
+  window.movie = { rec, done, game, log, frames: window.qa().frames };
   rec.start();
   return game.time;
 });
@@ -72,10 +72,11 @@ await at(0.52);
 await shot("approach");
 await at(4.28);
 await shot("flyby");
-await at(5.05);
+await at(4.84);
 await p.mouse.move(835, 188);
 await p.mouse.down();
-await p.mouse.move(126, 188, { steps: 8 });
+await p.mouse.move(126, 188);
+const second = await p.evaluate(() => window.read().aim.locks.length);
 await shot("locks");
 await p.mouse.up();
 await p.waitForTimeout(280);
@@ -107,6 +108,7 @@ const result = await p.evaluate(async () => {
     end: game.time,
     kills: game.kills,
     lock: game.maxLocks,
+    rendered: window.movie.frames.length,
     log: window.movie.log,
   };
 });
@@ -114,7 +116,11 @@ writeFileSync("work/flight.webm", Buffer.from(result.data, "base64"));
 console.log({ start: record, end: result.end, kills: result.kills, locks: result.lock });
 await browser.close();
 const { data, ...metrics } = result;
-writeFileSync("docs/qa/m1/gate.json", JSON.stringify({ start: record, ...metrics }, null, 2) + "\n");
+assert.equal(second, 8, "eight reverse-sweep locks on the second line");
+writeFileSync(
+  "docs/qa/m1/gate.json",
+  JSON.stringify({ start: record, second, ...metrics }, null, 2) + "\n",
+);
 assert.equal(result.lock, 8);
 assert(result.log.some((e) => e.hold && e.hits === 2 && !e.scheduledNext));
 assert(result.log.some((e) => e.hits === 3));

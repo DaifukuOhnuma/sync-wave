@@ -1,0 +1,102 @@
+[
+  {
+    "name": "arcade",
+    "scene": "Signal",
+    "bar": 0.56,
+    "peak": 0.14285597205162048,
+    "quality": 1,
+    "calls": 13,
+    "panels": 178,
+    "glError": 0
+  },
+  {
+    "name": "bridge",
+    "scene": "Signal",
+    "bar": 8.097777777777777,
+    "peak": 0.3389904797077179,
+    "quality": 1,
+    "calls": 14,
+    "panels": 274,
+    "glError": 0
+  },
+  {
+    "name": "vertical",
+    "scene": "Link",
+    "bar": 21.662222222222223,
+    "peak": 0.46696245670318604,
+    "quality": 1,
+    "calls": 13,
+    "panels": 438,
+    "glError": 0
+  },
+  {
+    "name": "skyline",
+    "scene": "Link",
+    "bar": 28.16888888888889,
+    "peak": 0.3459740877151489,
+    "quality": 1,
+    "calls": 13,
+    "panels": 438,
+    "glError": 0
+  },
+  {
+    "name": "braid",
+    "scene": "Transmission",
+    "bar": 52.617777777777775,
+    "peak": 0.28195419907569885,
+    "quality": 1,
+    "calls": 12,
+    "panels": 576,
+    "glError": 0
+  },
+  {
+    "name": "organ",
+    "scene": "Sync",
+    "bar": 82.45777777777776,
+    "peak": 0.40812698006629944,
+    "quality": 1,
+    "calls": 12,
+    "panels": 516,
+    "glError": 0
+  },
+  {
+    "name": "satellite",
+    "scene": "Null",
+    "bar": 112.95555555555555,
+    "peak": 0.18425095081329346,
+    "quality": 1,
+    "calls": 18,
+    "panels": 180,
+    "glError": 0
+  },
+  {
+    "name": "shadow",
+    "scene": "Null",
+    "bar": 116.00888888888889,
+    "peak": 0.30063074827194214,
+    "quality": 1,
+    "calls": 18,
+    "panels": 180,
+    "glError": 0
+  },
+  {
+    "name": "vault",
+    "scene": "Guardian",
+    "bar": 129.48444444444445,
+    "peak": 0.3945760726928711,
+    "quality": 1,
+    "calls": 17,
+    "panels": 584,
+    "glError": 0
+  },
+  {
+    "name": "ascend",
+    "scene": "Resonance",
+    "bar": 168.25,
+    "peak": 0.2820395231246948,
+    "quality": 1,
+    "calls": 18,
+    "panels": 132,
+    "glError": 0
+  }
+]

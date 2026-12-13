@@ -1,0 +1,83 @@
+[
+  {
+    "bar": 1,
+    "from": 1.875,
+    "to": 8.758333333333333,
+    "frames": 124,
+    "kills": 22,
+    "endScene": "Signal",
+    "won": false
+  },
+  {
+    "bar": 14,
+    "from": 26.25,
+    "to": 33.15,
+    "frames": 126,
+    "kills": 19,
+    "endScene": "Link",
+    "won": false
+  },
+  {
+    "bar": 25,
+    "from": 46.875,
+    "to": 53.791666666666664,
+    "frames": 153,
+    "kills": 18,
+    "endScene": "Link",
+    "won": false
+  },
+  {
+    "bar": 49,
+    "from": 91.875,
+    "to": 98.775,
+    "frames": 183,
+    "kills": 23,
+    "endScene": "Transmission",
+    "won": false
+  },
+  {
+    "bar": 80,
+    "from": 150,
+    "to": 156.85833333333332,
+    "frames": 178,
+    "kills": 21,
+    "endScene": "Sync",
+    "won": false
+  },
+  {
+    "bar": 110,
+    "from": 206.25,
+    "to": 213.17499999999998,
+    "frames": 143,
+    "kills": 3,
+    "endScene": "Null",
+    "won": false
+  },
+  {
+    "bar": 126,
+    "from": 236.25,
+    "to": 243.15,
+    "frames": 140,
+    "kills": 9,
+    "endScene": "Guardian",
+    "won": false
+  },
+  {
+    "bar": 148,
+    "from": 277.5,
+    "to": 284.425,
+    "frames": 141,
+    "kills": 10,
+    "endScene": "Guardian",
+    "won": false
+  },
+  {
+    "bar": 163,
+    "from": 305.625,
+    "to": 312.6,
+    "frames": 95,
+    "kills": 0,
+    "endScene": "Resonance",
+    "won": false
+  }
+]

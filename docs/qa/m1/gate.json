@@ -1,47 +1,49 @@
 {
   "start": 0,
-  "end": 37.71666666666667,
+  "second": 8,
+  "end": 37.766666666666666,
   "kills": 42,
   "lock": 8,
+  "rendered": 1117,
   "log": [
     {
-      "time": 0.16666666666666666,
-      "chart": 0.08888888888888888,
+      "time": 0.3833333333333333,
+      "chart": 0.20444444444444446,
       "section": "s0",
       "hold": false,
       "scheduledNext": false,
-      "master": 0.32090091705322266
+      "master": 0.14225155115127563
     },
     {
-      "time": 22.6,
-      "chart": 12.053333333333335,
+      "time": 22.516666666666666,
+      "chart": 12.008888888888889,
       "section": "s0",
       "hits": 0,
       "hold": false,
       "scheduledNext": false,
-      "master": 0.2477499544620514
+      "master": 0.2526959776878357
     },
     {
-      "time": 24.1,
-      "chart": 12.853333333333333,
+      "time": 24.083333333333332,
+      "chart": 12.844444444444443,
       "section": "s0",
       "hits": 1,
       "hold": false,
       "scheduledNext": false,
-      "master": 0.18422406911849976
+      "master": 0.3119894862174988
     },
     {
-      "time": 25.558333333333334,
-      "chart": 13.631111111111112,
+      "time": 25.6,
+      "chart": 13.653333333333334,
       "section": "s0",
       "hits": 2,
       "hold": false,
       "scheduledNext": false,
-      "master": 0.14799456298351288
+      "master": 0.2483745515346527
     },
     {
-      "time": 29.791666666666668,
-      "chart": 15.88888888888889,
+      "time": 29.78333333333333,
+      "chart": 15.884444444444446,
       "section": "s0",
       "hits": 2,
       "hold": false,
@@ -49,39 +51,39 @@
       "master": 0.1714761108160019
     },
     {
-      "time": 30.041666666666668,
-      "chart": 15.022222222222222,
+      "time": 30.025,
+      "chart": 15.013333333333332,
       "section": "s0",
       "hits": 2,
       "hold": true,
       "scheduledNext": false,
-      "master": 0.22246937453746796
+      "master": 0.25304967164993286
     },
     {
-      "time": 31.675,
-      "chart": 15.893333333333334,
+      "time": 31.7,
+      "chart": 15.906666666666666,
       "section": "s0",
       "hits": 2,
       "hold": true,
       "scheduledNext": false,
-      "master": 0.17680510878562927
+      "master": 0.12976406514644623
     },
     {
-      "time": 32,
-      "chart": 15.066666666666666,
+      "time": 32.03333333333333,
+      "chart": 15.084444444444443,
       "section": "s0",
       "hits": 3,
       "hold": true,
-      "scheduledNext": true,
-      "master": 0.19450314342975616
+      "scheduledNext": false,
+      "master": 0.26089948415756226
     },
     {
-      "time": 33.75833333333333,
-      "chart": 16.004444444444445,
+      "time": 33.78333333333333,
+      "chart": 16.017777777777777,
       "section": "s1",
       "hold": false,
       "scheduledNext": true,
-      "master": 0.4102051258087158
+      "master": 0.39952030777931213
     }
   ]
 }

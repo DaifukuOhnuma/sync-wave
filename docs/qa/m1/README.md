@@ -4,9 +4,13 @@
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
 
+## 演奏と空間
+
+[飛行経路と10地点の静止画](immersion.md)　[9場面の抜粋](reel.mp4)　[最新の通し試遊](immersion-run.json)　[テスト抜粋](immersion-tests.txt)
+
 ## ゲートと奥行き
 
-[新版の試遊記録](passage.md)　[録画中の進行](gate.json)　[テスト抜粋](passage-tests.txt)
+[ゲートの試遊手順](passage.md)　[録画中の進行](gate.json)　[テスト抜粋](passage-tests.txt)
 
 ## 主旋律
 
