@@ -14,6 +14,12 @@ test("seeks to a chapter and switches browser recordings at the same time", asyn
       [t, duration],
     );
   };
+  await play("新しいハイハット", 0, 15);
+  await audio.evaluate((el: HTMLAudioElement) => {
+    el.currentTime = 7.5;
+  });
+  await play("以前のクリック", 7.5, 15);
+  await play("ハイハットだけ", 7.5, 15);
   await play("無操作", 0, 15);
   await play("1体ずつ", 0, 15);
   await audio.evaluate((el: HTMLAudioElement) => {

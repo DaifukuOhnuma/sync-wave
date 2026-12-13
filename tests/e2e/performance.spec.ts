@@ -78,3 +78,64 @@ test("Studio Play keeps the guide, Playtest hands the melody to the player", asy
   await act("test");
   expect(await lead()).toBe(0);
 });
+
+test("one swipe plays eight immediate hat strokes and chokes the open tail on re-entry", async ({
+  page,
+}) => {
+  await page.goto("/?qa");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.waitForFunction(() => Reflect.get(window, "qa")().mode === "play");
+  const take = await page.evaluate(() => {
+    const { score: s, game: g } = Reflect.get(window, "qa")();
+    const hits: { name: string; at: number; gain: number; stop?: number }[] = [];
+    const schedule = s.schedule.bind(s);
+    const names = ["HatTip", "HatFoot", "HatOpen", "tap"];
+    s.schedule = (
+      src: AudioBufferSourceNode,
+      at: number,
+      offset: number,
+      end: number,
+      vol: GainNode,
+      ...rest: unknown[]
+    ) => {
+      const name = names.find((n) => s.bank.buffers.get(n) === src.buffer);
+      if (name) {
+        const i = hits.length;
+        hits.push({ name, at, gain: vol.gain.value });
+        const stop = src.stop.bind(src);
+        src.stop = (t = 0) => {
+          hits[i].stop = t;
+          stop(t);
+        };
+      }
+      return schedule(src, at, offset, end, vol, ...rest);
+    };
+    const left = { x: -0.9, y: 0 },
+      right = { x: 0.9, y: 0 };
+    g.aim.act("begin", "mouse", "p", left);
+    const first = s.c.currentTime;
+    g.aim.act("aim", "mouse", "p", right);
+    const done = s.c.currentTime;
+    g.aim.cancel();
+    g.aim.act("begin", "touch", "t", g.actors[0]);
+    g.aim.cancel();
+    return { hits, first, done, volleys: g.volleys, notes: s.strikes.length };
+  });
+  expect(take.hits.map((h) => h.name)).toEqual([
+    "HatTip",
+    "HatFoot",
+    "HatTip",
+    "HatFoot",
+    "HatTip",
+    "HatFoot",
+    "HatTip",
+    "HatOpen",
+    "HatFoot",
+  ]);
+  expect(take.hits[0].at).toBeGreaterThanOrEqual(take.first);
+  expect(take.hits[0].at).toBeLessThanOrEqual(take.done);
+  expect(take.hits.every((h) => h.gain > 0.08 && h.gain < 0.18)).toBe(true);
+  expect(take.hits[7].at - take.done).toBeLessThanOrEqual(0.02801);
+  expect(take.hits[7].stop! - take.hits[8].at).toBeCloseTo(0.016, 5);
+  expect([take.volleys, take.notes]).toEqual([0, 0]);
+});

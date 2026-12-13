@@ -17,13 +17,13 @@ for take in json.loads((root / "gestures.json").read_text()):
     if mode == "rest":
         assert not part.any() and abs(mix).max() > .01
     else:
-        assert len(notes) == 27 and min(strengths) > .02 and max(waits) < 126
+        assert len(notes) == 16 and min(strengths) > .02 and max(waits) < 126
     report["opening"].append(dict(
         mode=mode, volleys=take["volleys"], notes=len(notes), masterPeak=float(abs(mix).max()),
         interactivePeak=float(abs(part).max()), minNoteWindowPeak=min(strengths,default=None),
         minWaitMs=round(min(waits,default=0),2), maxWaitMs=round(max(waits,default=0),2)))
 for m in ["normal","low","high"]:
-    source = Path(f"work/rail-{m}")
+    source = Path(f"work/hat-{m}")
     row = json.loads((source / "soak.json").read_text())[0]
     assert row["name"] == m and row["metrics"]["result"] == "clear"
     assert [g["hits"] for g in row["metrics"]["gates"]] == [3, 3, 4, 4, 5]

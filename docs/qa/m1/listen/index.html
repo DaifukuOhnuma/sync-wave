@@ -15,8 +15,17 @@
 <small id="source">01　/　REFERENCE MIX</small>
 <audio controls preload="metadata"></audio>
 <p id="note">楽曲単体のオフライン書き出し。各区間の頭から試聴できます。</p>
-<h2>冒頭の27体をどう弾くか</h2>
-<p>最初の15秒を聴き比べます。1体ずつなら27回の打鍵、列をなぞると4回のフレーズ。演奏だけを選ぶと、なぞり弾きの伴奏が消えます。</p>
+<h2>ロックの一打を聴き比べる</h2>
+<p>同じ入力でハイハットと以前のクリックを切り替えられます。8打目は少し長く響きます。再生中に切り替えても、同じ位置から続きます。</p>
+<nav aria-label="ロック音の比較">
+<button data-take="lock-after">新しいハイハット</button>
+<button data-take="lock-before">以前のクリック</button>
+<button data-take="lock-solo">ハイハットだけ</button>
+</nav>
+<p>0秒　冒頭の列　／　3.75秒　中盤の混成編隊　／　7.5秒　ゲートの3打　／　11.25秒　高速スワイプ</p>
+<nav><a href="../flight.mp4">冒頭から通過までを動画で見る</a></nav>
+<h2>冒頭の16体をどう弾くか</h2>
+<p>最初の15秒を聴き比べます。1体ずつなら16回の打鍵、列をなぞると2回のフレーズ。演奏だけを選ぶと、旋律とフィルが残ります。</p>
 <nav aria-label="冒頭の比較">
 <button data-take="rest">無操作</button>
 <button data-take="taps">1体ずつ</button>
@@ -24,16 +33,17 @@
 <button data-take="part-sweep">演奏だけ</button>
 </nav>
 <h2>ゲートを抜ける瞬間</h2>
+<p>次の2本は空間演出を確認するための旧版の記録です。編隊の間隔とロック音は上の動画で確認できます。</p>
 <p>3打で都市へ、4打で螺旋から回転するパイプの内側へ。周囲の線が束になり、次の小節頭でほどけます。実際の操作と音声を記録し、同じシミュレーションを毎秒32コマで再描画しました。強い光と放射状のブラーを含みます。</p>
 <nav><a href="../crossings.mp4">2つのゲートを音付きで見る（約19秒）</a></nav>
 <h2>7つの空間を飛ぶ</h2>
-<p>5つのゲートを含む9場面を自動操作で3小節ずつ収録しました。こちらと冒頭の連続プレイはブラウザーでの実時間収録です。</p>
+<p>5つのゲートを含む9場面を自動操作で3小節ずつ収録しました。ブラウザーでの実時間収録です。</p>
 <nav><a href="../reel.mp4">全区間のプレイ映像を見る（約51秒）</a></nav>
 <h2>最初のゲート</h2>
 <p>白いコアに照準を合わせて長押し。3/3 で離すと、3音のフレーズが鳴ります。強い光と放射状のブラーを含みます。</p>
 <nav><a href="../gate-lock.mp4">1回の長押しで開く（約6秒）</a></nav>
 <p>次の録音では白いコアを2回撃って待ち、最後の1回で開きます。3音目のあと、次の小節で伴奏が変わります。</p>
-<nav><button data-take="gate">ゲートの演奏</button>　<a href="../flight.mp4">冒頭から通過までを動画で見る</a></nav>
+<nav><button data-take="gate">ゲートの演奏</button></nav>
 <h2>Synchronize　 /　 2:15 から</h2>
 <p>操作密度を切り替えて、同じ位置の音を比較できます。旧版では主旋律が自動演奏されます。</p>
 <nav><button data-take="play-low">Low</button><button data-take="play-normal">Normal</button><button data-take="play-high">High</button><button data-take="game-normal">旧版 Normal</button></nav>
@@ -50,6 +60,7 @@
 const audio=document.querySelector('audio')
 const note = document.querySelector('#note')
 const sources = new Map()
+const hats = new Set(['lock-after','lock-before','lock-solo'])
 let take = 'reference-mix'
 let request = 0
 // Local HTTP servers do not always support Range requests. Each take is
@@ -83,6 +94,7 @@ async function play(file, t, start = true) {
     document.querySelector('#source').textContent = file.toUpperCase()
     note.textContent = file === 'reference-mix'
       ? '楽曲単体のオフライン書き出し。各区間の頭から試聴できます。'
+      : hats.has(file) ? '同じ入力と伴奏で比較　 /　 Web Audio オフライン書き出し　 /　 15秒'
       : 'Chromium　 /　 Web Audio 出力の録音'
     if (start) await audio.play()
   } catch (e) {
@@ -94,7 +106,7 @@ async function play(file, t, start = true) {
   }
 }
 const selected=new URLSearchParams(location.search).get('take')
-play(['rest','taps','sweep','part-sweep','gate'].includes(selected)?selected:take, 0, false)
+play(hats.has(selected)||['rest','taps','sweep','part-sweep','gate'].includes(selected)?selected:take, 0, false)
 for(const [i,t] of [0,30,75,135,195,240,300].entries()){
  const b=document.createElement('button')
  b.textContent=['Signal','Link','Transmission','Synchronize','Null Point','Guardian','Resonance'][i]
@@ -107,7 +119,7 @@ for(const b of document.querySelectorAll('[data-take]')){
  b.onclick = () => {
    const next = b.dataset.take
    const compare = !audio.ended && take !== next &&
-     [opening,sync].some(group=>group.has(take) && group.has(next))
+     [hats,opening,sync].some(group=>group.has(take) && group.has(next))
    play(next,compare?audio.currentTime:0)
  }
 }

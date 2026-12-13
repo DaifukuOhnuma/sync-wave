@@ -20,7 +20,14 @@ it("puts the printed leads on guide tracks and leaves the groove to the band", (
     "Harmony",
     "Atmosphere",
   ]);
-  expect(lane(s, "spawn").filter((w) => w.tick === BAR * 2)[0].count).toBe(8);
+  expect(
+    lane(s, "spawn")
+      .slice(0, 2)
+      .map((w) => [w.tick / BAR, w.path, w.count]),
+  ).toEqual([
+    [0, "Line", 8],
+    [4, "Line", 8],
+  ]);
 });
 it("plays the eight keys in capture order, with identical pitches for split gestures", () => {
   const play = (notes: typeof keys) => stroke(1, notes, g.chords, 0, false).map((n) => n.pitch);

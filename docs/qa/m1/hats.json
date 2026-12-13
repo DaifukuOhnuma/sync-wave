@@ -1,0 +1,352 @@
+{
+  "rate": 48000,
+  "parts": [
+    {
+      "bar": 0,
+      "part": "line",
+      "events": [
+        {
+          "kind": "lock",
+          "n": 1,
+          "frame": 22528,
+          "ids": [
+            "wave0-0"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 2,
+          "frame": 33792,
+          "ids": [
+            "wave0-1"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 3,
+          "frame": 45056,
+          "ids": [
+            "wave0-2"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 4,
+          "frame": 56320,
+          "ids": [
+            "wave0-3"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 5,
+          "frame": 67584,
+          "ids": [
+            "wave0-4"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 6,
+          "frame": 73216,
+          "ids": [
+            "wave0-5"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 7,
+          "frame": 78848,
+          "ids": [
+            "wave0-6"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 8,
+          "frame": 84480,
+          "ids": [
+            "wave0-7"
+          ]
+        },
+        {
+          "kind": "release",
+          "n": 8,
+          "frame": 106880,
+          "ids": [
+            "wave0-0",
+            "wave0-1",
+            "wave0-2",
+            "wave0-3",
+            "wave0-4",
+            "wave0-5",
+            "wave0-6",
+            "wave0-7"
+          ]
+        }
+      ],
+      "late": 0,
+      "locks": 8,
+      "volleys": 1,
+      "tap": {
+        "lockBandDBFS": -53.25,
+        "musicBandDBFS": -42.65,
+        "masterPeakDBFS": -5.02
+      },
+      "hat": {
+        "lockBandDBFS": -29.82,
+        "musicBandDBFS": -42.65,
+        "masterPeakDBFS": -5.02
+      }
+    },
+    {
+      "bar": 72,
+      "part": "mixed",
+      "events": [
+        {
+          "kind": "lock",
+          "n": 1,
+          "frame": 22528,
+          "ids": [
+            "wave276480-0"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 2,
+          "frame": 33792,
+          "ids": [
+            "wave276480-1"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 3,
+          "frame": 45056,
+          "ids": [
+            "wave276480-2"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 4,
+          "frame": 56320,
+          "ids": [
+            "wave276480-3"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 5,
+          "frame": 67584,
+          "ids": [
+            "wave276480-4"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 6,
+          "frame": 73216,
+          "ids": [
+            "wave276480-5"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 7,
+          "frame": 78848,
+          "ids": [
+            "wave276480-6"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 8,
+          "frame": 84480,
+          "ids": [
+            "wave276480-7"
+          ]
+        },
+        {
+          "kind": "release",
+          "n": 8,
+          "frame": 106880,
+          "ids": [
+            "wave276480-0",
+            "wave276480-1",
+            "wave276480-2",
+            "wave276480-3",
+            "wave276480-4",
+            "wave276480-5",
+            "wave276480-6",
+            "wave276480-7"
+          ]
+        }
+      ],
+      "late": 0,
+      "locks": 8,
+      "volleys": 1,
+      "tap": {
+        "lockBandDBFS": -53.08,
+        "musicBandDBFS": -27.84,
+        "masterPeakDBFS": -1.79
+      },
+      "hat": {
+        "lockBandDBFS": -27.08,
+        "musicBandDBFS": -27.84,
+        "masterPeakDBFS": -1.79
+      }
+    },
+    {
+      "bar": 12,
+      "part": "gate",
+      "events": [
+        {
+          "kind": "lock",
+          "n": 1,
+          "frame": 22528,
+          "ids": [
+            "@s1-0"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 2,
+          "frame": 28160,
+          "ids": [
+            "@s1-0"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 3,
+          "frame": 33792,
+          "ids": [
+            "@s1-0"
+          ]
+        },
+        {
+          "kind": "release",
+          "n": 3,
+          "frame": 50688,
+          "ids": [
+            "@s1-0",
+            "@s1-0",
+            "@s1-0"
+          ]
+        }
+      ],
+      "late": 0,
+      "locks": 3,
+      "volleys": 1,
+      "tap": {
+        "lockBandDBFS": -52.89,
+        "musicBandDBFS": -47.3,
+        "masterPeakDBFS": -4.11
+      },
+      "hat": {
+        "lockBandDBFS": -30.35,
+        "musicBandDBFS": -47.3,
+        "masterPeakDBFS": -4.11
+      }
+    },
+    {
+      "bar": 0,
+      "part": "fast",
+      "events": [
+        {
+          "kind": "lock",
+          "n": 1,
+          "frame": 22528,
+          "ids": [
+            "wave0-0"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 2,
+          "frame": 22528,
+          "ids": [
+            "wave0-1"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 3,
+          "frame": 22528,
+          "ids": [
+            "wave0-2"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 4,
+          "frame": 22528,
+          "ids": [
+            "wave0-3"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 5,
+          "frame": 22528,
+          "ids": [
+            "wave0-4"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 6,
+          "frame": 22528,
+          "ids": [
+            "wave0-5"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 7,
+          "frame": 22528,
+          "ids": [
+            "wave0-6"
+          ]
+        },
+        {
+          "kind": "lock",
+          "n": 8,
+          "frame": 22528,
+          "ids": [
+            "wave0-7"
+          ]
+        },
+        {
+          "kind": "release",
+          "n": 8,
+          "frame": 33792,
+          "ids": [
+            "wave0-0",
+            "wave0-1",
+            "wave0-2",
+            "wave0-3",
+            "wave0-4",
+            "wave0-5",
+            "wave0-6",
+            "wave0-7"
+          ]
+        }
+      ],
+      "late": 0,
+      "locks": 8,
+      "volleys": 1,
+      "tap": {
+        "lockBandDBFS": -44.68,
+        "musicBandDBFS": -38.58,
+        "masterPeakDBFS": -4.19
+      },
+      "hat": {
+        "lockBandDBFS": -27.92,
+        "musicBandDBFS": -38.58,
+        "masterPeakDBFS": -4.19
+      }
+    }
+  ]
+}

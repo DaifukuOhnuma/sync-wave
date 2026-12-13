@@ -1,8 +1,14 @@
 # FIRST SYNCHRONIZATION　 /　 M1 検収室
 
-[試遊手順](../../../README.md)　[音声](listen/)　[プレイ動画](flight.mp4)　[Studio 作例](Relay.syncstage)　[検証結果](check.txt)
+[試遊手順](../../../README.md)　[音声](listen/)　[プレイ動画](flight.mp4)　[Studio 作例](Relay.syncstage)　[今回のテスト結果](hats-tests.txt)　[初回の検証結果](check.txt)
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
+
+## ハイハットと編隊間の休符
+
+[操作と測定結果](hats.md)　[ハイハット入り](listen/lock-after.mp3)　[以前のクリック](listen/lock-before.mp3)　[打音だけ](listen/lock-solo.mp3)
+
+冒頭の編隊は0秒、7.5秒、15秒に出現し、22.5秒からはゲートだけが残ります。8体目でハイハットが開き、離すと主旋律が続きます。[冒頭の動画](flight.mp4) と [単音・なぞり弾きの比較](playing.md) を再収録しました。
 
 ## 白いコアの連続ロック
 
@@ -33,7 +39,7 @@
 ## 最初の一巡
 
 1. [Glass Meridian 全曲](listen/reference-mix.mp3) を通して聴き、1:15 の主題、2:15 の応答、3:15 の引き算、4:00 のボスと5:00 の解決を確認します。ダウンロードしたビルドの `/listen/` に、7区間へ移動し操作密度を同じ位置で切り替える試聴室があります。GitHub では各ファイルの Download raw file から保存してください。
-2. タイトルの Start で冒頭の一列を横切り、8ロックで離します。離した瞬間の反応と、拍に乗る返答を聴き分けます。[新版の映像](flight.mp4) は1列目を見送り、2列目をなぞり、途中を自動入力で進め、最初のゲートを2回撃って待ってから最後の1回で開ける記録です。960×540 の WebGL と HUD を重ねたキャンバスと同じブラウザの音声を収録。別レイヤーの DOM ボタンは映りません。
+2. タイトルの Start で冒頭の一列を横切り、8ロックで離します。離した瞬間の反応と、拍に乗る返答を聴き分けます。[新版の映像](flight.mp4) は1列目をゆっくり左から右へ、2列目をすばやく右から左へなぞり、3編隊目を自動入力で進め、最初のゲートを2回撃って待ってから最後の1回で開ける記録です。960×540 の WebGL と HUD を重ねたキャンバスと同じブラウザの音声を収録。別レイヤーの DOM ボタンは映りません。
 3. [ボス戦の音](listen/boss-transition.mp3) と [Guardian の画面](screens/guardian.png) を確認。Studio の Copy AREA 01 → Bar 129 → Playtest で戦闘から始められます。通しでは5分までに全3段階を倒す必要があります。
 4. [Studio ガイド](../../studio-guide.md) に沿って WAV を置き、敵・カメラを加え、途中から Playtest。Export 後に別ブラウザの Stage Select から読み込みます。[Relay](Relay.syncstage) でインポートだけ先に試すこともできます。
 
@@ -111,7 +117,7 @@
 
 ### Studio
 
-[移行記録](studio.json) は別プロファイルで音源 URL を遮断し、同梱ファイルだけで Music / Master の信号を確認しました。Relay は37素材、11イベントで 3,789,855 bytes。本編は202素材、8トラック、388イベントで 49,913,263 bytes、Bar 129 から再生。大容量の本編パッケージは Studio で Copy AREA 01 → Export により作成できます。操作の詳細は [ガイド](../../studio-guide.md) にあります。
+[移行記録](studio.json) は別プロファイルで音源 URL を遮断し、同梱ファイルだけで Music / Master の信号を確認しました。Relay は40素材、11イベントで 3,849,541 bytes。本編は205素材、8トラック、345イベントで 49,962,487 bytes、Bar 129 から再生。大容量の本編パッケージは Studio で Copy AREA 01 → Export により作成できます。操作の詳細は [ガイド](../../studio-guide.md) にあります。
 
 ## 再現
 

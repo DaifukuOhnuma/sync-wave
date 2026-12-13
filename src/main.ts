@@ -445,7 +445,8 @@ function frame(now: number) {
   ui.querySelector("button.od")!.classList.toggle("ready", game.charge === 100);
   ui.querySelector<HTMLElement>("button.od")!.hidden = !touch;
   const tutor = stage.events.find((e) => e.kind === "gameplay" && e.action === "tutorial");
-  const i = Math.floor((game.tick - (tutor?.tick ?? 0)) / (BAR * 4));
+  const bar = (game.tick - (tutor?.tick ?? 0)) / BAR;
+  const i = bar < 2 ? 0 : bar < 8 ? 1 : 2;
   el("hint").textContent =
     game.gate && !game.gate.ready
       ? gateHint(game.gate.remaining)
@@ -456,9 +457,9 @@ function frame(now: number) {
         ? "×2 を狙い続ける　/　2/2 で離して撃破"
         : game.threats.length
           ? "赤い弾をロック　/　帯は左右に回避"
-          : tutor && score.live && game.tick >= BAR * 2 && game.tick < BAR * 4
+          : tutor && score.live && bar >= 4 && bar < 8
             ? "逆から弾く　 /　 1体ずつ離すと単音"
-            : tutor && i >= 0 && i <= 2
+            : tutor && bar >= 0 && bar < 12
               ? help[devices.device][i]
               : "";
   if (debug)

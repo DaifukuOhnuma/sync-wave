@@ -77,24 +77,25 @@ async function shot(name) {
   await p.screenshot({ path: "docs/qa/m1/screens/" + name + ".png" });
 }
 let second;
+await p.evaluate(() => {
+  const { game: g, score: s } = window.qa();
+  const respond = g.respond;
+  window.movie.events = [];
+  g.respond = (event, actors, n) => {
+    respond(event, actors, n);
+    if (!["lock", "release", "open"].includes(event)) return;
+    window.movie.events.push({
+      event,
+      time: g.time,
+      locks: g.gateLocks,
+      slots: g.aim.locks.length,
+      hits: g.gate?.hits,
+      ids: actors.map((a) => a.id),
+      notes: event === "release" ? s.strikes.map((n) => [n.tick, n.pitch]) : undefined,
+    });
+  };
+});
 if (gateLock) {
-  await p.evaluate(() => {
-    const { game: g, score: s } = window.qa();
-    const respond = g.respond;
-    window.movie.events = [];
-    g.respond = (event, actors, n) => {
-      respond(event, actors, n);
-      if (!["lock", "release", "open"].includes(event)) return;
-      window.movie.events.push({
-        event,
-        time: g.time,
-        locks: g.gateLocks,
-        hits: g.gate?.hits,
-        ids: actors.map((a) => a.id),
-        notes: event === "release" ? s.strikes.map((n) => [n.tick, n.pitch]) : undefined,
-      });
-    };
-  });
   await at(26.7);
   await p.mouse.move(480, 248);
   await at(27);
@@ -107,18 +108,33 @@ if (gateLock) {
 } else {
   await at(0.52);
   await shot("approach");
-  await at(4.28);
-  await shot("flyby");
-  await at(4.84);
-  await p.mouse.move(835, 188);
+  // Keep contact through the first row. Play the second in one quick rake.
+  await at(0.88);
+  await p.mouse.move(105, 270);
   await p.mouse.down();
-  await p.mouse.move(126, 188);
+  for (let i = 0; i < 8; i++) {
+    await at(1.05 + i * 0.275);
+    const point = await p.evaluate((i) => {
+      const a = window.read().actors.find((a) => a.i === i);
+      return [480 * (1 + a.x), 270 * (1 - a.y)];
+    }, i);
+    await p.mouse.move(...point);
+  }
+  await at(3.38);
+  await p.mouse.up();
+  await at(8.03);
+  await shot("flyby");
+  await at(8.62);
+  const y = await p.evaluate(() => 270 * (1 - window.read().actors[3].y));
+  await p.mouse.move(895, y);
+  await p.mouse.down();
+  await p.mouse.move(65, y);
   second = await p.evaluate(() => window.read().aim.locks.length);
   await shot("locks");
   await p.mouse.up();
   await p.waitForTimeout(280);
   await shot("playing");
-  await at(8.12);
+  await at(15.25);
   await p.evaluate(() => window.pilot("normal"));
   await at(21.4);
   await p.evaluate(() => window.pilot("idle"));
@@ -188,6 +204,22 @@ if (gateLock) {
     JSON.stringify({ start: record, ...metrics }, null, 2) + "\n",
   );
 } else {
+  const opening = metrics.events.filter((e) => e.event === "release" && e.time < 15);
+  assert.deepEqual(
+    opening.map((e) => e.ids.length),
+    [8, 8],
+  );
+  // This slow gesture crosses the chord change at 3.75 s. Each pitch
+  // follows the harmony at its own onset, including the two held rests.
+  const dm9 = [62, 65, 69, 72, 74, 76, 77, 81];
+  const dm11 = [62, 65, 67, 69, 72, 74, 77, 79];
+  assert.equal(opening[0].notes.length, 8);
+  for (const [i, [tick, pitch]] of opening[0].notes.entries())
+    assert.equal(pitch, (tick < 2 * 3840 ? dm9 : dm11)[i]);
+  assert.deepEqual(
+    opening[1].notes.map((n) => n[1]),
+    [81, 77, 74, 70, 69, 65, 62, 58],
+  );
   assert.equal(second, 8, "eight reverse-sweep locks on the second line");
   writeFileSync(
     "docs/qa/m1/gate.json",

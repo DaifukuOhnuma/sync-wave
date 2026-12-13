@@ -67,16 +67,16 @@ for (const mode of ["rest", "taps", "sweep"]) {
       capture.port.onmessage = (e) => resolve(e.data);
     });
     const script = [];
-    const rows = [8, 8, 6, 5];
+    const rows = [8, 8];
     for (let i = 0; i < rows.length; i++) {
-      const start = i * 7680,
+      const start = i * 4 * 3840,
         n = rows[i],
         order = Array.from({ length: n }, (_, k) => k);
       if (i % 2) order.reverse();
       const row = "wave" + start;
       if (mode === "taps") {
-        const keys = i < 2 ? [0, 2, 3, 1, 5, 4, 7, 6] : order;
-        const onsets = [2, 5, 8, 10, 14, 17, 20, 24];
+        const keys = [0, 2, 3, 1, 5, 4, 7, 6];
+        const onsets = [2, 5, 8, 10, 16, 19, 24, 30];
         for (const [k, j] of keys.entries()) {
           script.push({ row, indices: [i === 1 ? 7 - j : j], tick: start + 240 * onsets[k] });
         }
@@ -135,6 +135,10 @@ for (const mode of ["rest", "taps", "sweep"]) {
   assert.equal(pcm.length, 15 * metrics.rate * 16);
   assert.ok(metrics.firstFrameMargin > 0);
   if (mode === "rest") assert.equal(metrics.volleys, 0);
+  else {
+    assert.equal(metrics.volleys, mode === "taps" ? 16 : 2);
+    assert.equal(metrics.events.flatMap((e) => e.pitch).length, 16);
+  }
   if (mode === "sweep") assert.deepEqual(metrics.events[0].pitch, [62, 65, 69, 72, 74, 76, 77, 81]);
   const raw = "work/" + mode + ".f32";
   writeFileSync(raw, pcm);

@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { carrier } from "../src/content/carrier";
+import { spawn } from "../src/content/project";
 import { BAR, PPQ, STEP } from "../src/core/time";
 import { Runner } from "../src/game/runner";
 import { compile, lane } from "../src/content/schema";
@@ -94,6 +95,8 @@ it("resumes the gate melody from the confirmed hits, even across a backing repea
 it("shares the eight slots with enemies and carries remaining hits to a second volley", () => {
   const copy = structuredClone(stage);
   lane(copy, "section")[1].gateHits = 8;
+  // A Studio chart may put targets beside the gate even though CARRIER leaves it clear.
+  copy.events.push({ ...spawn(12 * BAR), count: 1, x: -0.6, attack: "none" });
   const g = new Runner(compile(copy), () => {}, false, 12 * BAR);
   const other = g.actors.find((a) => !a.gate && a.born === 12 * BAR)!;
   const p = { x: 0, y: 0.08 };

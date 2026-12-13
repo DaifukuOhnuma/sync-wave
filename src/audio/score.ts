@@ -62,6 +62,8 @@ export class Score {
   flashes: number[] = [];
   strikes: Strike[] = [];
   captured = new WeakMap<Actor, Key[]>();
+  private cymbal?: Voice;
+  private hand = 0;
   live: boolean;
   zones: Asset[];
   constructor(
@@ -343,9 +345,11 @@ export class Score {
     const reverse = reverseUntil !== undefined;
     const b = reverse ? this.bank.reverse(id) : this.bank.buffers.get(id);
     if (!b || this.stopped) return;
-    const key = id + bus + (reverse ? ":reverse" : "");
+    const hat = bus === "UI" && id.startsWith("Hat");
+    const key = hat ? "lockHat" : id + bus + (reverse ? ":reverse" : "");
     const last = this.last.get(key) ?? -1;
-    if (id === "tap" && bus === "UI") when = Math.min(when + 0.028, Math.max(last + 0.004, when));
+    if (hat || (id === "tap" && bus === "UI"))
+      when = Math.min(when + 0.028, Math.max(last + 0.004, when));
     else if (!note && Math.abs(when - last) < 0.022) return;
     const now = this.c.currentTime;
     const start = Math.max(when, now),
@@ -372,10 +376,25 @@ export class Score {
     if (reverse) {
       vol.gain.setValueAtTime(0, start);
       vol.gain.linearRampToValueAtTime(gain, start + 0.01);
+    } else if (hat) {
+      // The source itself is scheduled. Keep the level if a second swipe
+      // chokes a stroke on the exact same audio frame as its onset.
+      vol.gain.value = gain;
     } else vol.gain.setValueAtTime(gain, start);
     const tail = Math.min(end - start, note ? 0.085 : 0.017);
     vol.gain.setTargetAtTime(0, end - tail, tail / 5);
     const voice: Voice = { src, vol, end, priority, note };
+    if (hat) {
+      // One pair of plates. Catch the previous ring at the next contact,
+      // including adjacent targets found in a single pointer event.
+      const prev = this.cymbal;
+      if (prev && this.voices.has(prev) && prev.end > start + 0.017) {
+        prev.vol.gain.cancelScheduledValues(start);
+        prev.vol.gain.setTargetAtTime(0, start, 0.003);
+        prev.src.stop(start + 0.016);
+      }
+      this.cymbal = voice;
+    }
     src.connect(vol);
     if (note) {
       voice.pan = this.c.createStereoPanner();
@@ -485,7 +504,17 @@ export class Score {
         const key = keyFor(a, g.aim.tick, keys);
         keys.push(key);
         this.captured.set(a, keys);
-        this.sample("tap", now, n === 8 ? 0.063 : 0.034, 0.75 + 0.078 * key.degree, "UI");
+        const hat = n === 8 ? "HatOpen" : this.hand++ % 2 ? "HatFoot" : "HatTip";
+        if (this.bank.buffers.has(hat)) {
+          const busy = !g.gate && (g.sky.scene === "Sync" || g.phase);
+          const fast = now - (this.last.get("lockHat") ?? -1) < 0.035;
+          const accent = n === 8 ? 1.08 : n % 4 === 1 ? 1 : 0.89;
+          const velocity = (busy ? 0.205 : 0.15) * accent * (fast && n !== 8 ? 0.72 : 1);
+          this.sample(hat, now, velocity, 0.95 + 0.018 * key.degree, "UI", 5);
+        } else {
+          // Portable stages exported before the percussion bank keep their original sound.
+          this.sample("tap", now, n === 8 ? 0.063 : 0.034, 0.75 + 0.078 * key.degree, "UI");
+        }
         return;
       }
       if (kind === "release") {

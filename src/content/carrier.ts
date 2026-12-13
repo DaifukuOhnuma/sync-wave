@@ -1,6 +1,6 @@
 import { BAR, PPQ } from "../core/time";
 import { project, spawn } from "./project";
-import { compile, paths, scenes, type Stage, type Of, type Family } from "./schema";
+import { compile, scenes, type Stage, type Of, type Family } from "./schema";
 import { withMusic } from "../audio/score";
 const sections = [
   "Carrier Signal",
@@ -113,63 +113,61 @@ export function carrier(session: Pick<Stage, "assets" | "tracks" | "events">) {
       curve: "smooth",
     });
   }
-  const sequence: Family[] = ["Pulse", "Shard", "Orbit", "Echo", "Prism", "Shard", "Anomaly", "Pulse"];
-  const wave = (b: number, k: number, attack: Of<"spawn">["attack"]) => {
-    const w = spawn(b * BAR, sequence[k % 8]);
-    w.path = paths[k % 12];
-    w.attack = attack;
-    w.y = [0, 0.25, -0.1, 0.11][k % 4];
-    w.count = [8, 6, 5, 7, 6, 8, 4][k % 7];
-    w.duration = b < 16 ? BAR * 3 : b >= 72 ? BAR * 2 : BAR * 2.5;
-    w.interval = [0, 0, 240, 120][k % 4];
-    w.score = w.family === "Anomaly" ? 450 : w.family === "Prism" ? 230 : 120;
-    if (w.family === "Prism" && b >= 40) w.hp = 2;
-    if (w.family === "Anomaly") {
-      w.count = 3;
-      w.attack = "beam";
-    }
-    s.events.push(w);
-  };
-  for (const [i, b] of [0, 4, 8, 12, 16, 19, 22, 25, 28, 31, 34, 37].entries())
-    wave(b, [0, 1, 2, 4, 0, 8, 3, 5, 7, 10, 6, 9][i], b < 19 ? "none" : "bolt");
-  // Answering rows leave space to split the next phrase or reverse it.
-  // These have no incoming attacks. The first answer repeats the eight-key layout.
-  const reply = (bar: number, count: number, y: number, family: Family = "Pulse") => {
-    const w = spawn(bar * BAR, family);
-    w.attack = "none";
-    w.count = count;
-    w.y = y;
-    w.score = 80;
-    w.duration = bar < 16 ? 2.375 * BAR : 1.5 * BAR;
-    s.events.push(w);
-  };
-  reply(2, 8, 0.35);
-  reply(6, 5, -0.35, "Prism");
-  reply(10, 6, 0.35, "Echo");
-  reply(14, 8, -0.31);
-  for (let b = 17.5; b < 39; b += 3)
-    reply(b, 4, b % 6 > 3 ? -0.43 : 0.44, b % 6 > 3 ? "Pulse" : "Prism");
-  for (const b of [43, 49, 59, 65, 73, 79, 81, 89, 95, 97, 105, 111, 117, 125, 133, 145, 151, 157]) {
-    reply(b, b >= 104 && b < 128 ? 3 : 4, b % 4 === 1 ? -0.43 : 0.43, b % 4 === 1 ? "Prism" : "Pulse");
+  // One formation per phrase. The last four bars before each change belong
+  // to the gate. Interval is between members, in sixteenths.
+  type Wave = Of<"spawn">;
+  const phrases: [number, Family, Wave["path"], number, number, number, Wave["attack"]][] = [
+    // Bar, voice, flight, count, height, interval, attack
+    [0, "Pulse", "Line", 8, 0, 0, "none"],
+    [4, "Pulse", "Line", 8, 0.35, 0, "none"],
+    [8, "Shard", "Wave", 6, -0.1, 1, "none"],
+
+    [16, "Pulse", "Line", 8, 0, 0, "none"],
+    [20, "Pulse", "Mirror", 8, 0, 0, "bolt"],
+    [24, "Orbit", "Helix", 5, -0.1, 2, "bolt"],
+    [28, "Echo", "Cross", 7, 0.11, 1, "bolt"],
+    [32, "Anomaly", "Fork", 3, -0.1, 2, "beam"],
+
+    // Let the camera turn for two bars before the first two-hit ring.
+    [42, "Prism", "Ring", 6, 0, 0, "bolt"],
+    [46, "Shard", "Trail", 8, 0.25, 2, "bolt"],
+    [50, "Orbit", "Mixed", 8, -0.1, 1, "none"],
+    [55, "Pulse", "Surge", 8, 0.11, 1, "bolt"],
+    [60, "Shard", "Answer", 6, 0.25, 2, "bolt"],
+    [64, "Anomaly", "Helix", 3, -0.1, 2, "beam"],
+
+    // Three-bar groups, with one extra bar to breathe before the second half.
+    [72, "Orbit", "Mixed", 8, -0.1, 0, "none"],
+    [75, "Pulse", "Surge", 8, 0.11, 1, "bolt"],
+    [78, "Prism", "Ring", 6, 0, 0, "bolt"],
+    [81, "Echo", "Cross", 7, 0.11, 1, "bolt"],
+    [84, "Shard", "Wave", 8, 0.25, 0, "bolt"],
+    [88, "Pulse", "Mirror", 8, 0, 0, "bolt"],
+    [91, "Anomaly", "Fork", 3, -0.1, 2, "beam"],
+    [94, "Orbit", "Helix", 6, 0, 1, "bolt"],
+    [97, "Shard", "Trail", 8, 0.25, 1, "bolt"],
+
+    [108, "Echo", "Cross", 7, 0.11, 3, "none"],
+    [114, "Shard", "Trail", 8, 0.25, 3, "none"],
+    [120, "Pulse", "Mirror", 8, 0, 0, "none"],
+    [132, "Echo", "Escort", 6, 0.11, 1, "none"],
+    [143, "Echo", "Escort", 6, 0.11, 1, "none"],
+    [153, "Echo", "Escort", 6, 0.11, 1, "none"],
+  ];
+  for (const [bar, family, path, count, y, interval, attack] of phrases) {
+    const duration = family === "Prism" || (bar >= 72 && bar < 104) || bar >= 128 ? 2.5 : 3;
+    s.events.push({
+      ...spawn(bar * BAR, family),
+      path,
+      count,
+      y,
+      attack,
+      duration: BAR * duration,
+      interval: (interval * PPQ) / 4,
+      score: family === "Anomaly" ? 450 : family === "Prism" ? 230 : 120,
+      hp: family === "Prism" ? 2 : 1,
+    });
   }
-  for (let b = 40; b < 104; b += 2) {
-    if ([54, 70, 86, 102].includes(b)) continue;
-    const i = (b - 40) / 2;
-    wave(b, i + 3 + (i >= 16 ? 8 : 0), i % 3 ? "bolt" : "none");
-    if (b >= 72 && b % 8 === 4) wave(b + 1, i + 5, "none");
-  }
-  for (const [b, i] of [
-    [108, 3],
-    [114, 5],
-    [120, 8],
-    [123, 10],
-    [130, 11],
-    [136, 11],
-    [142, 11],
-    [149, 11],
-    [154, 11],
-  ])
-    wave(b, i, "none");
   for (const b of [32, 48, 64, 80, 96, 108, 126, 138, 149])
     s.events.push({
       kind: "gameplay",

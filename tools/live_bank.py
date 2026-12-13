@@ -7,6 +7,37 @@ from scipy.io import wavfile
 from carrier import R, assets, drum, env, filt, manifest, out, voice
 
 
+def hat(index):
+    """Two closed strokes and the loose top cymbal at the end of a sweep."""
+    rng = np.random.default_rng(23004 + index)
+    t = np.arange(round(R * (.116, .093, .365)[index])) / R
+    tau = (.025, .019, .081)[index]
+
+    # Stick contact and the two plates: short modes down into the phone
+    # speaker range, then a cloud of slightly split, inharmonic partials.
+    def modes(frequencies, decay):
+        y = np.zeros_like(t)
+        for f in frequencies:
+            phase = 2 * np.pi * (t * f * rng.uniform(.988, 1.012) + rng.random())
+            y += np.sin(phase) * np.exp(-t / (decay * rng.uniform(.65, 1.25)))
+        return y / np.sqrt(len(frequencies))
+
+    tip = modes([2360, 3110, 3910, 4520, 5690, 8110], .006)
+    top = modes([4210, 5330, 6170, 7660, 8920, 9560, 11230] * 3, tau * .8)
+    lower = modes([3080, 4850, 5790, 6950, 8130, 10200] * 3, tau * .59)
+    air = filt(rng.standard_normal(len(t)), [6650, 14200], "bandpass", 3)
+    grain = filt(rng.standard_normal(len(t)), [3650, 6300], "bandpass", 3)
+    # A second contact a few ms in, much more audible with the pedal up.
+    gap = (.0038, .0025, .011)[index]
+    rattle = np.maximum(0, t - gap)
+    wash = (.87 * air + .48 * grain) * (np.exp(-t / tau) +
+            (.34, .19, .68)[index] * (1 - np.exp(-rattle / .002)) * np.exp(-rattle / tau))
+    y = .72 * tip + .38 * top + .29 * lower + wash
+    y = filt(np.tanh(y * 1.28), [1800, 15700], "bandpass", 4) * env(t, .00045, .019)
+    y *= .89 / np.max(np.abs(y))
+    return np.rint(y * 32767).astype('<i2')[:, None]
+
+
 def instrument(bank, root):
     # Use the same tine, reed and detuned partials as the printed lead.
     def tone(kind, shift=0):
@@ -46,6 +77,11 @@ if __name__ == "__main__":
             path = out / f"{bank}{root}.wav"
             wavfile.write(path, R, pcm)
             manifest(path, pcm.astype('f') / 32768, "note", 0, root)
+    for index, name in enumerate(["HatTip", "HatFoot", "HatOpen"]):
+        pcm = hat(index)
+        path = out / f"{name}.wav"
+        wavfile.write(path, R, pcm)
+        manifest(path, pcm.astype('f') / 32768, "ui", 0)
     ids = {a['id'] for a in assets}
     data["assets"] = [a for a in data["assets"] if a["id"] not in ids] + assets
     for tr in data['tracks']:
