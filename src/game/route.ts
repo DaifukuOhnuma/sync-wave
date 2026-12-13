@@ -8,8 +8,11 @@ export class Gate {
   lastHit = -1;
   opened = -1;
   constructor(public section: Of<"section">) {}
+  get remaining() {
+    return this.section.gateHits - this.hits;
+  }
   get ready() {
-    return this.hits >= this.section.gateHits;
+    return this.remaining <= 0;
   }
   get start() {
     return this.section.tick - 4 * BAR;

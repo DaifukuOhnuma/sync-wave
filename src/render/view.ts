@@ -268,16 +268,7 @@ export class View {
         ctx.fillText("◀ MOVE ▶", (a.beam + 1) * 800 - 46, 310);
         continue;
       }
-      if (a.gate) {
-        if (i >= 0) {
-          ctx.strokeStyle = "#bfffff";
-          ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
-          ctx.fillStyle = "#fff";
-          ctx.fillText(String(i + 1), x + r, y - r);
-        }
-        continue;
-      }
-      if (quality.level && a.valid) {
+      if (!a.gate && quality.level && a.valid) {
         ctx.globalCompositeOperation = "lighter";
         ctx.shadowBlur = 0;
         ctx.globalAlpha = a.bolt ? 0.94 : i >= 0 ? 0.62 : 0.46;
@@ -296,7 +287,7 @@ export class View {
       }
       if (a.phase || a.bolt || !a.valid)
         circle(a, r, !a.valid ? "#97a5cc" : i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48abb");
-      const armored = !a.bolt && (a.phase || a.wave.hp > 1);
+      const armored = !a.bolt && (a.gate || a.phase || a.wave.hp > 1);
       const reserved = i >= 0 && armored ? g.aim.count(a.id) : 0;
       const lockColor = reserved === a.hp ? "#ffe28a" : "#99ffff";
       if (armored) {
@@ -311,9 +302,9 @@ export class View {
         ctx.fillText(label, cx, cy + 8);
         ctx.textAlign = "start";
       }
-      if (i >= 0) {
-        ctx.strokeStyle = lockColor;
-        ctx.lineWidth = 3;
+      if (i >= 0 || a.gate) {
+        ctx.strokeStyle = i >= 0 ? lockColor : "#c1f5ff99";
+        ctx.lineWidth = i >= 0 ? 3 : 2;
         ctx.beginPath();
         for (const dx of [-1, 1])
           for (const dy of [-1, 1]) {

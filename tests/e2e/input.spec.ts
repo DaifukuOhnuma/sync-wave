@@ -1,14 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import type { Runner } from "../../src/game/runner";
+import type { Device } from "../../src/input/aim";
 declare global {
   interface Window {
     read: () => Runner;
   }
 }
 test.use({ viewport: { width: 800, height: 450 }, hasTouch: true });
-test("holds one two-hit Prism, then plays two different notes on a single release on each device", async ({
-  page,
-}) => {
+async function startInputs(page: Page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "getGamepads", {
       value: () => [
@@ -27,12 +26,9 @@ test("holds one two-hit Prism, then plays two different notes on a single releas
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.waitForFunction(() => Reflect.get(window, "qa")().mode === "play");
   const session = await page.context().newCDPSession(page);
-  // The lower Prism passes through this point. For the standard pad
-  // position the idle cursor first, then use the trigger without any stick motion.
-  const x = 398,
-    y = 366;
-  for (const device of ["mouse", "touch", "pad"]) {
-    await page.evaluate(() => Reflect.get(window, "seek")(42.55));
+  // For the standard pad position the idle cursor first, then use the
+  // trigger without any stick motion.
+  return async (device: Device, x: number, y: number) => {
     if (device === "touch")
       await session.send("Input.dispatchTouchEvent", {
         type: "touchStart",
@@ -43,6 +39,79 @@ test("holds one two-hit Prism, then plays two different notes on a single releas
       if (device === "pad") await page.evaluate(() => Reflect.set(window, "rt", true));
       else await page.mouse.down();
     }
+    return async () => {
+      if (device === "touch")
+        await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      else if (device === "pad") await page.evaluate(() => Reflect.set(window, "rt", false));
+      else await page.mouse.up();
+    };
+  };
+}
+test("a single hold locks all three gate notes and opens it only on release on each device", async ({
+  page,
+}) => {
+  const hold = await startInputs(page);
+  for (const device of ["mouse", "touch", "pad"] as const) {
+    await page.evaluate(() => Reflect.get(window, "seek")(12));
+    const release = await hold(device, 400, 207);
+    await expect(page.locator("#hint")).toHaveText("離してゲートを開く");
+    expect(
+      await page.evaluate(() => {
+        const g = window.read(),
+          q = Reflect.get(window, "qa")();
+        return [
+          g.aim.device,
+          g.gateLocks,
+          g.gate?.hits,
+          g.gate?.ready,
+          g.volleys,
+          q.score.strikes.length,
+          q.view.iris.core.material.emissive.getHex(),
+        ];
+      }),
+    ).toEqual([device, 3, 0, false, 0, 0, 0xffbc40]);
+    await release();
+    await page.waitForFunction(
+      () => Reflect.get(window, "qa")().score?.mixer.peak("Interactive") > 0.001,
+    );
+    expect(
+      await page.evaluate(() => {
+        const g = window.read(),
+          notes = Reflect.get(window, "qa")().score.strikes;
+        return [
+          g.gateLocks,
+          g.gate?.hits,
+          g.gate?.ready,
+          g.volleys,
+          g.kills,
+          g.score,
+          g.song.id,
+          notes.map((n: { degree: number; tick: number }) => [n.degree, n.tick - notes[0].tick]),
+        ];
+      }),
+    ).toEqual([
+      0,
+      3,
+      true,
+      1,
+      0,
+      800,
+      "s0",
+      [
+        [0, 0],
+        [2, 240],
+        [4, 480],
+      ],
+    ]);
+  }
+});
+test("holds one two-hit Prism, then plays two different notes on a single release on each device", async ({
+  page,
+}) => {
+  const hold = await startInputs(page);
+  for (const device of ["mouse", "touch", "pad"] as const) {
+    await page.evaluate(() => Reflect.get(window, "seek")(42.55));
+    const release = await hold(device, 398, 366);
     await page.waitForFunction(() => window.read().aim.locks.length === 2);
     const held = await page.evaluate(() => {
       const g = window.read(),
@@ -56,10 +125,7 @@ test("holds one two-hit Prism, then plays two different notes on a single releas
       ];
     });
     expect(held).toEqual([device, 2, 2, 0, 0]);
-    if (device === "touch")
-      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    else if (device === "pad") await page.evaluate(() => Reflect.set(window, "rt", false));
-    else await page.mouse.up();
+    await release();
     await page.waitForFunction(
       () => Reflect.get(window, "qa")().score?.mixer.peak("Interactive") > 0.001,
     );

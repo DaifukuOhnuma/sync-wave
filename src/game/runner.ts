@@ -50,6 +50,11 @@ export class Runner {
   playTick = 0;
   gate?: Gate;
   holding = false;
+  get gateLocks() {
+    if (!this.gate || this.gate.ready) return 0;
+    const core = this.actors.find((a) => a.gate === this.gate);
+    return core ? this.aim.count(core.id) : 0;
+  }
   get railTick() {
     return this.holding && this.gate ? this.gate.section.tick - 1 : this.tick;
   }
@@ -365,7 +370,7 @@ export class Runner {
       const gate = a.gate;
       if (power !== 1 || gate.ready) return;
       gate.hits++;
-      a.hp--;
+      a.hp = gate.remaining;
       gate.lastHit = a.hit = this.time;
       this.effect(a, "spark");
       if (gate.ready) {
@@ -440,7 +445,7 @@ export class Runner {
       const wave = {
         ...spawn(gate.start, "Prism"),
         id: "@" + gate.section.id,
-        hp: gate.section.gateHits,
+        hp: gate.remaining,
         count: 1,
         attack: "none" as const,
         duration: 16 * PPQ,

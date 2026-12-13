@@ -9,10 +9,8 @@ export type Target = Point & {
   radius: number;
   valid: boolean;
   hp: number;
-  gate?: unknown;
 };
-// A gate counts distinct releases. Combat targets take one hit per reserved slot.
-export const lockLimit = (t: Target) => Math.min(t.gate ? 1 : MAX_LOCKS, t.hp);
+export const lockLimit = (t: Target) => Math.min(MAX_LOCKS, t.hp);
 export type Action = "begin" | "aim" | "end" | "cancel" | "pause" | "overdrive";
 export const controls = {
   mouse: 1,

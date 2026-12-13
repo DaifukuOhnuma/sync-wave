@@ -1,7 +1,7 @@
 import "./ui/style.css";
 import { Runner } from "./game/runner";
 import { Devices } from "./input/devices";
-import { controls } from "./input/aim";
+import { controls, MAX_LOCKS } from "./input/aim";
 import { BAR, clamp, position } from "./core/time";
 import { quality, View } from "./render/view";
 import { carrier } from "./content/carrier";
@@ -139,7 +139,7 @@ function result() {
       (ok ? "CLEAR" : game.result === "timeout" ? "ARRAY TIMEOUT" : "SIGNAL LOST"),
     ok ? "Synchronized" : game.route.failedAt <= game.playTick ? "Gate closed" : "Link lost",
     (game.route.failedAt <= game.playTick
-      ? "<p>白いコアを繰り返し撃つと、次の区間が開きます。</p>"
+      ? "<p>白いコアを長押しでロックし、枠が金色になったら離してゲートを開きます。</p>"
       : "") +
       '<div class="stats">' +
       metrics.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("") +
@@ -415,6 +415,12 @@ function render(g: Runner) {
 function advanceGame() {
   if (mode === "play" && score) game.advance(score.visual(prefs.offset));
 }
+function gateHint(remaining: number) {
+  const n = game.gateLocks;
+  if (n === remaining) return "離してゲートを開く";
+  if (game.aim.locks.length === MAX_LOCKS) return "いったん離して発射　/　もう一度コアを狙う";
+  return n ? "白いコアを狙い続ける　" + n + "/" + remaining : "白いコアを長押し　/　金色で離す";
+}
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = now - last;
@@ -442,7 +448,7 @@ function frame(now: number) {
   const i = Math.floor((game.tick - (tutor?.tick ?? 0)) / (BAR * 4));
   el("hint").textContent =
     game.gate && !game.gate.ready
-      ? "白いコアを狙い、押して離す　あと " + (game.gate.section.gateHits - game.gate.hits) + " 回"
+      ? gateHint(game.gate.remaining)
       : tutor &&
           game.actors.some((a) => a.family === "Prism" && !a.bolt && a.hp === 2 && a.valid) &&
           !game.threats.length &&
