@@ -55,6 +55,23 @@ export function checkWav(data: ArrayBuffer) {
 export class Bank {
   buffers = new Map<string, AudioBuffer>();
   pending = new Map<string, Promise<AudioBuffer>>();
+  private backward = new Map<string, AudioBuffer>();
+  // Never reverse a shared WAV in place. Limit derived buffers to short
+  // accents even if the project author replaces a sample with a long stem.
+  reverse(id: string) {
+    const cached = this.backward.get(id);
+    if (cached) return cached;
+    const src = this.buffers.get(id);
+    if (!src || src.duration > 2) return;
+    const b = this.ctx.createBuffer(src.numberOfChannels, src.length, src.sampleRate);
+    for (let i = 0; i < b.numberOfChannels; i++) {
+      const dest = b.getChannelData(i);
+      dest.set(src.getChannelData(i));
+      dest.reverse();
+    }
+    this.backward.set(id, b);
+    return b;
+  }
   decoder?: Decoder;
   disposed = false;
   constructor(
@@ -64,6 +81,7 @@ export class Bank {
   get bytes() {
     let size = 0;
     for (const b of this.buffers.values()) size += b.length * b.numberOfChannels * 4;
+    for (const b of this.backward.values()) size += b.length * b.numberOfChannels * 4;
     return size;
   }
   async decode(a: Asset) {
@@ -103,5 +121,6 @@ export class Bank {
     this.disposed = true;
     void this.decoder?.free();
     this.buffers.clear();
+    this.backward.clear();
   }
 }

@@ -1,7 +1,8 @@
 // Environment shaders output display-referred colours like the procedural sky.
 // Pulse age comes from the Interactive bus's scheduled lead, never a wall timer.
-const signal = `
-uniform float clock,kick,expression,strength,fade,travel,motion,resonance,shift,biome;
+export const signal = `
+uniform float charge,rush,flow;
+uniform float clock,kick,expression,strength,fade,travel,motion,resonance,biome;
 uniform vec4 voices[8];
 uniform vec3 swatches[8],tone;
 vec3 note(int index, float depth) {
@@ -67,6 +68,12 @@ void main(){
     c+=ink*(.017+.068*slope+.09*fres+.15*sheen*front);
     c+=light*(.22+.4*rim);
     c+=wire*rim*(k==1.?.72:.34);
+    // An electrical etch across large faces reveals the topology as the gate fills.
+    vec2 g=metres*.39;
+    vec2 w=max(vec2(.0001),fwidth(g));
+    vec2 bars=1.-smoothstep(.08*w,w,abs(fract(g+.5)-.5));
+    float mesh=max(bars.x,bars.y)*(1.-smoothstep(.23,.65,max(w.x,w.y)));
+    c+=mesh*wire*(.09+charge*.48);
     vec2 pixel=abs(fwidth(metres));
     float lod=1.-smoothstep(.19,.72,max(pixel.x,pixel.y));
     if(k==3.) {
@@ -162,7 +169,7 @@ void main(){
   vec3 seed=position;
   float angle=key*.785398;
   float side=key<4.?-1.:1.;
-  float z=mod(seed.z*179.-travel-clock*(5.+shift*24.),179.);
+  float z=mod(seed.z*179.-travel-clock*5.,179.);
   float direction=z*.044+key*.79+clock*.34;
   float warp=sin(.071*z+seed.y*.54+clock*.92);
   float field=14.+seed.y*17.+5.*sin(z*.065+angle+clock*.23);

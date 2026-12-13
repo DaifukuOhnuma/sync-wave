@@ -131,6 +131,7 @@ export class View {
     const width = Math.min([960, 1920, 2560][quality.level], w);
     const scaled = Math.max(16, Math.round(width * this.resolution));
     this.gl.setSize(scaled, Math.round(scaled / ASPECT), false);
+    this.field.lattice.uniforms.screen.value = this.canvas.height;
     this.hud.width = width;
     this.hud.height = Math.round(width / ASPECT);
   }
@@ -143,13 +144,16 @@ export class View {
   private render() {
     // Let architecture self-occlude without ever occluding an eligible lock.
     this.camera.updateMatrixWorld(true);
-    if (quality.level > 0 && this.field.lattice.visible)
+    const cue = this.field.lattice.crossing;
+    const lowPass = quality.motion && quality.trails && cue.charge > 0.65;
+    if (this.field.lattice.visible && (quality.level > 0 || lowPass))
       this.glow.draw(
         this.gl,
         this.world,
         this.camera,
         this.resolution >= 0.8 ? quality.level : 0,
-        quality.flash,
+        quality,
+        cue,
       );
     else {
       this.gl.clear();

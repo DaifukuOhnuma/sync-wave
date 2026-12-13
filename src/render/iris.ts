@@ -30,7 +30,7 @@ export class Iris extends T.Group {
   rotor = new T.Group();
   core = new T.Mesh(new T.OctahedronGeometry(0.5), material(0xffffff, 0xa3fff7));
   vanes: T.Mesh<T.ExtrudeGeometry, T.MeshPhongMaterial>[] = [];
-  arcs: T.Mesh[] = [];
+  arcs: T.Mesh<T.TorusGeometry, T.MeshBasicMaterial>[] = [];
   constructor() {
     super();
     this.add(this.rotor, this.core);
@@ -48,8 +48,12 @@ export class Iris extends T.Group {
     }
     for (let i = 0; i < 4; i++) {
       const m = new T.Mesh(
-        new T.TorusGeometry(0.61 + i * 0.24, i === 0 ? 0.032 : 0.013, 6, 64, i % 2 ? tau * 0.78 : tau),
-        new T.MeshBasicMaterial({ color: [0xfefffd, 0x65fff1, 0x9583ff, 0x7bdcff][i] }),
+        new T.TorusGeometry(0.61 + i * 0.24, i === 0 ? 0.021 : 0.011, 6, 64, i % 2 ? tau * 0.78 : tau),
+        new T.MeshBasicMaterial({
+          transparent: true,
+          depthWrite: false,
+          color: [0xfefffd, 0x65fff1, 0x9583ff, 0x7bdcff][i],
+        }),
       );
       this.arcs.push(m);
       this.add(m);
@@ -90,6 +94,7 @@ export class Iris extends T.Group {
     for (const [i, m] of this.arcs.entries()) {
       const tilt = (i % 2 ? 1 : -1) * (0.35 + 0.49 * Math.sin(t * 0.7 + i)) * (1 - open);
       m.rotation.set(tilt, tilt * 1.23, (i % 2 ? -1 : 1) * t * (0.4 + i * 0.37));
+      m.material.opacity = 1 - open * (0.19 + 0.81 * exit ** 2);
       m.position.z = -open * (i - 1) * 0.6;
     }
   }

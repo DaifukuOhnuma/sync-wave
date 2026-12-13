@@ -4,6 +4,7 @@ import { keyFor, stroke, zone, type Strike, type Key } from "./lead";
 import type { Actor, Runner, Response } from "../game/runner";
 import { Bank, type Files } from "./bank";
 import { Mixer, defaults, type Mix } from "./mixer";
+const lookahead = 0.18;
 export const instruments: Record<Family, string> = {
   Pulse: "rim",
   Shard: "metal",
@@ -193,12 +194,49 @@ export class Score {
     this.phase = g.phase?.phase ?? 0;
     this.fill = false;
   }
+  // A reversed cymbal fills the last bar. A shorter glass harmonic
+  // anticipates the *incoming* chord without changing the backing early.
+  private swell(tick: number, horizon: number) {
+    const g = this.g,
+      gate = g.route.span(tick).exit;
+    if (!gate?.ready) return;
+    const cut = g.route.arrival(gate);
+    if (horizon < cut - BAR || tick >= cut) return;
+    const end = this.clock.at(cut);
+    for (const id of ["rise", "glass"]) {
+      const key = "swell:" + cut + ":" + id;
+      if (this.scheduled.has(key)) continue;
+      const b = this.bank.buffers.get(id);
+      if (!b || b.duration > 2) continue;
+      const root = this.assets.get(id)?.root ?? 72;
+      const rate =
+        id === "rise"
+          ? b.duration / this.clock.seconds(BAR)
+          : 2 ** ((pitch(active(g.chords, gate.section.tick), 0, root) - root) / 12);
+      const when = end - b.duration / rate;
+      if (when > this.clock.at(horizon)) continue;
+      this.scheduled.add(key);
+      this.sample(
+        id,
+        Math.max(this.clock.at(tick), when),
+        id === "rise" ? 0.38 : 0.115,
+        rate,
+        "Interactive",
+        4,
+        undefined,
+        end,
+      );
+    }
+  }
   pump(from?: number) {
     if (this.stopped) return;
     const now = this.c.currentTime,
       tick = from ?? this.clock.now(now);
-    const horizon = this.clock.now(now + 0.18);
+    const horizon = this.clock.now(now + lookahead);
     this.g.route.plan(horizon, tick);
+    // After the gate opens the downbeat is immutable. Book these two
+    // accents farther ahead than mutable gameplay to survive a slow frame.
+    this.swell(tick, this.clock.now(now + 0.65));
     const needed = this.needed(tick);
     for (const id of this.bank.buffers.keys()) if (!needed.has(id)) this.bank.buffers.delete(id);
     this.peakBytes = Math.max(this.peakBytes, this.bank.bytes);
@@ -289,13 +327,31 @@ export class Score {
     src.start(start, offset);
     src.stop(end);
   }
-  sample(id: string, when: number, volume: number, rate = 1, bus = "SFX", priority = 1, note?: Strike) {
-    const b = this.bank.buffers.get(id);
+  sample(
+    id: string,
+    when: number,
+    volume: number,
+    rate = 1,
+    bus = "SFX",
+    priority = 1,
+    note?: Strike,
+    reverseUntil?: number,
+  ) {
+    const reverse = reverseUntil !== undefined;
+    const b = reverse ? this.bank.reverse(id) : this.bank.buffers.get(id);
     if (!b || this.stopped) return;
-    const last = this.last.get(id + bus) ?? -1;
+    const key = id + bus + (reverse ? ":reverse" : "");
+    const last = this.last.get(key) ?? -1;
     if (id === "tap" && bus === "UI") when = Math.min(when + 0.028, Math.max(last + 0.004, when));
     else if (!note && Math.abs(when - last) < 0.022) return;
     const now = this.c.currentTime;
+    const start = Math.max(when, now),
+      end =
+        reverseUntil ??
+        start + Math.min(b.duration / rate, note ? this.clock.seconds(note.length) : Infinity);
+    // A late unlock (or resume) joins the tail, never shifting the accent
+    // into the next bar. Discard intervals too short for both ramps.
+    if (reverse && end - start < 0.03) return;
     if (this.voices.size >= 24) {
       const prev = [...this.voices].sort((a, b) => a.priority - b.priority || a.end - b.end)[0];
       if (prev.priority > priority) return;
@@ -304,14 +360,16 @@ export class Score {
       prev.src.stop(now + 0.018);
       this.voices.delete(prev);
     }
-    this.last.set(id + bus, when);
+    this.last.set(key, when);
     const src = this.c.createBufferSource(),
       vol = this.c.createGain();
     src.buffer = b;
     src.playbackRate.value = rate;
-    const start = Math.max(when, now),
-      end = start + Math.min(b.duration / rate, note ? this.clock.seconds(note.length) : Infinity);
-    vol.gain.setValueAtTime(volume * (this.assets.get(id)?.gain ?? 1), start);
+    const gain = volume * (this.assets.get(id)?.gain ?? 1);
+    if (reverse) {
+      vol.gain.setValueAtTime(0, start);
+      vol.gain.linearRampToValueAtTime(gain, start + 0.01);
+    } else vol.gain.setValueAtTime(gain, start);
     const tail = Math.min(end - start, note ? 0.085 : 0.017);
     vol.gain.setTargetAtTime(0, end - tail, tail / 5);
     const voice: Voice = { src, vol, end, priority, note };
@@ -322,7 +380,8 @@ export class Score {
       vol.connect(voice.pan).connect(this.mixer.bus(bus));
     } else vol.connect(this.mixer.bus(bus));
     this.voices.add(voice);
-    this.schedule(src, start, 0, end, vol, voice);
+    const offset = reverse ? Math.max(0, b.duration - (end - start) * rate) : 0;
+    this.schedule(src, start, offset, end, vol, voice);
     return voice;
   }
   perform(actors: Actor[], now: number) {
@@ -389,8 +448,14 @@ export class Score {
   respond: Response = (kind, actors, n) => {
     const now = this.c.currentTime,
       g = this.g;
+    // A release can land between scheduler callbacks, especially just
+    // after resume. Commit any mandatory repeat while the latch is still
+    // closed, then book the audio immediately on the final strike.
+    if (kind === "release" && actors.some((a) => a.gate))
+      g.route.plan(this.clock.now(now + lookahead), g.playTick);
     if (kind === "open") {
       this.fill = true;
+      this.pump();
       // The release has already sounded. Open the rhythm section on its next beat.
       const at = grid(this.clock.now(now + 0.01), STEP * 4);
       for (const id of ["Drums", "Bass", "Percussion"])

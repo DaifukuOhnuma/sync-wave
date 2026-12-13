@@ -40,7 +40,7 @@ export class Resonance {
 export function passage(g: Runner) {
   const gate = g.route.span(g.playTick).exit;
   const end = gate?.section.tick ?? Infinity;
-  const until = (end - g.playTick) / BAR + (gate?.repeats ?? 0);
+  const until = gate ? (g.route.arrival(gate) - g.playTick) / BAR : Infinity;
   const progress = gate ? gate.hits / gate.section.gateHits : 0;
   const inhale = gate?.ready ? clamp((g.playTick - gate.opened) / PPQ) : 0;
   const reveal = gate?.ready ? inhale * clamp(1 - until / 2) : 0;

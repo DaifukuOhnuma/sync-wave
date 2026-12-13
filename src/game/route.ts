@@ -64,6 +64,12 @@ export class Route {
       });
     }
   }
+  // The first span carries all earlier holds. Include even a reprise
+  // already booked by the scheduler but not yet heard by the renderer.
+  arrival(gate: Gate) {
+    const first = this.spans.find((s) => s.exit === gate);
+    return first ? gate.section.tick + first.shift + gate.repeats * BAR : Infinity;
+  }
   span(t: number) {
     for (let i = this.spans.length - 1; i > 0; i--) {
       const s = this.spans[i];

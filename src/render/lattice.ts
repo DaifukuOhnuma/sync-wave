@@ -2,6 +2,8 @@ import * as T from "three";
 import { active, BAR, clamp, random } from "../core/time";
 import type { Runner } from "../game/runner";
 import { scenes, type Of } from "../content/schema";
+import { Weave, streaks } from "./weave";
+import { crossing, still } from "./crossing";
 import { Anchors, passage, Resonance } from "./resonance";
 import type { Strike } from "../audio/lead";
 import {
@@ -28,6 +30,10 @@ const noise = (n: number) => {
 export class Lattice extends T.Group {
   readonly song = new Resonance();
   readonly uniforms = {
+    charge: { value: 0 },
+    flow: { value: 0 },
+    screen: { value: 720 },
+    rush: { value: 0 },
     voices: { value: this.song.voices },
     lane: { value: 0 },
     tail: { value: 1 },
@@ -43,8 +49,10 @@ export class Lattice extends T.Group {
     motion: { value: 0 },
     resonance: { value: 0 },
     tone: { value: new T.Color() },
-    shift: { value: 0 },
   };
+  crossing = still;
+  weave = new Weave(this.uniforms);
+  streaks = streaks(this.uniforms);
   private anchors = new Anchors();
   private pen = new T.Object3D();
   private delta = new T.Vector3();
@@ -110,7 +118,7 @@ export class Lattice extends T.Group {
       }),
     );
     this.dust.frustumCulled = false;
-    this.add(this.dust);
+    this.add(this.dust, this.weave, this.streaks);
   }
   private store(kind: number, pitch: number, dye: number) {
     if (this.used >= capacity) return;
@@ -507,6 +515,14 @@ export class Lattice extends T.Group {
     this.song.update(g.playTick, notes, options.flash);
     const u = this.uniforms,
       sky = g.sky;
+    this.crossing = crossing(g);
+    const { charge, rush, flow } = this.crossing;
+    u.charge.value = charge * (options.motion ? 1 : 0.38);
+    u.rush.value = options.motion ? rush : 0;
+    u.flow.value = options.motion ? flow : 0;
+    this.weave.follow(g, this.anchors, options.level);
+    this.streaks.visible = options.motion && sky.particles > 0 && charge > 0;
+    this.streaks.geometry.instanceCount = [576, 1536, 2304][options.level];
     u.clock.value = this.time;
     u.lane.value = g.space.k;
     u.tail.value = options.trails && options.motion ? 1 : 0;
@@ -529,7 +545,6 @@ export class Lattice extends T.Group {
         this.tint.setRGB(1, 0.84, 0.53),
         clamp((g.playTick - g.victoryTick) / (2 * BAR)),
       );
-    u.shift.value = this.gate.reveal;
     if (this.gate.reveal > 0)
       u.tone.value.lerp(
         this.tint.set(active(g.visual, this.gate.end).color).convertLinearToSRGB(),

@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { still } from "./crossing";
 
 // A low-cost, two-radius diffusion pass restricted to the scenery. Fine
 // aiming marks, enemy fire and HUD text never enter the downsample chain.
@@ -16,6 +17,11 @@ export class Glow {
       uniforms: {
         frame: { value: this.buffer.texture },
         amount: { value: 0 },
+        zoom: { value: 0 },
+        lite: { value: 0 },
+        split: { value: 0 },
+        wake: { value: 0 },
+        heat: { value: 0 },
         radius: { value: 0 },
       },
       vertexShader: `
@@ -24,16 +30,56 @@ export class Glow {
       fragmentShader: `
     varying vec2 tex;
     uniform sampler2D frame;
-    uniform float amount,radius;
+    uniform float amount,radius,zoom,split,wake,heat,lite;
     void main(){
-      vec3 c=textureLod(frame,tex,0.).rgb;
-      vec3 soft=textureLod(frame,tex,radius).rgb;
-      vec3 haze=textureLod(frame,tex,radius+2.3).rgb;
+      // The iris is just above centre. Retain a clear bore through the lens.
+      vec2 p=tex-vec2(.5,.54);
+      float r=length(p*vec2(1.77778,1.));
+      float edge=smoothstep(.025,.54,r);
+      float force=zoom*edge;
+      float ring=exp(-abs(r-(1.-wake)*1.17)*18.)*wake;
+      float k=force*(.075+.13*r*r-.031*ring);
+      vec2 ray=p*(1.-k)+vec2(-p.y*.5625,p.x*1.77778)*force*(.055+.054*ring);
+      vec2 q=tex+(ray-p);
+      vec3 c=textureLod(frame,q,0.).rgb;
+      // Low renders only the final approach through this pass. A four-tap
+      // zoom replaces bloom and uses the same vanishing point and controls.
+      if(lite>.5){
+        vec3 stretch=textureLod(frame,q-ray*force*.07,.7).rgb;
+        stretch+=textureLod(frame,q-ray*force*.16,1.3).rgb;
+        stretch+=textureLod(frame,q-ray*force*.29,1.8).rgb;
+        stretch+=textureLod(frame,q-ray*force*.46,2.3).rgb;
+        vec3 z=mix(c,stretch*.25,force*.76);
+        gl_FragColor=vec4(z+(1.-z)*heat*(.105*stretch+.27*exp(-r*7.)),1.);
+        return;
+      }
+      vec3 soft=textureLod(frame,q,radius).rgb;
+      vec3 haze=textureLod(frame,q,radius+2.3).rgb;
+      if(zoom>.015) {
+        // Stratified samples along the ray turn point lights into continuous
+        // streaks. Mips reduce banding as the separation between taps grows.
+        float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+        vec3 sum=vec3(0.);
+        float width=force*.65;
+        for(int i=0;i<10;i++) {
+          float t=(float(i)+jitter)*.1;
+          vec2 s=q-ray*(width*t*t);
+          float mip=min(radius+.43,force*t*5.);
+          sum+=textureLod(frame,s,mip).rgb*(1.42-.84*t);
+        }
+        vec3 stretch=sum*.10;
+        c=mix(c,stretch,force*.92)+stretch*force*.59;
+        if(split>0.){
+          vec2 delta=ray*force*.064;
+          c.r=mix(c.r,textureLod(frame,q+delta,.65).r,force*.50);
+          c.b=mix(c.b,textureLod(frame,q-delta,.65).b,force*.50);
+        }
+      }
       vec3 light=max(vec3(0.),soft-.115)*.78+max(vec3(0.),haze-.082)*.95;
-      vec2 p=tex-.5;
-      float mask=1.-.64*dot(p,p);
       vec3 result=c+amount*(1.-c)*light;
-      gl_FragColor=vec4(result*mask,1.);
+      float focus=exp(-r*7.);
+      result+=(1.-result)*heat*(vec3(.53,.93,1.)*(.46*focus+.16*ring)+.27*haze);
+      gl_FragColor=vec4(result*(1.-.64*dot(p,p)),1.);
     }`,
     }),
   );
@@ -42,7 +88,8 @@ export class Glow {
     world: T.Scene,
     camera: T.PerspectiveCamera,
     quality: number,
-    flash: boolean,
+    options: { level: number; motion: boolean; flash: boolean; rgb: boolean; trails: boolean },
+    cue: typeof still,
   ) {
     const samples = [0, 2, 4][quality];
     if (this.buffer.samples !== samples) {
@@ -54,7 +101,15 @@ export class Glow {
     const scale = quality === 0 ? 0.82 : 1;
     this.buffer.setSize(Math.round(width * scale), Math.round(height * scale));
     this.plane.material.uniforms.radius.value = Math.max(1.65, Math.log2(height * 0.009));
-    this.plane.material.uniforms.amount.value = flash ? 0.96 : 0.55;
+    const u = this.plane.material.uniforms;
+    u.lite.value = Number(options.level === 0);
+    const pressure =
+      cue.pressure * (options.level ? 1 : Math.min(1, Math.max(0, (cue.charge - 0.65) * 4)));
+    u.heat.value = pressure * (options.flash ? 1 : 0.16);
+    u.zoom.value = options.motion && options.trails ? pressure : 0;
+    u.wake.value = options.motion ? cue.wake : 0;
+    u.split.value = Number(options.rgb);
+    u.amount.value = (options.flash ? 0.96 : 0.55) + u.heat.value * 0.88;
     gl.setRenderTarget(this.buffer);
     gl.clear();
     gl.render(world, camera);
