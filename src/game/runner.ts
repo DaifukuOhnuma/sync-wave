@@ -1,0 +1,359 @@
+import { lane, type Stage, type Family, type Of } from "../content/schema";
+import { active, PPQ, Transport, clamp, random } from "../core/time";
+import { Aim, ASPECT, available, type Target, type Point } from "../input/aim";
+
+type Wave = Of<"spawn">;
+export type Actor = Target & {
+  wave: Wave;
+  i: number;
+  family: Family;
+  born: number;
+  hp: number;
+  hit: number;
+  shot: boolean;
+  bolt?: Point;
+  beam?: number;
+  phase?: Of<"boss">;
+};
+export type Sound =
+  | "lock"
+  | "release"
+  | "destroy"
+  | "hurt"
+  | "drive"
+  | "formation"
+  | "form"
+  | "victory"
+  | "phase"
+  | "heal";
+export type Response = (kind: Sound, actors: Actor[], value: number) => void;
+export type Burst = { p: Point; time: number; kind: "ray" | "spark" | "ring" | "hurt" };
+const step = 1 / 120;
+export class Runner {
+  clock: Transport;
+  tick = 0;
+  time = 0;
+  frames = 0;
+  cursor = 0;
+  rng: () => number;
+  actors: Actor[] = [];
+  fx: Burst[] = [];
+  lives: number;
+  immune = 0;
+  score = 0;
+  sync = 0;
+  form = 0;
+  charge = 0;
+  driveUntil = 0;
+  spawned = 0;
+  kills = 0;
+  combo = 0;
+  maxCombo = 0;
+  maxLocks = 0;
+  volleys = 0;
+  damages = 0;
+  result: "" | "clear" | "lost" | "timeout" = "";
+  victory = false;
+  aim: Aim;
+  ship = { x: 0, y: -0.68 };
+  section;
+  visual;
+  camera;
+  chords;
+  bosses;
+  phase?: Of<"boss">;
+  cleared = new Set<string>();
+  groups = new Map<string, number>();
+  queue: { tick: number; run: () => void }[] = [];
+  constructor(
+    public stage: Stage,
+    public respond: Response = () => {},
+    public preview = false,
+    start = 0,
+  ) {
+    this.rng = random(stage.seed);
+    this.section = lane(stage, "section");
+    this.visual = lane(stage, "visual");
+    this.camera = lane(stage, "camera");
+    this.chords = lane(stage, "harmony");
+    this.bosses = lane(stage, "boss");
+    this.lives = stage.rules.lives;
+    this.clock = new Transport(stage.tempo[0].bpm);
+    this.aim = new Aim(
+      () => this.actors,
+      (ids) => this.fire(ids),
+      (id, n) => {
+        this.maxLocks = Math.max(n, this.maxLocks);
+        this.respond("lock", [this.actors.find((a) => a.id === id)!], n);
+      },
+    );
+    for (const e of stage.events) {
+      if (e.kind === "spawn")
+        for (let i = 0; i < e.count; i++)
+          this.queue.push({ tick: e.tick + e.interval * i, run: () => this.add(e, i) });
+      if (e.kind === "gameplay")
+        this.queue.push({
+          tick: e.tick,
+          run: () => {
+            if (e.action === "heal") {
+              this.lives = Math.min(stage.rules.lives, this.lives + e.amount);
+              this.respond("heal", [], e.amount);
+            }
+            if (e.action === "charge") this.charge = clamp(this.charge + e.amount, 0, 100);
+          },
+        });
+    }
+    this.queue.sort((a, b) => a.tick - b.tick);
+    this.frames = Math.floor(this.clock.seconds(start) / step);
+    this.time = this.frames * step;
+    this.tick = start;
+    while (this.queue[this.cursor]?.tick < start) this.cursor++;
+    this.events();
+  }
+  get song() {
+    return active(this.section, this.tick);
+  }
+  get sky() {
+    return active(this.visual, this.tick);
+  }
+  get driving() {
+    return this.driveUntil > this.time;
+  }
+  add(wave: Wave, i: number, phase?: Of<"boss">) {
+    const family =
+      wave.path === "Mixed" ? (["Pulse", "Shard", "Echo", "Orbit"] as const)[i % 4] : wave.family;
+    const a: Actor = {
+      id: wave.id + "-" + i,
+      wave,
+      i,
+      family,
+      x: 0,
+      y: 0,
+      depth: wave.z,
+      radius: 0.055,
+      valid: wave.target,
+      born: wave.tick + i * wave.interval,
+      hp: wave.hp,
+      hit: -1,
+      shot: false,
+      phase,
+    };
+    this.move(a);
+    this.actors.push(a);
+    this.spawned++;
+    return a;
+  }
+  get threats() {
+    return this.actors.filter((a) => a.bolt || a.beam !== undefined);
+  }
+  move(a: Actor) {
+    const w = a.wave,
+      age = (this.tick - a.born) / w.duration;
+    if (a.bolt) {
+      a.depth = 35 - 33 * age;
+      a.x = a.bolt.x * (1 - age) + this.ship.x * age;
+      a.y = a.bolt.y * (1 - age) + this.ship.y * age;
+      a.radius = 0.045 + 0.063 * age;
+      return;
+    }
+    const f = w.count > 1 ? (a.i / (w.count - 1)) * 2 - 1 : 0,
+      side = a.i % 2 ? 1 : -1,
+      t = age * Math.PI * 2,
+      angle = (2 * Math.PI * a.i) / w.count + t * 0.36;
+    let x = f,
+      y = 0,
+      z = 0;
+    switch (w.path) {
+      case "Wave":
+        y = 0.35 * Math.sin(5 * f + t);
+        break;
+      case "Helix":
+        x = Math.cos(angle) * (0.46 + 0.48 * age);
+        y = Math.sin(angle) * 0.73;
+        z = f * 6;
+        break;
+      case "Cross":
+        x = f * Math.cos(t * 0.5);
+        y = f * 0.55 * side + 0.3 * Math.cos(t);
+        break;
+      case "Ring":
+        x = 0.72 * Math.cos(angle);
+        y = 0.93 * Math.sin(angle);
+        break;
+      case "Trail":
+        x = Math.sin(t - f);
+        y = 0.48 * Math.cos(t - f * 2);
+        break;
+      case "Fork":
+        x = f * 0.45 + side * age * 0.52;
+        y = f * 0.55;
+        break;
+      case "Surge":
+        z = 9 * Math.sin(f * 3 + t);
+        y = 0.38 * Math.sin(f * 3 + t);
+        break;
+      case "Mirror":
+        x = side * (0.22 + 0.65 * Math.sin(t * 0.5));
+        y = 0.81 * f;
+        break;
+      case "Answer":
+        x = f;
+        y = side * 0.52 * Math.cos(t);
+        break;
+      case "Mixed":
+        y = 0.46 * Math.sin(4 * f + t);
+        z = f * 8;
+        break;
+      case "Escort":
+        x = Math.cos(angle) * 1.14;
+        y = Math.sin(angle) * 0.88;
+        break;
+    }
+    if (a.family === "Shard") x += 0.16 * Math.sin(2 * t + f);
+    if (a.family === "Orbit") y += 0.18 * Math.cos(t + f);
+    if (a.family === "Echo") y += 0.12 * Math.sin(2 * t - f * 2);
+    if (a.family === "Anomaly") x += 0.06 * Math.sin(3 * t + a.i);
+    if (a.family === "Prism") x += side * 0.17 * Math.sin(t * 0.5);
+    a.depth = w.z * (1 - age) + 4 + z;
+    const growth = 0.84 + 0.16 * age + 0.016 * Math.max(0, 25 - a.depth);
+    a.x = w.x + x * w.spread * growth;
+    a.y = w.y + y * w.spread * growth;
+    a.radius = clamp(2.8 / Math.max(1, a.depth), 0.05, 0.16);
+    a.valid = w.target && a.depth > 1;
+  }
+  attack(a: Actor, attack: Wave["attack"]) {
+    if (attack === "none") return;
+    const bolt = attack === "bolt";
+    const life = clamp(4 / this.stage.difficulty, 2, 6) * PPQ;
+    const b: Actor = {
+      ...a,
+      id: a.id + "@" + this.frames,
+      wave: { ...a.wave, duration: life },
+      hp: 1,
+      phase: undefined,
+      shot: true,
+      born: this.tick,
+      valid: bolt,
+      bolt: bolt ? { x: a.x, y: a.y } : undefined,
+      beam: bolt ? undefined : this.aim.pos.x,
+      hit: -1,
+    };
+    this.actors.push(b);
+  }
+  updateSync(delta: number) {
+    this.sync = clamp(this.sync + delta, 0, 100);
+    const [a, b] = this.stage.rules.forms,
+      prev = this.form;
+    this.form =
+      this.sync >= b || (prev === 2 && this.sync >= b - 8)
+        ? 2
+        : this.sync >= a || (prev > 0 && this.sync >= a - 8)
+          ? 1
+          : 0;
+    if (this.form > prev) this.respond("form", [], this.form);
+  }
+  hurt() {
+    if (this.immune > this.time || this.driving || this.preview) return;
+    this.immune = this.time + this.stage.rules.invincible;
+    this.damages++;
+    this.lives--;
+    this.combo = 0;
+    this.updateSync(-24);
+    this.respond("hurt", [], 0);
+    this.effect(this.ship, "hurt");
+    if (this.lives <= 0) this.result = "lost";
+  }
+  effect(p: Point, kind: Burst["kind"]) {
+    this.fx.push({ p: { x: p.x, y: p.y }, kind, time: this.time });
+  }
+  fire(ids: string[]) {
+    const hit = ids
+      .map((id) => this.actors.find((a) => a.id === id && available(a)))
+      .filter((a): a is Actor => !!a);
+    if (!hit.length || this.result) return;
+    this.volleys++;
+    this.respond("release", hit, hit.length);
+    for (const a of hit) {
+      this.effect(a, "ray");
+      this.damage(a, 1, hit.length);
+    }
+    this.updateSync(hit.length * 0.52 + Math.max(0, hit.length - 2) * 0.6);
+  }
+  damage(a: Actor, power: number, count: number) {
+    if (a.hp <= 0) return;
+    a.hp -= power;
+    a.hit = this.time;
+    this.effect(a, "spark");
+    if (a.hp > 0) return;
+    a.valid = false;
+    this.respond("destroy", [a], count);
+    if (a.bolt || a.beam !== undefined) {
+      this.score += 50;
+      return;
+    }
+    this.kills++;
+    this.combo++;
+    this.maxCombo = Math.max(this.maxCombo, this.combo);
+    this.score += Math.round(
+      1e-8 + a.wave.score * (1 + 0.12 * (count - 1) + Math.min(50, this.combo) * this.stage.rules.combo),
+    );
+    if (!this.driving) this.charge = Math.min(100, this.charge + 3);
+    const n = (this.groups.get(a.wave.id) ?? 0) + 1;
+    this.groups.set(a.wave.id, n);
+    if (n === a.wave.count) {
+      this.score += 500;
+      this.updateSync(3);
+      this.respond("formation", [a], n);
+    }
+  }
+  drive() {
+    if (this.charge < 100 || this.driving || this.result) return false;
+    this.charge = 0;
+    this.driveUntil = this.time + this.stage.rules.drive;
+    this.respond("drive", [], 0);
+    this.effect(this.ship, "ring");
+    for (const a of this.actors) if (a.valid || a.beam !== undefined) this.damage(a, a.phase ? 2 : 9, 1);
+    this.aim.cancel();
+    return true;
+  }
+  events() {
+    while (this.queue[this.cursor]?.tick <= this.tick) this.queue[this.cursor++].run();
+  }
+  advance(tick: number) {
+    const end = Math.min(this.stage.durationTicks, tick);
+    const target = Math.floor(this.clock.seconds(end) / step + 1e-7);
+    while (this.frames < target && !this.result) {
+      this.time = ++this.frames * step;
+      this.tick = this.clock.ticks(this.time);
+      this.events();
+      this.ship.x += (this.aim.pos.x * 0.28 - this.ship.x) * 0.09;
+      this.ship.y += (-0.69 + this.aim.pos.y * 0.12 - this.ship.y) * 0.09;
+      for (const a of this.actors) {
+        if (a.hp <= 0) continue;
+        const age = (this.tick - a.born) / a.wave.duration;
+        if (age >= 1) {
+          if (a.bolt || (a.beam !== undefined && Math.abs(this.aim.pos.x - a.beam) < 0.23)) this.hurt();
+          else if (a.beam === undefined) {
+            this.combo = Math.floor(this.combo * 0.7);
+            this.updateSync(-1.2);
+          }
+          a.hp = 0;
+          a.valid = false;
+          continue;
+        }
+        if (a.beam !== undefined) continue;
+        this.move(a);
+        if (!a.shot && age >= 0.55 && a.i === Math.floor(a.wave.count / 2)) {
+          a.shot = true;
+          this.attack(a, a.wave.attack);
+        }
+        if (this.driving && a.valid && !a.phase) this.damage(a, 5, 1);
+      }
+      this.actors = this.actors.filter((a) => a.hp > 0);
+      if (this.aim.owner) this.aim.sweep(this.aim.pos, this.aim.pos);
+      if (this.fx.length) this.fx = this.fx.filter((f) => this.time - f.time < 0.52);
+    }
+    if (!this.result && end >= this.stage.durationTicks) this.result = "clear";
+  }
+}
+export const screenDistance = (a: Point, b: Point) => Math.hypot((a.x - b.x) * ASPECT, a.y - b.y);
