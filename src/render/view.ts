@@ -11,6 +11,9 @@ import { Iris, gateHud } from "./iris";
 import { Field } from "./field";
 import { Glow } from "./glow";
 import { spectrum } from "./resonance";
+function minimumScale(width: number) {
+  return Math.min(0.65, Math.max(0.22, 448 / width));
+}
 export class View {
   field: Field;
   glow = new Glow();
@@ -28,14 +31,26 @@ export class View {
   ship = new T.Group();
   particleCanvas = document.createElement("canvas");
   private pressure = 0;
+  private stalls = 0;
   private resolution = 1;
   adapt(dt: number) {
     // Resize in small steps only after sustained pressure. Never skip input, audio or cues.
     const target = quality.level === 0 ? 33.4 : 16.8;
+    // On a software GPU a large surface can take half a second per frame.
+    // Three consecutive stalls warrant an immediate drop, but one slow
+    // shader compilation or a return from pause must not lower the quality.
+    this.stalls = dt >= 85 ? this.stalls + 1 : 0;
+    const floor = minimumScale(this.hud.width);
+    if (this.stalls >= 3 && this.resolution > floor) {
+      this.resolution = Math.max(floor, this.resolution * clamp(Math.sqrt(38 / dt), 0.34, 0.75));
+      this.pressure = this.stalls = 0;
+      this.resize();
+      return;
+    }
     const load = dt > target * 2.4 ? 4 : dt > target * 1.35 ? 1 : -0.45;
     this.pressure = clamp((load > 0 ? Math.max(-28, this.pressure) : this.pressure) + load, -280, 70);
-    if (this.pressure >= 69 && this.resolution > 0.66) {
-      this.resolution = Math.max(0.65, this.resolution - 0.12);
+    if (this.pressure >= 69 && this.resolution > floor) {
+      this.resolution = Math.max(floor, this.resolution - 0.12);
       this.pressure = 0;
       this.resize();
     } else if (this.pressure <= -279 && this.resolution < 1) {
@@ -45,6 +60,7 @@ export class View {
     }
   }
   resetScale() {
+    this.stalls = 0;
     this.resolution = 1;
     this.pressure = 0;
     this.resize();
@@ -129,11 +145,14 @@ export class View {
       ),
     );
     const width = Math.min([960, 1920, 2560][quality.level], w);
+    this.resolution = Math.max(this.resolution, minimumScale(width));
     const scaled = Math.max(16, Math.round(width * this.resolution));
     this.gl.setSize(scaled, Math.round(scaled / ASPECT), false);
     this.field.lattice.uniforms.screen.value = this.canvas.height;
-    this.hud.width = width;
-    this.hud.height = Math.round(width / ASPECT);
+    if (this.hud.width !== width || this.hud.height !== Math.round(width / ASPECT)) {
+      this.hud.width = width;
+      this.hud.height = Math.round(width / ASPECT);
+    }
   }
   pose(g: Runner) {
     this.camera.position.copy(g.space.position);

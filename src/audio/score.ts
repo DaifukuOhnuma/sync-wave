@@ -91,13 +91,16 @@ export class Score {
     const t = route.chart(playTick);
     // Retain the whole outgoing bar until its exit is decided, also for chopped WAVs.
     const edge = route.span(playTick).exit;
+    // Decode the first chord of an imminent gate before starting a seek
+    // into its approach. Fetching still does not schedule the next section.
+    const entrance = edge && edge.section.tick - t <= this.clock.ticks(10) ? edge.section.tick : t;
+    const preload = Math.max(t + this.clock.ticks(6), entrance);
     const keep = edge && !edge.ready ? Math.min(t, edge.section.tick - BAR) : t;
     const ids = new Set(
       this.g.stage.assets.filter((a) => ["note", "hit", "ui"].includes(a.kind)).map((a) => a.id),
     );
     for (const e of this.clips)
-      if (e.tick + e.length + this.clock.ticks(0.12) > keep && e.tick <= t + this.clock.ticks(6))
-        ids.add(e.asset);
+      if (e.tick + e.length + this.clock.ticks(0.12) > keep && e.tick <= preload) ids.add(e.asset);
     return ids;
   }
   async start(

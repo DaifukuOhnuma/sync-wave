@@ -151,3 +151,34 @@ test("a release inside an unscheduled lookahead reserves exactly one more bar", 
     after: ["swell:65280:rise"],
   });
 });
+
+test("preloads an imminent gate on seek and reduces the world after sustained stalls", async ({
+  page,
+}) => {
+  await page.goto("/?qa");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.waitForFunction(() => Reflect.get(window, "qa")().mode === "play");
+  const report = await page.evaluate(async () => {
+    await Reflect.get(window, "seek")(11);
+    const { view, score } = Reflect.get(window, "qa")();
+    view.resetScale();
+    const width = view.canvas.width;
+    view.adapt(150);
+    const first = view.canvas.width;
+    view.adapt(150);
+    view.adapt(150);
+    return {
+      width,
+      first,
+      world: view.canvas.width,
+      hud: view.hud.width,
+      decoded: score.bank.buffers.has("Drums16"),
+      reserved: [...score.scheduled].some((k: string) => k.endsWith(":cDrums16")),
+    };
+  });
+  expect(report.decoded).toBe(true);
+  expect(report.reserved).toBe(false);
+  expect(report.first).toBe(report.width);
+  expect(report.world).toBeLessThan(report.width);
+  expect(report.hud).toBe(report.width);
+});
