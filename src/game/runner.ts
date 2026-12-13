@@ -4,7 +4,7 @@ import { Route, type Gate } from "./route";
 import { spawn } from "../content/project";
 import { lane, type Stage, type Family, type Of } from "../content/schema";
 import { active, PPQ, Transport, clamp, random } from "../core/time";
-import { Aim, ASPECT, available, type Target, type Point } from "../input/aim";
+import { Aim, ASPECT, available, lockLimit, MAX_LOCKS, type Target, type Point } from "../input/aim";
 
 type Wave = Of<"spawn">;
 export type Actor = Target & {
@@ -15,7 +15,6 @@ export type Actor = Target & {
   i: number;
   family: Family;
   born: number;
-  hp: number;
   hit: number;
   shot: boolean;
   bolt?: Vector3;
@@ -39,6 +38,7 @@ export type Response = (kind: Sound, actors: Actor[], value: number) => void;
 export type Burst = {
   p: Point;
   impact?: Vector3;
+  fan: number;
   time: number;
   kind: "ray" | "spark" | "ring" | "hurt";
 };
@@ -114,6 +114,7 @@ export class Runner {
         this.respond("lock", [this.actors.find((a) => a.id === id)!], n);
       },
     );
+    this.aim.advance(start);
     for (const e of stage.events) {
       if (e.kind === "spawn")
         for (let i = 0; i < e.count; i++)
@@ -331,19 +332,29 @@ export class Runner {
     this.effect(this.ship, "hurt");
     if (this.lives <= 0) this.result = "lost";
   }
-  effect(p: Point & { depth?: number }, kind: Burst["kind"]) {
+  effect(p: Point & { depth?: number }, kind: Burst["kind"], fan = 0) {
     const impact = kind === "ray" ? this.space.at(p, p.depth ?? 20, new Vector3()) : undefined;
-    this.fx.push({ impact, p: { x: p.x, y: p.y }, kind, time: this.time });
+    this.fx.push({ impact, p: { x: p.x, y: p.y }, kind, time: this.time, fan });
   }
   fire(ids: string[]) {
-    const hit = ids
-      .map((id) => this.actors.find((a) => a.id === id && available(a)))
-      .filter((a): a is Actor => !!a);
+    const hit: Actor[] = [];
+    const counts = new Map<Actor, number>();
+    for (const id of ids) {
+      const a = this.actors.find((a) => a.id === id && available(a));
+      if (!a) continue;
+      const n = counts.get(a) ?? 0;
+      if (n >= lockLimit(a)) continue;
+      counts.set(a, n + 1);
+      hit.push(a);
+      if (hit.length === MAX_LOCKS) break;
+    }
     if (!hit.length || this.result) return;
     this.volleys++;
     this.respond("release", hit, hit.length);
-    for (const a of hit) {
-      this.effect(a, "ray");
+    for (const [i, a] of hit.entries()) {
+      const total = counts.get(a)!;
+      const rank = hit.slice(0, i).filter((t) => t === a).length;
+      this.effect(a, "ray", (rank - (total - 1) / 2) / Math.sqrt(total));
       this.damage(a, 1, hit.length);
     }
     this.updateSync(hit.length * 0.52 + Math.max(0, hit.length - 2) * 0.6);
@@ -526,10 +537,12 @@ export class Runner {
         if (this.driving && a.valid && !a.phase) this.damage(a, 5, 1);
       }
       this.actors = this.actors.filter((a) => a.hp > 0);
-      if (this.aim.owner) this.aim.sweep(this.aim.pos, this.aim.pos);
+      this.aim.advance(this.playTick);
       if (this.fx.length) this.fx = this.fx.filter((f) => this.time - f.time < 0.52);
     }
     if (!this.result && tick >= this.route.end) this.result = "clear";
+    // Resolve a sixteenth falling between simulation steps, even on a quick release.
+    if (!this.result) this.aim.advance(tick);
   }
 }
 export const screenDistance = (a: Point, b: Point) => Math.hypot((a.x - b.x) * ASPECT, a.y - b.y);

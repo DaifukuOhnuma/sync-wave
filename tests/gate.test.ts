@@ -21,6 +21,7 @@ it("requires separate manual hits and never charges from overdrive or a cancelle
   g.drive();
   g.aim.act("begin", "touch", "t", key);
   g.advance(13 * BAR);
+  expect(g.aim.count(key.id)).toBe(1);
   g.aim.cancel();
   expect(gate.hits).toBe(0);
   const degrees = [];
@@ -75,24 +76,27 @@ it("does not replay missed gates on seek or stop the guide, and never advances o
   expect(begin(126).gate?.section.gateHits).toBe(5);
 });
 it.each(["mouse", "touch", "pad"] as const)(
-  "keeps one lock per Prism ID across eight sixteenths on %s",
+  "reserves exactly the remaining hits on a moving Prism with %s",
   (device) => {
     const start = 42.25 * BAR;
-    const g = begin(42.25);
-    const enemy = g.actors.find((a) => a.family === "Prism" && a.hp === 2 && a.valid)!;
-    const point = () => ({ x: enemy.x, y: enemy.y });
-    g.aim.act("begin", device, "test", point());
-    for (let i = 0; i <= 8; i++) {
-      g.advance(start + (i * PPQ) / 4);
-      g.aim.act("aim", device, "test", point());
-      expect(g.aim.locks.filter((id) => id === enemy.id)).toHaveLength(1);
+    for (const remaining of [2, 1]) {
+      const g = begin(42.25);
+      const enemy = g.actors.find((a) => a.family === "Prism" && a.hp === 2 && a.valid)!;
+      const point = () => ({ x: enemy.x, y: enemy.y });
+      if (remaining === 1) {
+        g.aim.act("begin", device, "test", point());
+        g.aim.act("end", device, "test", point());
+      }
+      g.aim.act("begin", device, "test", point());
+      for (let i = 0; i <= 8; i++) {
+        g.advance(start + (i * PPQ) / 4);
+        g.aim.act("aim", device, "test", point());
+        expect(g.aim.count(enemy.id)).toBe(i === 0 ? 1 : remaining);
+      }
+      expect([g.volleys, enemy.hp]).toEqual([2 - remaining, remaining]);
+      g.aim.act("end", device, "test", point());
+      expect([g.volleys, enemy.hp, g.kills]).toEqual([3 - remaining, 0, 1]);
     }
-    expect([g.volleys, enemy.hp]).toEqual([0, 2]);
-    g.aim.act("end", device, "test", point());
-    expect([g.volleys, enemy.hp]).toEqual([1, 1]);
-    g.aim.act("begin", device, "test", point());
-    g.aim.act("end", device, "test", point());
-    expect([g.volleys, enemy.hp]).toEqual([2, 0]);
   },
 );
 it("validates gate spacing, hit limits and safe v1 defaults", () => {

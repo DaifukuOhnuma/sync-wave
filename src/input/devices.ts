@@ -12,6 +12,7 @@ export class Devices {
     public drive: () => void,
     public menu: (cmd: string) => void,
     public notice: (s: string) => void,
+    public syncInput: () => void,
   ) {
     const pointer = (e: PointerEvent, action: "aim" | "begin" | "end" | "cancel") => {
       const a = this.aim();
@@ -38,6 +39,9 @@ export class Devices {
         return;
       }
       this.device = device;
+      // Account for time since the last rendered frame before starting or
+      // releasing a dwell. Coalesced coordinates alone never advance the clock.
+      if (a.owner || action === "begin") this.syncInput();
       const rect = canvas.getBoundingClientRect();
       const move = (v: PointerEvent, op: typeof action) =>
         a.act(

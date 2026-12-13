@@ -372,6 +372,7 @@ const devices = new Devices(
   () => game.drive(),
   menu,
   notify,
+  advanceGame,
 );
 for (const node of [page, ui])
   node.onclick = (e) => {
@@ -411,10 +412,14 @@ function render(g: Runner) {
     : 0;
   view.draw(g);
 }
+function advanceGame() {
+  if (mode === "play" && score) game.advance(score.visual(prefs.offset));
+}
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = now - last;
   last = now;
+  advanceGame();
   devices.poll(Math.min(0.25, dt / 1000));
   if (mode === "home" && now - lastTitle > (quality.level === 0 ? 64 : 38)) {
     view.title(game);
@@ -424,7 +429,6 @@ function frame(now: number) {
   if (!preview) view.adapt(dt);
   frames.push(dt);
   if (frames.length > 30000) frames.shift();
-  game.advance(score.visual(prefs.offset));
   pilot?.play(game);
   render(game);
   if (preview) {
@@ -439,13 +443,18 @@ function frame(now: number) {
   el("hint").textContent =
     game.gate && !game.gate.ready
       ? "白いコアを狙い、押して離す　あと " + (game.gate.section.gateHits - game.gate.hits) + " 回"
-      : game.threats.length
-        ? "赤い弾をロック　/　帯は左右に回避"
-        : tutor && score.live && game.tick >= BAR * 2 && game.tick < BAR * 4
-          ? "逆から弾く　 /　 1体ずつ離すと単音"
-          : tutor && i >= 0 && i <= 2
-            ? help[devices.device][i]
-            : "";
+      : tutor &&
+          game.actors.some((a) => a.family === "Prism" && !a.bolt && a.hp === 2 && a.valid) &&
+          !game.threats.length &&
+          !game.phase
+        ? "×2 を狙い続ける　/　2/2 で離して撃破"
+        : game.threats.length
+          ? "赤い弾をロック　/　帯は左右に回避"
+          : tutor && score.live && game.tick >= BAR * 2 && game.tick < BAR * 4
+            ? "逆から弾く　 /　 1体ずつ離すと単音"
+            : tutor && i >= 0 && i <= 2
+              ? help[devices.device][i]
+              : "";
   if (debug)
     el("debug").textContent =
       `${position(game.tick)}　${Math.round(1000 / dt)} FPS　${view.gl.info.render.calls} calls　${(score.bank.bytes / 1048576).toFixed(1)} MiB　${score.bank.pending.size} loading　${score.nodes.size} nodes / ${score.voices.size} voices`;

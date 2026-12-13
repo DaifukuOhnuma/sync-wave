@@ -6,6 +6,77 @@ declare global {
   }
 }
 test.use({ viewport: { width: 800, height: 450 }, hasTouch: true });
+test("holds one two-hit Prism, then plays two different notes on a single release on each device", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "getGamepads", {
+      value: () => [
+        {
+          index: 0,
+          mapping: "standard",
+          axes: [0, 0],
+          buttons: Array.from({ length: 16 }, (_, i) => ({
+            value: i === 7 && Reflect.get(window, "rt") ? 1 : 0,
+          })),
+        },
+      ],
+    });
+  });
+  await page.goto("/?qa");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.waitForFunction(() => Reflect.get(window, "qa")().mode === "play");
+  const session = await page.context().newCDPSession(page);
+  // The lower Prism passes through this point. For the standard pad
+  // position the idle cursor first, then use the trigger without any stick motion.
+  const x = 398,
+    y = 366;
+  for (const device of ["mouse", "touch", "pad"]) {
+    await page.evaluate(() => Reflect.get(window, "seek")(42.55));
+    if (device === "touch")
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ id: 1, x, y }],
+      });
+    else {
+      await page.mouse.move(x, y);
+      if (device === "pad") await page.evaluate(() => Reflect.set(window, "rt", true));
+      else await page.mouse.down();
+    }
+    await page.waitForFunction(() => window.read().aim.locks.length === 2);
+    const held = await page.evaluate(() => {
+      const g = window.read(),
+        id = g.aim.locks[0];
+      return [
+        g.aim.device,
+        g.aim.count(id),
+        g.actors.find((a) => a.id === id)?.hp,
+        g.volleys,
+        Reflect.get(window, "qa")().score.strikes.length,
+      ];
+    });
+    expect(held).toEqual([device, 2, 2, 0, 0]);
+    if (device === "touch")
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    else if (device === "pad") await page.evaluate(() => Reflect.set(window, "rt", false));
+    else await page.mouse.up();
+    await page.waitForFunction(
+      () => Reflect.get(window, "qa")().score?.mixer.peak("Interactive") > 0.001,
+    );
+    const fired = await page.evaluate(() => {
+      const g = window.read(),
+        notes = Reflect.get(window, "qa")().score.strikes;
+      return [
+        g.volleys,
+        g.kills,
+        notes.length,
+        notes[1].tick - notes[0].tick,
+        notes[0].pitch !== notes[1].pitch,
+      ];
+    });
+    expect(fired).toEqual([1, 1, 2, 240, true]);
+  }
+});
 test("pointer capture, cancel, blur, touch, mobile HUD", async ({ page }) => {
   await page.goto("/?qa");
   await page.getByRole("button", { name: "Start", exact: true }).click();

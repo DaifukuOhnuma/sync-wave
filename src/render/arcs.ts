@@ -42,8 +42,8 @@ export class Arcs extends T.InstancedMesh {
       if (dist < 0.5) continue;
       g.space.at(
         {
-          x: g.ship.x * 0.6 + f.p.x * 0.58 + (f.p.x < 0 ? -0.11 : 0.11),
-          y: g.ship.y * 0.72 + f.p.y * 0.32 + 0.07 * Math.cos(f.p.x * 17),
+          x: g.ship.x * 0.6 + f.p.x * 0.58 + (f.p.x < 0 ? -0.11 : 0.11) + f.fan * 0.28,
+          y: g.ship.y * 0.72 + f.p.y * 0.32 + 0.07 * Math.cos(f.p.x * 17) + f.fan ** 2 * 0.19,
         },
         6 + dist * 0.32,
         mid,

@@ -61,7 +61,7 @@ export class Score {
   phase = 0;
   flashes: number[] = [];
   strikes: Strike[] = [];
-  captured = new WeakMap<Actor, Key>();
+  captured = new WeakMap<Actor, Key[]>();
   live: boolean;
   zones: Asset[];
   constructor(
@@ -389,7 +389,11 @@ export class Score {
   }
   perform(actors: Actor[], now: number) {
     const g = this.g;
-    const keys = actors.map((a) => ({ ...(this.captured.get(a) ?? keyFor(a, g.tick)), x: a.x, y: a.y }));
+    const keys = actors.map((a, i) => {
+      const index = actors.slice(0, i).filter((t) => t === a).length;
+      return { ...(this.captured.get(a)?.[index] ?? keyFor(a, g.playTick)), x: a.x, y: a.y };
+    });
+    for (const a of actors) this.captured.delete(a);
     const phrase = stroke(
       this.clock.now(now + 0.008),
       keys,
@@ -476,8 +480,11 @@ export class Score {
     }
     if (this.live) {
       if (kind === "lock") {
-        const key = keyFor(actors[0], this.clock.now(now));
-        this.captured.set(actors[0], key);
+        const a = actors[0];
+        const keys = (this.captured.get(a) ?? []).slice(0, Math.max(0, g.aim.count(a.id) - 1));
+        const key = keyFor(a, g.aim.tick, keys);
+        keys.push(key);
+        this.captured.set(a, keys);
         this.sample("tap", now, n === 8 ? 0.063 : 0.034, 0.75 + 0.078 * key.degree, "UI");
         return;
       }

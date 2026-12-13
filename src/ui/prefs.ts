@@ -60,7 +60,7 @@ export function settings(node: HTMLElement, change: () => void) {
     .map((t) => t.join("　"))
     .join(
       "<br>",
-    )}</p><p>赤い弾はロックして迎撃。赤い帯は照準を左右に動かして回避。</p>${button("back", "Back", "primary")}</div>`;
+    )}</p><p>耐久のある敵は狙い続けると16分音符ごとに追加ロック。金色で撃破に必要な数が揃います。白いゲートは1回ずつ離して撃ちます。</p><p>赤い弾はロックして迎撃。赤い帯は照準を左右に動かして回避。</p>${button("back", "Back", "primary")}</div>`;
   const blocks = node.querySelectorAll("section");
   function field(
     i: number,

@@ -1,8 +1,18 @@
-import { clamp } from "../core/time";
+import { clamp, STEP } from "../core/time";
 export const ASPECT = 16 / 9;
+export const MAX_LOCKS = 8;
 export type Device = "mouse" | "touch" | "pad";
 export type Point = { x: number; y: number };
-export type Target = Point & { id: string; depth: number; radius: number; valid: boolean };
+export type Target = Point & {
+  id: string;
+  depth: number;
+  radius: number;
+  valid: boolean;
+  hp: number;
+  gate?: unknown;
+};
+// A gate counts distinct releases. Combat targets take one hit per reserved slot.
+export const lockLimit = (t: Target) => Math.min(t.gate ? 1 : MAX_LOCKS, t.hp);
 export type Action = "begin" | "aim" | "end" | "cancel" | "pause" | "overdrive";
 export const controls = {
   mouse: 1,
@@ -40,13 +50,17 @@ function entry(a: Point, b: Point, p: Target, assist: number) {
   return (-h - Math.sqrt(f)) / d;
 }
 export function available(p: Target) {
-  return p.valid && p.depth > 1 && p.depth <= 180 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
+  return (
+    p.hp > 0 && p.valid && p.depth > 1 && p.depth <= 180 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1
+  );
 }
 export class Aim {
   owner = "";
   device: Device = "mouse";
   pos: Point = { x: 0, y: 0 };
   locks: string[] = [];
+  tick = 0;
+  private next = new Map<string, number>();
   constructor(
     public targets: () => Target[],
     public fire: (ids: string[]) => void,
@@ -56,6 +70,17 @@ export class Aim {
   cancel() {
     this.owner = "";
     this.locks = [];
+    this.next.clear();
+  }
+  count(id: string) {
+    let n = 0;
+    for (const lock of this.locks) if (lock === id) n++;
+    return n;
+  }
+  advance(tick: number) {
+    if (tick <= this.tick) return;
+    this.tick = tick;
+    if (this.owner) this.sweep(this.pos, this.pos);
   }
   sweep(a: Point, b: Point) {
     // Only fully covered targets are occluded. Partial overlap remains traceable.
@@ -69,15 +94,40 @@ export class Aim {
             Math.hypot((q.x - p.x) * ASPECT, q.y - p.y) + p.radius <= q.radius,
         ),
     );
-    this.locks = this.locks.filter((id) => targets.some((t) => t.id === id));
-    if (!this.owner || this.locks.length === 8) return;
+    // Drop invalid slots and excess hits in acquisition order, including at release.
+    const kept = new Map<string, number>();
+    this.locks = this.locks.filter((id) => {
+      const t = targets.find((t) => t.id === id);
+      const n = kept.get(id) ?? 0;
+      if (!t || n >= lockLimit(t)) return false;
+      kept.set(id, n + 1);
+      return true;
+    });
+    // A sweep can collect a first hit. Extra hits require uninterrupted contact
+    // at the endpoint. Leaving keeps the slots but drops all partial dwell time.
+    const previous = this.next;
+    this.next = new Map();
+    if (!this.owner || this.locks.length === MAX_LOCKS) return;
     const hits = targets.map((t) => ({ t, i: entry(a, b, t, this.assist) })).filter((h) => h.i <= 1);
     hits.sort((a, b) => a.i - b.i || a.t.depth - b.t.depth || a.t.id.localeCompare(b.t.id));
-    for (const { t } of hits)
-      if (!this.locks.includes(t.id) && this.locks.length < 8) {
+    for (const { t } of hits) {
+      let n = kept.get(t.id) ?? 0;
+      const limit = lockLimit(t);
+      if (n >= limit) continue;
+      const inside = entry(b, b, t, this.assist) === 0;
+      const due = previous.get(t.id) ?? this.tick + STEP;
+      const repeat = inside && this.tick + 1e-7 >= due;
+      if (!n || repeat) {
         this.locks.push(t.id);
+        kept.set(t.id, ++n);
         this.onLock(t.id, this.locks.length);
+        if (this.locks.length === MAX_LOCKS) {
+          this.next.clear();
+          break;
+        }
       }
+      if (n < limit && inside) this.next.set(t.id, repeat ? due + STEP : due);
+    }
   }
   act(action: Exclude<Action, "pause" | "overdrive">, device: Device, key: string, p = this.pos) {
     if (this.owner && this.owner !== key) return;

@@ -25,13 +25,19 @@ const banks: Record<Family, string> = {
 
 // A rank stays a key even as the rail brings the row towards the camera.
 // Curved formations use the position at capture, not their later position at release.
-export function keyFor(a: Actor, captured: number): Key {
+export function keyFor(a: Actor, captured: number, previous: Key[] = []): Key {
   if (a.gate)
     return { x: a.x, y: a.y, degree: [0, 2, 4, 5, 7, 6, 5, 7][a.gate.hits], captured, role: "Prism" };
   const line = a.wave.path === "Line" && !a.phase && !a.bolt && a.wave.count > 1;
   const u = line ? a.i / (a.wave.count - 1) : clamp(0.5 + 0.74 * a.x + 0.24 * a.y);
+  // Anchor a held enemy to its first key. The answer goes towards the
+  // middle of the keyboard. On the core, continue across separate volleys.
+  const base = previous[0]?.degree ?? Math.round(7 * u);
+  const index = previous.length;
   const degree =
-    a.phase?.parts === 1 ? [0, 3, 4, 2, 5, 4, 6, 3, 5, 7][(a.phase.hp - a.hp) % 10] : Math.round(7 * u);
+    a.phase?.parts === 1
+      ? [0, 3, 4, 2, 5, 4, 6, 3, 5, 7][(a.phase.hp - a.hp + index) % 10]
+      : base + (base < 4 ? 1 : -1) * [0, 2, 3, 1, 4, 2, 1, 3][index];
   return { x: a.x, y: a.y, degree, captured, role: a.wave.path === "Mixed" ? a.family : a.wave.role };
 }
 

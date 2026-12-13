@@ -296,12 +296,23 @@ export class View {
       }
       if (a.phase || a.bolt || !a.valid)
         circle(a, r, !a.valid ? "#97a5cc" : i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48abb");
-      if (a.phase || a.hp > 1) {
-        ctx.fillStyle = a.valid ? "#ffe1ac" : "#aab3cc";
-        ctx.fillText(a.valid ? "×" + a.hp : "▣", x - 12, y + r + 21);
+      const armored = !a.bolt && (a.phase || a.wave.hp > 1);
+      const reserved = i >= 0 && armored ? g.aim.count(a.id) : 0;
+      const lockColor = reserved === a.hp ? "#ffe28a" : "#99ffff";
+      if (armored) {
+        const label = !a.valid ? "▣" : reserved ? reserved + "/" + a.hp : "×" + a.hp;
+        const w = ctx.measureText(label).width + 16;
+        const cx = clamp(x, w / 2, 1600 - w / 2);
+        const cy = y + r + 38 > 900 ? y - r - 23 : y + r + 23;
+        ctx.fillStyle = "#060d21e6";
+        ctx.fillRect(cx - w / 2, cy - 16, w, 32);
+        ctx.fillStyle = !a.valid ? "#aab3cc" : reserved ? lockColor : "#ffe1ac";
+        ctx.textAlign = "center";
+        ctx.fillText(label, cx, cy + 8);
+        ctx.textAlign = "start";
       }
       if (i >= 0) {
-        ctx.strokeStyle = "#99ffff";
+        ctx.strokeStyle = lockColor;
         ctx.lineWidth = 3;
         ctx.beginPath();
         for (const dx of [-1, 1])
@@ -311,6 +322,15 @@ export class View {
             ctx.lineTo(x + dx * r * 0.43, y + dy * r);
           }
         ctx.stroke();
+        // Each notch is one release slot, including interleaved captures.
+        if (reserved) {
+          const width = Math.max(9, Math.min(16, (2 * r) / g.aim.locks.length));
+          for (const [slot, id] of g.aim.locks.entries()) {
+            if (id !== a.id) continue;
+            ctx.fillStyle = lockColor;
+            ctx.fillRect(x + (slot - g.aim.locks.length / 2) * width + 1, y - r - 10, width - 2, 6);
+          }
+        }
       }
       if (a.bolt) circle(a, r + 8, "#ff5564");
       if (i >= 0) {
