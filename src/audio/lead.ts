@@ -26,6 +26,8 @@ const banks: Record<Family, string> = {
 // A rank stays a key even as the rail brings the row towards the camera.
 // Curved formations use the position at capture, not their later position at release.
 export function keyFor(a: Actor, captured: number): Key {
+  if (a.gate)
+    return { x: a.x, y: a.y, degree: [0, 2, 4, 5, 7, 6, 5, 7][a.gate.hits], captured, role: "Prism" };
   const line = a.wave.path === "Line" && !a.phase && !a.bolt && a.wave.count > 1;
   const u = line ? a.i / (a.wave.count - 1) : clamp(0.5 + 0.74 * a.x + 0.24 * a.y);
   const degree =
@@ -53,10 +55,11 @@ export function stroke(
   chords: Chord[],
   form: number,
   bright: boolean,
+  mapTick = (t: number) => t,
 ): Strike[] {
   let tick = grid(at),
     rests = 0;
-  const limit = Math.min(keys.length, 8, active(chords, tick).density);
+  const limit = Math.min(keys.length, 8, active(chords, mapTick(tick)).density);
   const line: Strike[] = [];
   for (let i = 0; i < limit; i++) {
     const k = keys[i];
@@ -67,7 +70,7 @@ export function stroke(
         rests++;
       }
     }
-    const tones = keyboard(active(chords, tick));
+    const tones = keyboard(active(chords, mapTick(tick)));
     const bass = k.role === "Orbit" && tones[0] >= 59;
     const pitch = tones[k.degree] - (bass ? 12 : 0);
     const last = i === limit - 1;

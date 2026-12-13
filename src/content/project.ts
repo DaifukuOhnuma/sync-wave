@@ -16,7 +16,7 @@ export function project(name = "New session", bars = 24): Stage {
     transitions: [],
     rules: { lives: 3, forms: [32, 72], invincible: 1.2, combo: 0.025, drive: 3 },
     events: [
-      { kind: "section", id: "intro", tick: 0, name: "First signal" },
+      { kind: "section", id: "intro", tick: 0, name: "First signal", gateHits: 0 },
       {
         kind: "camera",
         id: "rail",

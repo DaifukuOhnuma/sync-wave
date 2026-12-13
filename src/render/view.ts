@@ -6,9 +6,11 @@ import type { Strike } from "../audio/lead";
 import type { Runner } from "../game/runner";
 import { families } from "../content/schema";
 export const quality = { level: 1, flash: true, motion: true, trails: true, rgb: true };
+import { Iris, gateHud } from "./iris";
 import { Field } from "./field";
 export class View {
   field: Field;
+  iris = new Iris();
   strikes: Strike[] = [];
   note = 0;
   level = 0;
@@ -81,6 +83,7 @@ export class View {
     this.scene.fog = new T.FogExp2(0x071530, 0.009);
     this.scene.add(this.camera);
     this.camera.add(this.rig);
+    this.rig.add(this.iris);
     const sun = new T.DirectionalLight(0xffffff, 3.7);
     sun.position.set(-4, 6, 2);
     this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.6));
@@ -131,10 +134,10 @@ export class View {
     this.hud.height = Math.round(width / ASPECT);
   }
   pose(g: Runner) {
-    const c = active(g.camera, g.tick),
+    const c = active(g.camera, g.railTick),
       i = g.camera.indexOf(c),
       b = g.camera[i + 1] ?? c;
-    const t = clamp((g.tick - c.tick) / (b.tick - c.tick || 1));
+    const t = clamp((g.railTick - c.tick) / (b.tick - c.tick || 1));
     const mix = (key: "x" | "y" | "z" | "pitch" | "yaw" | "roll" | "fov") => {
       const p = c[key],
         q = b[key];
@@ -153,6 +156,7 @@ export class View {
     this.camera.updateProjectionMatrix();
   }
   title(g: Runner) {
+    this.iris.visible = false;
     this.ship.visible = false;
     for (const m of this.pool) m.visible = false;
     this.camera.fov = 55;
@@ -169,6 +173,7 @@ export class View {
     this.pose(g);
     this.field.update(g, this.camera, false, this.level);
     const k = Math.tan((this.camera.fov * Math.PI) / 360);
+    this.iris.update(g, k, quality.motion);
     const place = (m: T.Object3D, p: Point, z: number, r: number) => {
       m.position.set(p.x * z * k * ASPECT, p.y * z * k, -z);
       m.scale.setScalar(k * z * r);
@@ -177,7 +182,7 @@ export class View {
     this.ship.rotation.z = -g.aim.pos.x * 0.42;
     let used = 0;
     for (const a of g.actors) {
-      if (a.beam !== undefined || a.depth <= 0 || a.hp <= 0) continue;
+      if (a.gate || a.beam !== undefined || a.depth <= 0 || a.hp <= 0) continue;
       const shape = this.shapes[families.indexOf(a.family)];
       let m = this.pool[used++];
       if (!m) {
@@ -254,6 +259,15 @@ export class View {
         ctx.fillText("◀ MOVE ▶", (a.beam + 1) * 800 - 46, 310);
         continue;
       }
+      if (a.gate) {
+        if (i >= 0) {
+          ctx.strokeStyle = "#bfffff";
+          ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(String(i + 1), x + r, y - r);
+        }
+        continue;
+      }
       if (quality.level && a.valid) {
         ctx.globalCompositeOperation = "lighter";
         ctx.shadowBlur = 0;
@@ -328,7 +342,7 @@ export class View {
     ctx.shadowBlur = 0;
     let prev: Strike | undefined;
     for (const n of this.strikes) {
-      const elapsed = (g.tick - n.tick) / 960;
+      const elapsed = (g.playTick - n.tick) / 960;
       const color = [
         "#5cf4f0",
         "#62faff",
@@ -404,6 +418,7 @@ export class View {
     ctx.fillStyle = "#ffffff33";
     ctx.fillRect(1230, 843, 256, 6);
     ctx.textAlign = "center";
+    gateHud(ctx, g);
     if (g.phase) {
       const a = g.phase,
         vol = g.actors.filter((p) => p.phase).reduce((v, p) => v + Math.max(0, p.hp), 0);

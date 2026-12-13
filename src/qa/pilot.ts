@@ -13,7 +13,10 @@ export class Pilot {
     const a = g.aim;
     const targets = g.actors
       .filter(available)
-      .sort((a, b) => Number(!!b.bolt) - Number(!!a.bolt) || a.x - b.x)
+      .sort(
+        (a, b) =>
+          Number(!!b.bolt) - Number(!!a.bolt) || Number(!!b.gate) - Number(!!a.gate) || a.x - b.x,
+      )
       .slice(0, [0, 2, 5, 8][rank]);
     if (targets.length) {
       a.act("begin", "mouse", "pilot", targets[0]);

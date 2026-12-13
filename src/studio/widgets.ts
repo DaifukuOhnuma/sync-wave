@@ -107,6 +107,7 @@ export function inspector(s: Stage, sel: string, assetMode: boolean) {
           loopEnd: "Loop out (smp)",
           notes: "MIDI notes",
           deadline: "End tick",
+          gateHits: "Gate hits (0–8)",
         };
         const type =
           k === "color"
@@ -134,6 +135,8 @@ export function inspector(s: Stage, sel: string, assetMode: boolean) {
 }
 function desc(e: Cue) {
   switch (e.kind) {
+    case "section":
+      return e.gateHits ? "◇ ×" + e.gateHits + "  " + e.name : e.name;
     case "spawn":
       return e.family + " ×" + e.count + " / " + e.path;
     case "visual":

@@ -10,6 +10,8 @@
 
 まず一列を左から右へなぞって離し、次の列では右から左へ。次に1体ずつ、好きな間隔で離してみてください。戦闘中の主旋律は捕捉順と離すタイミングで決まります。両手を休めると伴奏が残ります。
 
+約22.5秒で白いコアを囲むゲートが出ます。中心を狙って「押す → 離す」を3回。1回ずつ羽根が点灯し、次の区間が開きます。途中でやめると直前の伴奏が続きます。4小節の猶予を過ぎたら Retry gate から再挑戦できます。
+
 [無操作](docs/qa/m1/listen/rest.mp3) · [1体ずつ](docs/qa/m1/listen/taps.mp3) · [なぞり弾き](docs/qa/m1/listen/sweep.mp3) · [演奏トラックだけ](docs/qa/m1/listen/part-sweep.mp3) · [比較の記録](docs/qa/m1/playing.md)
 
 ![Sync-wave タイトル](docs/qa/m1/screens/title.png)

@@ -72,7 +72,7 @@ const event = z.discriminatedUnion("kind", [
     fadeIn: n(0, 60),
     fadeOut: n(0, 60),
   }),
-  z.strictObject({ ...stamp, kind: z.literal("section"), name }),
+  z.strictObject({ ...stamp, kind: z.literal("section"), name, gateHits: int(0, 8).default(0) }),
   z.strictObject({
     ...stamp,
     kind: z.literal("harmony"),
@@ -223,6 +223,14 @@ export function compile(raw: unknown): Stage {
     const group = lane(s, k);
     if (group[0]?.tick !== 0) throw Error(k + " は先頭イベントが必要です");
     if (group.some((e, i) => i > 0 && e.tick === group[i - 1].tick)) throw Error(k + " 時刻重複");
+  }
+  const sections = lane(s, "section");
+  for (const [i, section] of sections.entries()) {
+    if (!section.gateHits) continue;
+    if (!i || section.tick % BAR || section.tick - sections[i - 1].tick < 4 * BAR)
+      throw Error(section.id + " ゲートには小節頭と直前4小節が必要です");
+    if (lane(s, "boss").some((b) => b.tick < section.tick && b.deadline > section.tick - 4 * BAR))
+      throw Error(section.id + " ゲートはボス戦中に置けません");
   }
   for (const t of s.transitions)
     for (const k of [t.from, t.to])

@@ -38,7 +38,7 @@ export function carrier(session: Pick<Stage, "assets" | "tracks" | "events">) {
   for (const [i, b] of bars.entries()) {
     const tick = b * BAR;
     s.events.push(
-      { kind: "section", id: "s" + i, tick, name: sections[i] },
+      { kind: "section", id: "s" + i, tick, name: sections[i], gateHits: [0, 3, 3, 4, 4, 5, 0][i] },
       {
         kind: "visual",
         id: "v" + i,

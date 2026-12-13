@@ -85,12 +85,17 @@ export class Score {
   get clock() {
     return this.g.clock;
   }
-  needed(t: number) {
+  needed(playTick: number) {
+    const route = this.g.route;
+    const t = route.chart(playTick);
+    // Retain the whole outgoing bar until its exit is decided, also for chopped WAVs.
+    const edge = route.span(playTick).exit;
+    const keep = edge && !edge.ready ? Math.min(t, edge.section.tick - BAR) : t;
     const ids = new Set(
       this.g.stage.assets.filter((a) => ["note", "hit", "ui"].includes(a.kind)).map((a) => a.id),
     );
     for (const e of this.clips)
-      if (e.tick + e.length + this.clock.ticks(0.12) > t && e.tick <= t + this.clock.ticks(6))
+      if (e.tick + e.length + this.clock.ticks(0.12) > keep && e.tick <= t + this.clock.ticks(6))
         ids.add(e.asset);
     return ids;
   }
@@ -112,7 +117,7 @@ export class Score {
     if (this.c.state !== "running") throw Error("音声を有効にしてください");
     this.clock.start(this.c.currentTime + 0.09, tick);
     this.bar = Math.floor(tick / BAR);
-    this.arrange(this.c.currentTime, true);
+    this.arrange(this.clock.at(tick), true);
     this.pump(tick);
     if (this.stopped) return;
     this.timer = window.setInterval(() => this.pump(), 25);
@@ -129,6 +134,9 @@ export class Score {
   }
   arrange(when: number, first = false) {
     const g = this.g;
+    const pass = g.route.span(g.clock.now(when));
+    const gate = pass.exit;
+    const building = gate && g.route.chart(g.clock.now(when) + 1) >= gate.start;
     for (const t of g.stage.tracks) {
       const v = this.adaptive.get(t.id)!.gain;
       const level =
@@ -151,7 +159,14 @@ export class Score {
                     : this.live && !g.preview
                       ? 0.39
                       : 0.69;
-      const value = g.driving && t.variation === "extra" ? 1 : level;
+      let value = g.driving && t.variation === "extra" ? 1 : level;
+      // Let the player rebuild the groove. Harmony, space and downbeats survive rests.
+      if (building && !gate.ready) {
+        const f = gate.hits / gate.section.gateHits;
+        if (t.id === "Percussion") value *= f * f;
+        if (t.id === "Bass") value *= 0.26 + 0.74 * f;
+        if (t.id === "Drums") value *= 0.46 + 0.54 * f;
+      }
       if (first) v.value = value;
       else v.setTargetAtTime(value, when, 0.044);
     }
@@ -182,6 +197,8 @@ export class Score {
     if (this.stopped) return;
     const now = this.c.currentTime,
       tick = from ?? this.clock.now(now);
+    const horizon = this.clock.now(now + 0.18);
+    this.g.route.plan(horizon, tick);
     const needed = this.needed(tick);
     for (const id of this.bank.buffers.keys()) if (!needed.has(id)) this.bank.buffers.delete(id);
     this.peakBytes = Math.max(this.peakBytes, this.bank.bytes);
@@ -191,44 +208,52 @@ export class Score {
     // Immutable stem boundaries can be booked well before the live remix decision.
     // A slow render frame must not leave a hole in the next group of eight stems.
     const stemsThrough = this.clock.now(now + 2.0);
-    const horizon = this.clock.now(now + 0.15);
-    for (const e of this.clips) {
-      if (this.scheduled.has(e.id) || e.tick > stemsThrough || e.tick + e.length <= tick) continue;
-      const b = this.bank.buffers.get(e.asset);
-      if (!b) {
-        if (this.clock.at(e.tick) - now < 0.055) return this.fail(Error(e.asset + " 読み込み期限超過"));
-        continue;
+    for (const span of this.g.route.spans) {
+      if (span.to + span.shift <= tick || span.from + span.shift > stemsThrough) continue;
+      for (const e of this.clips) {
+        const key = span.from + ":" + span.shift + ":" + e.id;
+        if (this.scheduled.has(key)) continue;
+        const sourceStart = Math.max(e.tick, span.from);
+        const sourceEnd = Math.min(e.tick + e.length, span.to);
+        const head = sourceStart + span.shift;
+        const foot = sourceEnd + span.shift;
+        if (sourceStart >= sourceEnd || head > stemsThrough || foot <= tick) continue;
+        const b = this.bank.buffers.get(e.asset);
+        if (!b) {
+          if (this.clock.at(head) - now < 0.055) return this.fail(Error(e.asset + " 読み込み期限超過"));
+          continue;
+        }
+        this.scheduled.add(key);
+        const a = this.assets.get(e.asset)!;
+        const begin = this.clock.at(head);
+        const start = Math.max(this.clock.at(Math.max(head, tick)), now + 0.002);
+        if (from === undefined && start > begin + 0.01) this.late++;
+        const elapsed = start - begin;
+        let offset = e.offset + elapsed + this.clock.seconds(sourceStart - e.tick);
+        const end = this.clock.at(foot);
+        const tail = e.loop || sourceEnd < e.tick + e.length ? 0 : a.tail / a.rate;
+        const src = this.c.createBufferSource(),
+          vol = this.c.createGain();
+        src.buffer = b;
+        src.loop = e.loop;
+        if (e.loop) {
+          src.loopStart = a.loopStart / a.rate;
+          src.loopEnd = a.loopEnd / a.rate;
+          if (offset >= src.loopEnd)
+            offset = src.loopStart + ((offset - src.loopStart) % (src.loopEnd - src.loopStart));
+        }
+        const stop = Math.min(end + tail, e.loop ? Infinity : start + b.duration - offset);
+        if (stop <= start || offset >= b.duration) continue;
+        const len = stop - start,
+          v = vol.gain,
+          x = e.gain * a.gain;
+        v.setValueAtTime(0, start);
+        v.linearRampToValueAtTime(x, start + Math.min(len * 0.48, Math.max(0.003, e.fadeIn - elapsed)));
+        v.setValueAtTime(x, stop - Math.min(len * 0.48, Math.max(0.003, e.fadeOut)));
+        v.linearRampToValueAtTime(0, stop);
+        src.connect(vol).connect(this.adaptive.get(e.track)!);
+        this.schedule(src, start, offset, stop, vol);
       }
-      this.scheduled.add(e.id);
-      const a = this.assets.get(e.asset)!;
-      const begin = this.clock.at(e.tick);
-      const start = Math.max(this.clock.at(Math.max(e.tick, tick)), now + 0.002);
-      if (from === undefined && start > begin + 0.01) this.late++;
-      const elapsed = start - begin;
-      let offset = e.offset + elapsed;
-      const end = this.clock.at(e.tick + e.length);
-      const tail = e.loop ? 0 : a.tail / a.rate;
-      const src = this.c.createBufferSource(),
-        vol = this.c.createGain();
-      src.buffer = b;
-      src.loop = e.loop;
-      if (e.loop) {
-        src.loopStart = a.loopStart / a.rate;
-        src.loopEnd = a.loopEnd / a.rate;
-        if (offset >= src.loopEnd)
-          offset = src.loopStart + ((offset - src.loopStart) % (src.loopEnd - src.loopStart));
-      }
-      const stop = Math.min(end + tail, e.loop ? Infinity : start + b.duration - offset);
-      if (stop <= start || offset >= b.duration) continue;
-      const len = stop - start,
-        v = vol.gain,
-        x = e.gain * a.gain;
-      v.setValueAtTime(0, start);
-      v.linearRampToValueAtTime(x, start + Math.min(len * 0.48, Math.max(0.003, e.fadeIn - elapsed)));
-      v.setValueAtTime(x, stop - Math.min(len * 0.48, Math.max(0.003, e.fadeOut)));
-      v.linearRampToValueAtTime(0, stop);
-      src.connect(vol).connect(this.adaptive.get(e.track)!);
-      this.schedule(src, start, offset, stop, vol);
     }
     const bar = Math.floor(horizon / BAR);
     if (bar > this.bar) {
@@ -309,6 +334,7 @@ export class Score {
       g.chords,
       g.form,
       g.sky.scene === "Sync" || !!g.phase,
+      (tick) => g.route.chart(tick),
     );
     const first = phrase[0].tick;
     // The next release takes the lead. Already sounding notes keep their decay.
@@ -322,7 +348,7 @@ export class Score {
       this.strikes = this.strikes.filter((q) => q !== n);
     }
     for (const note of phrase) {
-      if (note.tick >= g.stage.durationTicks) break;
+      if (note.tick >= g.route.end) break;
       const src = zone(this.zones, note.bank, note.pitch) ?? zone(this.zones, "", note.pitch);
       if (!src || src.root === null) continue;
       const when = this.clock.at(note.tick);
@@ -363,6 +389,23 @@ export class Score {
   respond: Response = (kind, actors, n) => {
     const now = this.c.currentTime,
       g = this.g;
+    if (kind === "open") {
+      this.fill = true;
+      // The release has already sounded. Open the rhythm section on its next beat.
+      const at = grid(this.clock.now(now + 0.01), STEP * 4);
+      for (const id of ["Drums", "Bass", "Percussion"])
+        this.adaptive.get(id)?.gain.setTargetAtTime(1, this.clock.at(at), 0.024);
+      this.sample("rise", this.clock.at(at), 0.21, 1.08, "Interactive", 5);
+      this.sample(
+        "round",
+        this.clock.at(at),
+        0.24,
+        2 ** ((pitch(active(g.chords, g.route.chart(at)), 0, 43) - 43) / 12),
+        "Interactive",
+        4,
+      );
+      return;
+    }
     if (this.live) {
       if (kind === "lock") {
         const key = keyFor(actors[0], this.clock.now(now));
@@ -426,7 +469,7 @@ export class Score {
     for (const note of notes(this.clock.now(now + 0.012), roles, g.chords, g.volleys)) {
       if (
         this.slots.has(note.tick) ||
-        note.tick >= g.stage.durationTicks ||
+        note.tick >= g.route.end ||
         this.strikes.some((n) => n.tick === note.tick)
       )
         continue;

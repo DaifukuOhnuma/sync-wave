@@ -137,10 +137,14 @@ function result() {
     esc(stage.name) +
       "　 /　 " +
       (ok ? "CLEAR" : game.result === "timeout" ? "ARRAY TIMEOUT" : "SIGNAL LOST"),
-    ok ? "Synchronized" : "Link lost",
-    '<div class="stats">' +
+    ok ? "Synchronized" : game.route.failedAt <= game.playTick ? "Gate closed" : "Link lost",
+    (game.route.failedAt <= game.playTick
+      ? "<p>白いコアを繰り返し撃つと、次の区間が開きます。</p>"
+      : "") +
+      '<div class="stats">' +
       metrics.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("") +
       "</div>" +
+      (game.route.failedAt <= game.playTick ? button("gate-retry", "Retry gate", "primary") : "") +
       button("retry", "Retry", "primary") +
       exitButton(),
   );
@@ -185,7 +189,7 @@ async function start(at = 0, resume = false) {
       if (!preview && ["lock", "release", "hurt"].includes(k))
         devices.feedback(k === "hurt" ? 88 : k === "release" ? 27 : 9);
     };
-    await s.start(game.tick, (v) => {
+    await s.start(game.playTick, (v) => {
       if (serial === epoch && el("load")) el("load").textContent = "AUDIO　" + Math.round(v * 100) + "%";
     });
     if (serial !== epoch) return;
@@ -225,6 +229,7 @@ function load() {
 function go(k: string) {
   if (k === "home") home();
   if (k === "resume") void start(0, true);
+  if (k === "gate-retry" && game.gate) void start(game.gate.start);
   if (k === "start" || k === "retry") void start();
   if (k === "enable") void audio().resume().catch(notify);
   if (k === "pause") pause();
@@ -401,7 +406,7 @@ function render(g: Runner) {
   view.level = score?.mixer.peak("Music") ?? 0;
   view.strikes = score?.strikes ?? [];
   view.note = score
-    ? Math.max(0, ...score.flashes.filter((t) => t <= g.tick).map((t) => 1 - (g.tick - t) / 480))
+    ? Math.max(0, ...score.flashes.filter((t) => t <= g.playTick).map((t) => 1 - (g.playTick - t) / 480))
     : 0;
   view.draw(g);
 }
@@ -430,13 +435,16 @@ function frame(now: number) {
   ui.querySelector<HTMLElement>("button.od")!.hidden = !touch;
   const tutor = stage.events.find((e) => e.kind === "gameplay" && e.action === "tutorial");
   const i = Math.floor((game.tick - (tutor?.tick ?? 0)) / (BAR * 4));
-  el("hint").textContent = game.threats.length
-    ? "赤い弾をロック　/　帯は左右に回避"
-    : tutor && score.live && game.tick >= BAR * 2 && game.tick < BAR * 4
-      ? "逆から弾く　 /　 1体ずつ離すと単音"
-      : tutor && i >= 0 && i <= 2
-        ? help[devices.device][i]
-        : "";
+  el("hint").textContent =
+    game.gate && !game.gate.ready
+      ? "白いコアを狙い、押して離す　あと " + (game.gate.section.gateHits - game.gate.hits) + " 回"
+      : game.threats.length
+        ? "赤い弾をロック　/　帯は左右に回避"
+        : tutor && score.live && game.tick >= BAR * 2 && game.tick < BAR * 4
+          ? "逆から弾く　 /　 1体ずつ離すと単音"
+          : tutor && i >= 0 && i <= 2
+            ? help[devices.device][i]
+            : "";
   if (debug)
     el("debug").textContent =
       `${position(game.tick)}　${Math.round(1000 / dt)} FPS　${view.gl.info.render.calls} calls　${(score.bank.bytes / 1048576).toFixed(1)} MiB　${score.bank.pending.size} loading　${score.nodes.size} nodes / ${score.voices.size} voices`;

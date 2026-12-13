@@ -61,7 +61,7 @@ export function createCue(s: Stage, k: Exclude<Kind, "clip">, tick: number): Cue
     case "boss":
       return { ...guardian(tick, 1, s.durationTicks), id };
     case "section":
-      return { kind: k, id, tick, name: "New section" };
+      return { kind: k, id, tick, name: "New section", gateHits: 0 };
     case "gameplay":
       return { kind: k, id, tick, action: "heal", amount: 1 };
     case "camera":

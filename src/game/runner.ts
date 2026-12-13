@@ -1,3 +1,4 @@
+import { Route, type Gate } from "./route";
 import { spawn } from "../content/project";
 import { lane, type Stage, type Family, type Of } from "../content/schema";
 import { active, PPQ, Transport, clamp, random } from "../core/time";
@@ -15,6 +16,7 @@ export type Actor = Target & {
   bolt?: Point;
   beam?: number;
   phase?: Of<"boss">;
+  gate?: Gate;
 };
 export type Sound =
   | "lock"
@@ -26,12 +28,20 @@ export type Sound =
   | "form"
   | "victory"
   | "phase"
+  | "open"
   | "heal";
 export type Response = (kind: Sound, actors: Actor[], value: number) => void;
 export type Burst = { p: Point; time: number; kind: "ray" | "spark" | "ring" | "hurt" };
 const step = 1 / 120;
 export class Runner {
   clock: Transport;
+  route: Route;
+  playTick = 0;
+  gate?: Gate;
+  holding = false;
+  get railTick() {
+    return this.holding && this.gate ? this.gate.section.tick - 1 : this.tick;
+  }
   tick = 0;
   time = 0;
   frames = 0;
@@ -74,6 +84,8 @@ export class Runner {
   ) {
     this.rng = random(stage.seed);
     this.section = lane(stage, "section");
+    this.route = new Route(this.section, stage.durationTicks, start, preview);
+    this.playTick = start;
     this.visual = lane(stage, "visual");
     this.camera = lane(stage, "camera");
     this.chords = lane(stage, "harmony");
@@ -169,6 +181,15 @@ export class Runner {
   move(a: Actor) {
     const w = a.wave,
       age = (this.tick - a.born) / w.duration;
+    if (a.gate) {
+      const progress = clamp((this.railTick - a.gate.start) / (16 * PPQ));
+      a.depth = 20 + 38 * (1 - progress) ** 3;
+      a.radius = clamp(5.6 / a.depth, 0.13, 0.25);
+      a.x = 0;
+      a.y = 0.08;
+      a.valid = !a.gate.ready;
+      return;
+    }
     if (a.phase) {
       const p = a.phase;
       const theta = (a.i / p.parts) * 2 * Math.PI + this.time * (p.phase === 2 ? -0.61 : 0.37);
@@ -314,6 +335,22 @@ export class Runner {
   }
   damage(a: Actor, power: number, count: number) {
     if (a.hp <= 0) return;
+    if (a.gate) {
+      const gate = a.gate;
+      if (power !== 1 || gate.ready) return;
+      gate.hits++;
+      a.hp--;
+      gate.lastHit = a.hit = this.time;
+      this.effect(a, "spark");
+      if (gate.ready) {
+        gate.opened = this.playTick;
+        a.valid = false;
+        this.score += 800;
+        this.effect(a, "ring");
+        this.respond("open", [a], gate.hits);
+      }
+      return;
+    }
     a.hp -= power;
     a.hit = this.time;
     this.effect(a, "spark");
@@ -362,12 +399,31 @@ export class Runner {
     this.driveUntil = this.time + this.stage.rules.drive;
     this.respond("drive", [], 0);
     this.effect(this.ship, "ring");
-    for (const a of this.actors) if (a.valid || a.beam !== undefined) this.damage(a, a.phase ? 2 : 9, 1);
+    for (const a of this.actors)
+      if (!a.gate && (a.valid || a.beam !== undefined)) this.damage(a, a.phase ? 2 : 9, 1);
     this.aim.cancel();
     return true;
   }
   nextAttack = 0;
   events() {
+    const span = this.route.span(this.playTick);
+    if (this.gate && span.exit !== this.gate) this.gate = undefined;
+    if (!this.gate && span.exit && this.tick >= span.exit.start) {
+      const gate = (this.gate = span.exit);
+      const wave = {
+        ...spawn(gate.start, "Prism"),
+        id: "@" + gate.section.id,
+        hp: gate.section.gateHits,
+        count: 1,
+        attack: "none" as const,
+        duration: 16 * PPQ,
+      };
+      const a = this.add(wave, 0);
+      this.spawned--;
+      a.gate = gate;
+      this.move(a);
+    }
+    if (span.hold) return;
     if (!this.victory && this.bosses.length) {
       const p = this.bosses.find((b) => !this.cleared.has(b.id));
       if (p && this.tick >= p.tick) {
@@ -402,16 +458,37 @@ export class Runner {
     while (this.queue[this.cursor]?.tick <= this.tick) this.queue[this.cursor++].run();
   }
   advance(tick: number) {
-    const end = Math.min(this.stage.durationTicks, tick);
-    const target = Math.floor(this.clock.seconds(end) / step + 1e-7);
+    const target = Math.floor(this.clock.seconds(tick) / step + 1e-7);
     while (this.frames < target && !this.result) {
       this.time = ++this.frames * step;
-      this.tick = this.clock.ticks(this.time);
+      this.playTick = this.clock.ticks(this.time);
+      this.route.plan(this.playTick);
+      if (this.playTick >= this.route.failedAt) {
+        this.result = "lost";
+        break;
+      }
+      if (this.playTick >= this.route.end) {
+        this.tick = this.stage.durationTicks;
+        this.result = "clear";
+        break;
+      }
+      this.tick = this.route.chart(this.playTick);
+      const hold = this.route.span(this.playTick).hold;
+      if (hold && !this.holding) {
+        // The reprise is for the gate only. No repeated heals, score or projectiles.
+        this.actors = this.actors.filter((a) => a.gate);
+      }
+      this.holding = hold;
       this.events();
       this.ship.x += (this.aim.pos.x * 0.28 - this.ship.x) * 0.09;
       this.ship.y += (-0.69 + this.aim.pos.y * 0.12 - this.ship.y) * 0.09;
       for (const a of this.actors) {
         if (a.hp <= 0) continue;
+        if (a.gate) {
+          if (a.gate === this.gate) this.move(a);
+          else a.hp = 0;
+          continue;
+        }
         const age = (this.tick - a.born) / a.wave.duration;
         if (age >= 1) {
           if (a.bolt || (a.beam !== undefined && Math.abs(this.aim.pos.x - a.beam) < 0.23)) this.hurt();
@@ -435,7 +512,7 @@ export class Runner {
       if (this.aim.owner) this.aim.sweep(this.aim.pos, this.aim.pos);
       if (this.fx.length) this.fx = this.fx.filter((f) => this.time - f.time < 0.52);
     }
-    if (!this.result && end >= this.stage.durationTicks) this.result = "clear";
+    if (!this.result && tick >= this.route.end) this.result = "clear";
   }
 }
 export const screenDistance = (a: Point, b: Point) => Math.hypot((a.x - b.x) * ASPECT, a.y - b.y);
