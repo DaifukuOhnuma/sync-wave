@@ -4,9 +4,13 @@
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
 
+## 残り耐久と連続ロック
+
+[音付きの実演・約13秒](locks.mp4)　[1枠・2枠・4枠・8枠の比較](locks.md)　[取得時刻・残り耐久・音高](locks.json)　[テスト結果](locks-tests.txt)
+
 ## ゲート前後の演出
 
-[2つのゲートの再描画と実音声 · 19秒](crossings.mp4)　[5か所のタイミング・通し記録・入力確認](crossings.md)　[最新のテスト抜粋](crossing-tests.txt)　[通し試遊](crossing-run.json)
+[2つのゲートの再描画と実音声 · 19秒](crossings.mp4)　[5か所のタイミング・通し記録・入力確認](crossings.md)　[当時のテスト抜粋](crossing-tests.txt)　[通し試遊](crossing-run.json)
 
 ## 演奏と空間
 
