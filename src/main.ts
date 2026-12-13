@@ -181,6 +181,7 @@ async function start(at = 0, resume = false) {
     if (!original) await load();
     if (serial !== epoch) return;
     if (!resume) game = new Runner(stage, () => {}, preview, at);
+    game.space.motion = quality.motion;
     game.aim.assist = controls.assist;
     const s = new Score(c, game, files, mix, failure);
     score = s;

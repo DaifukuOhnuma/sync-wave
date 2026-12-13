@@ -1,10 +1,11 @@
-import { CatmullRom } from "three/src/extras/core/Interpolations.js";
+import { Arcs } from "./arcs";
+import { Fleet } from "./fleet";
 import * as T from "three";
 import { ASPECT, type Point } from "../input/aim";
-import { active, clamp, BAR } from "../core/time";
+import { clamp, BAR } from "../core/time";
 import type { Strike } from "../audio/lead";
 import type { Runner } from "../game/runner";
-import { families } from "../content/schema";
+
 export const quality = { level: 1, flash: true, motion: true, trails: true, rgb: true };
 import { Iris, gateHud } from "./iris";
 import { Field } from "./field";
@@ -18,19 +19,9 @@ export class View {
   scene = new T.Scene();
   camera = new T.PerspectiveCamera(60, ASPECT, 0.1, 380);
   rig = new T.Group();
-  pool: T.Mesh[] = [];
-  shapes = [
-    new T.OctahedronGeometry(),
-    new T.ConeGeometry(0.69, 2.3, 3),
-    new T.TorusGeometry(0.82, 0.19, 10, 28),
-    new T.IcosahedronGeometry(),
-    new T.TorusKnotGeometry(0.62, 0.16, 40, 5),
-    new T.DodecahedronGeometry(),
-    new T.IcosahedronGeometry(1),
-  ];
+  fleet = new Fleet();
+  arcs = new Arcs();
   ship = new T.Group();
-  foreground = new T.Scene();
-  flight = new T.PerspectiveCamera(60, ASPECT, 0.1, 210);
   particleCanvas = document.createElement("canvas");
   private pressure = 0;
   private resolution = 1;
@@ -55,16 +46,15 @@ export class View {
   }
   dispose() {
     const resources = new Set<T.Material | T.BufferGeometry>();
-    for (const scene of [this.scene, this.foreground])
-      scene.traverse((m) => {
-        if (m instanceof T.Mesh || m instanceof T.Line || m instanceof T.Points) {
-          resources.add(m.geometry);
-          for (const mat of Array.isArray(m.material) ? m.material : [m.material]) resources.add(mat);
-          if (m instanceof T.InstancedMesh) m.dispose();
-        }
-      });
+    this.scene.traverse((m) => {
+      if (m instanceof T.Mesh || m instanceof T.Line || m instanceof T.Points) {
+        resources.add(m.geometry);
+        for (const mat of Array.isArray(m.material) ? m.material : [m.material]) resources.add(mat);
+        if (m instanceof T.InstancedMesh) m.dispose();
+      }
+    });
     for (const obj of resources) obj.dispose();
-    for (const shape of this.shapes) if (!resources.has(shape)) shape.dispose();
+
     this.gl.dispose();
   }
   ctx: CanvasRenderingContext2D;
@@ -86,14 +76,17 @@ export class View {
     this.rig.add(this.iris);
     const sun = new T.DirectionalLight(0xffffff, 3.7);
     sun.position.set(-4, 6, 2);
-    this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.6));
+    this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.06));
     this.field = new Field(this.scene, this.rig);
-    this.foreground.add(this.ship, sun.clone(), new T.HemisphereLight(0xb8efff, 0x84449c, 1.9));
+    this.rig.add(this.ship);
+    const rim = new T.DirectionalLight(0xffb885, 1.4);
+    rim.position.set(2, 0, -4);
+    this.scene.add(rim, this.fleet, this.arcs);
     this.particleCanvas.width = this.particleCanvas.height = 128;
     const glow = this.particleCanvas.getContext("2d")!;
     const grad = glow.createRadialGradient(64, 64, 0, 64, 64, 64);
     grad.addColorStop(0, "#ffd27a8a");
-    grad.addColorStop(0.35, "#ff853340");
+    grad.addColorStop(0.35, "#ff853359");
     grad.addColorStop(1, "#ef540000");
     glow.fillStyle = grad;
     glow.fillRect(0, 0, 128, 128);
@@ -134,31 +127,18 @@ export class View {
     this.hud.height = Math.round(width / ASPECT);
   }
   pose(g: Runner) {
-    const c = active(g.camera, g.railTick),
-      i = g.camera.indexOf(c),
-      b = g.camera[i + 1] ?? c;
-    const t = clamp((g.railTick - c.tick) / (b.tick - c.tick || 1));
-    const mix = (key: "x" | "y" | "z" | "pitch" | "yaw" | "roll" | "fov") => {
-      const p = c[key],
-        q = b[key];
-      if (c.curve === "linear") return T.MathUtils.lerp(p, q, t);
-      return CatmullRom(t, (g.camera[i - 1] ?? c)[key], p, q, (g.camera[i + 2] ?? b)[key]);
-    };
-    const d = Math.PI / 180;
-    this.camera.position.set(mix("x"), mix("y"), mix("z"));
-    this.camera.rotation.set(
-      mix("pitch") * d,
-      mix("yaw") * d,
-      mix("roll") * d * (quality.motion ? 1 : 0.14),
-      "YXZ",
-    );
-    this.camera.fov = mix("fov");
+    this.camera.position.copy(g.space.position);
+    this.camera.quaternion.copy(g.space.rotation);
+    this.camera.fov = g.space.fov;
     this.camera.updateProjectionMatrix();
   }
   title(g: Runner) {
     this.iris.visible = false;
     this.ship.visible = false;
-    for (const m of this.pool) m.visible = false;
+    this.fleet.visible = false;
+    this.arcs.visible = false;
+    this.camera.position.set(0, 0, 0);
+    this.camera.rotation.set(0, 0, 0);
     this.camera.fov = 55;
     this.camera.updateProjectionMatrix();
     this.field.update(g, this.camera, true);
@@ -180,34 +160,14 @@ export class View {
     };
     place(this.ship, g.ship, 6, 0.14);
     this.ship.rotation.z = -g.aim.pos.x * 0.42;
-    let used = 0;
-    for (const a of g.actors) {
-      if (a.gate || a.beam !== undefined || a.depth <= 0 || a.hp <= 0) continue;
-      const shape = this.shapes[families.indexOf(a.family)];
-      let m = this.pool[used++];
-      if (!m) {
-        m = new T.Mesh(shape, new T.MeshPhongMaterial({ flatShading: true }));
-        this.pool.push(m);
-        this.foreground.add(m);
-      }
-      m.geometry = shape;
-      m.visible = true;
-      const mat = m.material as T.MeshPhongMaterial;
-      mat.color.set(!a.valid ? 0x384060 : a.bolt ? 0xff2828 : a.phase ? 0xff6253 : 0xffae42);
-      mat.emissive.set(g.aim.locks.includes(a.id) ? 0x15c5af : !a.valid ? 0x182448 : 0x982c16);
-      place(m, a, a.depth, a.radius);
-      m.rotation.set(Math.sin(g.time + a.i) * 0.5, g.time * 0.7, a.i + g.time);
-    }
-    for (let j = used; j < this.pool.length; j++) this.pool[j].visible = false;
+    this.ship.rotation.x = -0.14 + g.aim.pos.y * 0.14;
+    this.ship.rotation.y = -g.aim.pos.x * 0.21;
+    this.fleet.visible = true;
+    this.fleet.update(g, quality.trails, quality.motion);
+    this.arcs.draw(g, quality.flash, quality.trails);
     this.gl.info.autoReset = false;
     this.gl.info.reset();
     this.gl.render(this.scene, this.camera);
-    this.flight.fov = this.camera.fov;
-    this.flight.updateProjectionMatrix();
-    this.gl.autoClear = false;
-    this.gl.clearDepth();
-    this.gl.render(this.foreground, this.flight);
-    this.gl.autoClear = true;
     this.overlay(g);
   }
   overlay(g: Runner) {
@@ -271,7 +231,9 @@ export class View {
       if (quality.level && a.valid) {
         ctx.globalCompositeOperation = "lighter";
         ctx.shadowBlur = 0;
-        ctx.drawImage(this.particleCanvas, x - 2 * r, y - 2 * r, 4 * r, 4 * r);
+        ctx.globalAlpha = a.bolt ? 0.94 : i >= 0 ? 0.62 : 0.46;
+        ctx.drawImage(this.particleCanvas, x - 1.24 * r, y - 1.24 * r, 2.48 * r, 2.48 * r);
+        ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
       }
       if (a.phase && a.phase.open < 1) {
@@ -283,21 +245,23 @@ export class View {
         ctx.arc(x, y, r + 6, -Math.PI / 2, Math.PI * (frac * 2 - 0.5));
         ctx.stroke();
       }
-      ctx.setLineDash(i >= 0 ? [] : [r * 0.8, r * 0.246]);
-      circle(a, r, !a.valid ? "#97a5cc" : i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48abb");
-      ctx.setLineDash([]);
+      if (a.phase || a.bolt || !a.valid)
+        circle(a, r, !a.valid ? "#97a5cc" : i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48abb");
       if (a.phase || a.hp > 1) {
         ctx.fillStyle = a.valid ? "#ffe1ac" : "#aab3cc";
         ctx.fillText(a.valid ? "×" + a.hp : "▣", x - 12, y + r + 21);
       }
-      if (a.family === "Echo" && quality.trails) {
-        ctx.globalAlpha = 0.45;
-        circle({ ...a, x: a.x - 0.032 }, r * 0.84, "#ffaf75");
-        ctx.globalAlpha = 1;
-      }
       if (i >= 0) {
-        ctx.strokeStyle = "#9affff";
-        ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
+        ctx.strokeStyle = "#99ffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (const dx of [-1, 1])
+          for (const dy of [-1, 1]) {
+            ctx.moveTo(x + dx * r, y + dy * r * 0.43);
+            ctx.lineTo(x + dx * r, y + dy * r);
+            ctx.lineTo(x + dx * r * 0.43, y + dy * r);
+          }
+        ctx.stroke();
       }
       if (a.bolt) circle(a, r + 8, "#ff5564");
       if (i >= 0) {
@@ -321,16 +285,7 @@ export class View {
           ctx.fillRect(x + Math.sin(a) * d, y + Math.cos(a) * d, 4, 4);
         }
       }
-      if (f.kind === "ray") {
-        ctx.shadowColor = "#57f8ff";
-        ctx.shadowBlur = quality.level * 9;
-        ctx.strokeStyle = g.form === 2 ? "#ffe4ad" : "#92ffff";
-        ctx.lineWidth = 6 * (1 - u);
-        ctx.beginPath();
-        ctx.moveTo(...xy(g.ship));
-        ctx.lineTo(...xy(f.p));
-        ctx.stroke();
-      } else
+      if (f.kind !== "ray")
         circle(f.p, (f.kind === "ring" ? 1410 : 98) * u + 4, f.kind === "hurt" ? "#ff435d" : "#ffe48c");
     }
     ctx.globalAlpha = 1;

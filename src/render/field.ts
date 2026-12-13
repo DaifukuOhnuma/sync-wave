@@ -187,6 +187,9 @@ export class Field {
       new T.MeshPhongMaterial({ color: 0x0c1330, emissive: 0x050a21, flatShading: true }),
       320,
     );
+    // Background towers must never conceal an eligible lock.
+    this.pillars.renderOrder = -20;
+    (this.pillars.material as T.Material).depthWrite = false;
     for (const m of [this.gates, this.pillars]) {
       m.frustumCulled = false;
       scene.add(m);

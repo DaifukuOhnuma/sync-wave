@@ -1,3 +1,5 @@
+import { Vector3 } from "three";
+import { Space, type Flight } from "./space";
 import { Route, type Gate } from "./route";
 import { spawn } from "../content/project";
 import { lane, type Stage, type Family, type Of } from "../content/schema";
@@ -7,13 +9,16 @@ import { Aim, ASPECT, available, type Target, type Point } from "../input/aim";
 type Wave = Of<"spawn">;
 export type Actor = Target & {
   wave: Wave;
+  world: Vector3;
+  path: Flight;
+  size: number;
   i: number;
   family: Family;
   born: number;
   hp: number;
   hit: number;
   shot: boolean;
-  bolt?: Point;
+  bolt?: Vector3;
   beam?: number;
   phase?: Of<"boss">;
   gate?: Gate;
@@ -31,9 +36,15 @@ export type Sound =
   | "open"
   | "heal";
 export type Response = (kind: Sound, actors: Actor[], value: number) => void;
-export type Burst = { p: Point; time: number; kind: "ray" | "spark" | "ring" | "hurt" };
+export type Burst = {
+  p: Point;
+  impact?: Vector3;
+  time: number;
+  kind: "ray" | "spark" | "ring" | "hurt";
+};
 const step = 1 / 120;
 export class Runner {
+  space: Space;
   clock: Transport;
   route: Route;
   playTick = 0;
@@ -66,7 +77,7 @@ export class Runner {
   result: "" | "clear" | "lost" | "timeout" = "";
   victory = false;
   aim: Aim;
-  ship = { x: 0, y: -0.68 };
+  ship = { x: 0, y: -0.69 };
   section;
   visual;
   camera;
@@ -88,6 +99,8 @@ export class Runner {
     this.playTick = start;
     this.visual = lane(stage, "visual");
     this.camera = lane(stage, "camera");
+    this.space = new Space(this.camera);
+    this.space.update(start, this.ship);
     this.chords = lane(stage, "harmony");
     this.bosses = lane(stage, "boss");
     this.lives = stage.rules.lives;
@@ -156,6 +169,9 @@ export class Runner {
       wave.path === "Mixed" ? (["Pulse", "Shard", "Echo", "Orbit"] as const)[i % 4] : wave.family;
     const a: Actor = {
       id: wave.id + "-" + i,
+      world: new Vector3(),
+      path: this.space.path(wave.tick + i * wave.interval, wave.duration),
+      size: family === "Shard" ? 2.02 : family === "Prism" ? 2.35 : 2.16,
       wave,
       i,
       family,
@@ -193,21 +209,21 @@ export class Runner {
     if (a.phase) {
       const p = a.phase;
       const theta = (a.i / p.parts) * 2 * Math.PI + this.time * (p.phase === 2 ? -0.61 : 0.37);
-      a.x =
-        p.parts === 1
-          ? Math.sin(this.time * 0.7) * 0.11
-          : Math.cos(theta) * (p.phase === 1 ? 0.43 : 0.24);
-      a.y = p.parts === 1 ? 0.08 : Math.sin(theta) * (p.phase === 1 ? 0.56 : 0.34) + 0.07;
-      a.depth = 28 + Math.sin(theta) * 3;
-      a.radius = p.parts === 1 ? 0.155 : 0.084;
+      const radius = p.phase === 1 ? 1 : 0.6;
+      a.size = p.parts === 1 ? 3.5 : 1.84;
+      const center = this.space.center;
+      a.world.set(
+        center.x + (p.parts === 1 ? Math.sin(theta) * 3.5 : Math.cos(theta) * 15 * radius),
+        center.y + 1.5 + (p.parts === 1 ? 0 : Math.sin(theta) * 10.5 * radius),
+        center.z - 31 + Math.sin(theta) * 6 * radius,
+      );
+      this.space.project(a);
       a.valid = (this.tick - a.born) % p.period < p.period * p.open || p.deadline - this.tick < 4 * PPQ;
       return;
     }
     if (a.bolt) {
-      a.depth = 35 - 33 * age;
-      a.x = a.bolt.x * (1 - age) + this.ship.x * age;
-      a.y = a.bolt.y * (1 - age) + this.ship.y * age;
-      a.radius = 0.045 + 0.063 * age;
+      this.space.at(this.ship, 5, a.world).lerp(a.bolt, 1 - age);
+      this.space.project(a);
       return;
     }
     const f = w.count > 1 ? (a.i / (w.count - 1)) * 2 - 1 : 0,
@@ -268,12 +284,7 @@ export class Runner {
     if (a.family === "Echo") y += 0.12 * Math.sin(2 * t - f * 2);
     if (a.family === "Anomaly") x += 0.06 * Math.sin(3 * t + a.i);
     if (a.family === "Prism") x += side * 0.17 * Math.sin(t * 0.5);
-    a.depth = w.z * (1 - age) + 4 + z;
-    const growth = 0.84 + 0.16 * age + 0.016 * Math.max(0, 25 - a.depth);
-    a.x = w.x + x * w.spread * growth;
-    a.y = w.y + y * w.spread * growth;
-    a.radius = clamp(2.8 / Math.max(1, a.depth), 0.05, 0.16);
-    a.valid = w.target && a.depth > 1;
+    this.space.fly(a, x, y, z, age, f);
   }
   attack(a: Actor, attack: Wave["attack"]) {
     if (attack === "none") return;
@@ -288,7 +299,9 @@ export class Runner {
       shot: true,
       born: this.tick,
       valid: bolt,
-      bolt: bolt ? { x: a.x, y: a.y } : undefined,
+      bolt: bolt ? a.world.clone() : undefined,
+      size: 0.85,
+      world: a.world.clone(),
       beam: bolt ? undefined : this.aim.pos.x,
       hit: -1,
     };
@@ -317,8 +330,9 @@ export class Runner {
     this.effect(this.ship, "hurt");
     if (this.lives <= 0) this.result = "lost";
   }
-  effect(p: Point, kind: Burst["kind"]) {
-    this.fx.push({ p: { x: p.x, y: p.y }, kind, time: this.time });
+  effect(p: Point & { depth?: number }, kind: Burst["kind"]) {
+    const impact = kind === "ray" ? this.space.at(p, p.depth ?? 20, new Vector3()) : undefined;
+    this.fx.push({ impact, p: { x: p.x, y: p.y }, kind, time: this.time });
   }
   fire(ids: string[]) {
     const hit = ids
@@ -479,9 +493,10 @@ export class Runner {
         this.actors = this.actors.filter((a) => a.gate);
       }
       this.holding = hold;
-      this.events();
       this.ship.x += (this.aim.pos.x * 0.28 - this.ship.x) * 0.09;
       this.ship.y += (-0.69 + this.aim.pos.y * 0.12 - this.ship.y) * 0.09;
+      this.space.update(this.railTick, this.ship);
+      this.events();
       for (const a of this.actors) {
         if (a.hp <= 0) continue;
         if (a.gate) {
