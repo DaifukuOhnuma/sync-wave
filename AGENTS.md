@@ -21,6 +21,7 @@ The owner requests implementation, not another plan. Execute CP0 through CP5 in 
 - Set up reproducible dependencies, lockfile, strict type checks, unit and browser tests, and CI. Commit coherent checkpoint changes. Document actual commands and results, decisions, limitations and known failures.
 - Keep the repository free of secrets, unauthorized third-party assets and unnecessary large binaries. It is public: only commit material suitable for redistribution. No external charges, new public releases, or permission changes without explicit authorization.
 - Provide a Draft PR and a local test/build procedure. If an approved owner-only preview environment is available, use it as permitted and report the actual URL; do not invent a URL or reuse unrelated deployment commands. Production release and main integration remain on hold.
+- For each implementation report, deploy the tested playable build to the existing owner-only Sync-wave project in ChatGPT Sites. Keep the same Site origin for Studio's browser-local saves. Verify owner-only access and successful deployment, then include the live link in the private report. Keep the Site URL, project ID and credentials out of the public repository and PR.
 - Completion reporting follows §10–12 of the full specification. Distinguish implementation, automated verification, physical-device testing, and owner listening/visual acceptance. Report unfinished work honestly.
 
 Use the requested model/effort if the execution environment supports it; do not stop solely because a specific model label is unavailable.
