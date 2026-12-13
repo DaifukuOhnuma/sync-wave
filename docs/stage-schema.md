@@ -6,7 +6,7 @@
 |---|---|
 |assets|相対パス、SHA-256、PCM frames、rate、channels、loopStart / loopEnd / tail はフレーム、peaks は縮約波形。root は MIDI 番号、非該当は null|
 |tracks / clip|Music への経路、variation（base / extra / peak / boss / guide）、send、gain。guide は Studio の Play と勝利後に聞こえる模範演奏。開始 tick、length は tick、offset と fadeIn / fadeOut は秒。loop はサンプル領域の反復|
-|section / harmony|0 に必ず1件。名前・bass・許容 MIDI notes・1ジェスチャーの density 上限。transitions は将来の遷移グラフ用に保持。section.gateHits が1〜8なら到達前に手動解除が必要。省略時または0なら通常進行|
+|section / harmony|0 に必ず1件。名前・bass・許容 MIDI notes・1ジェスチャーの density 上限。transitions は将来の遷移グラフ用に保持。section.gateHits が1〜8ならその発数の命中で解除。1回の斉射でも複数回でも可。省略時または0なら通常進行|
 |spawn|再利用可能な family・role・path、count、間隔、移動時間、初期位置、spread、攻撃、HP、スコア、target。個体 ID はイベント ID と連番|
 |camera|右に +X、上に +Y、前に −Z のワールド単位。yaw / pitch で視線、roll と縦 fov は度。curve は smooth / linear|
 |visual|シーン、色、強度、粒子、拍反応、オーバーレイ。最初の camera と visual は tick 0|

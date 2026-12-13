@@ -1,0 +1,64 @@
+Linux · Node 24.22.3 · Chromium 156.0.8078.79 · SwiftShader
+npm run check (exit 0, selected output)
+
+> sync-wave@0.1.0 check
+> npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+> sync-wave@0.1.0 lint
+> biome lint src tests
+Checked 55 files in 57ms. No fixes applied.
+> sync-wave@0.1.0 typecheck
+> tsc --noEmit
+> sync-wave@0.1.0 test
+> vitest run --exclude 'tests/e2e/**'
+ Test Files  11 passed (11)
+      Tests  56 passed (56)
+> sync-wave@0.1.0 build
+> vite build && node tools/notices.mjs
+dist/assets/index-WGD9zEW_.css                                 6.85 kB │ gzip:   2.47 kB
+dist/assets/index-deQAYF81.js                                786.36 kB │ gzip: 218.32 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 698ms
+> sync-wave@0.1.0 e2e
+> playwright test
+  ✓   1 tests/e2e/crossing.spec.ts:4:1 › preserves a clear foreground and obeys post-processing controls at a gate (3.6s)
+  ✓   2 tests/e2e/crossing.spec.ts:64:1 › keeps the incoming harmonic and reversed ride aligned to the shared bar clock (7.7s)
+  ✓   3 tests/e2e/crossing.spec.ts:112:1 › a release inside an unscheduled lookahead reserves exactly one more bar (4.2s)
+  ✓   4 tests/e2e/crossing.spec.ts:155:1 › preloads an imminent gate on seek and reduces the world after sustained stalls (3.8s)
+  ✓   5 tests/e2e/depth.spec.ts:3:1 › projects the rendered instance center onto the actual pointer target (5.5s)
+  ✓   6 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (9.8s)
+  ✓   7 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (4.0s)
+  ✓   8 tests/e2e/gate.spec.ts:3:1 › holds the actual outgoing stems until three releases, including across pause (7.6s)
+  ✓   9 tests/e2e/input.spec.ts:50:1 › a single hold locks all three gate notes and opens it only on release on each device (9.3s)
+  ✓  10 tests/e2e/input.spec.ts:108:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (6.7s)
+  ✓  11 tests/e2e/input.spec.ts:146:1 › pointer capture, cancel, blur, touch, mobile HUD (4.8s)
+  ✓  12 tests/e2e/input.spec.ts:166:1 › standard controller drives live UI and trigger, disconnect safe (4.0s)
+  ✓  13 tests/e2e/input.spec.ts:207:1 › touch cancel, multi-pointer and orientation never commit a volley (3.1s)
+  ✓  14 tests/e2e/input.spec.ts:229:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (3.7s)
+  ✓  15 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (1.2s)
+  ✓  16 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (5.9s)
+  ✓  17 tests/e2e/performance.spec.ts:45:1 › a second phrase can interrupt a scheduled run without deleting its own attack (2.7s)
+  ✓  18 tests/e2e/performance.spec.ts:62:1 › Studio Play keeps the guide, Playtest hands the melody to the player (6.0s)
+  ✓  19 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (18.0s)
+  ✓  20 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (8.2s)
+  20 passed (2.0m)
+
+tools/flight.mjs --gate-lock
+{ start: 26.25, end: 32.03333333333333, kills: 0, locks: 3 }
+
+ffprobe stream,codec_name,width,height or sample_rate,channels,duration
+stream,h264,960,540,5.600000
+stream,aac,48000,2,5.600000
+
+FFmpeg ebur128 peak=true (selected output)
+  Integrated loudness:
+    I:         -17.2 LUFS
+    Threshold: -27.2 LUFS
+
+  Loudness range:
+    LRA:         4.1 LU
+    Threshold: -37.5 LUFS
+    LRA low:   -19.9 LUFS
+    LRA high:  -15.8 LUFS
+
+  True peak:
+    Peak:       -2.9 dBFS

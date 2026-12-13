@@ -12,14 +12,17 @@ p.on("pageerror", (e) => console.error(e));
 await p.goto((process.argv[2] ?? "http://localhost:4173") + "/?qa");
 await p.getByRole("button", { name: "Start", exact: true }).click();
 await p.waitForFunction(() => window.qa().mode === "play");
-const record = await p.evaluate(async () => {
+const gateLock = process.argv.includes("--gate-lock");
+if (gateLock) await p.evaluate(() => window.seek(14));
+const record = await p.evaluate(async (single) => {
   const { view, score, game } = window.qa();
   const layer = document.createElement("canvas");
   layer.width = 960;
   layer.height = 540;
   const ctx = layer.getContext("2d");
-  const stream = layer.captureStream(30),
+  const stream = layer.captureStream(single ? 0 : 30),
     dest = score.c.createMediaStreamDestination();
+  const video = stream.getVideoTracks()[0];
   score.mixer.out.connect(dest);
   stream.addTrack(dest.stream.getAudioTracks()[0]);
   const rec = new MediaRecorder(stream, {
@@ -41,6 +44,7 @@ const record = await p.evaluate(async () => {
     base(g);
     ctx.drawImage(view.canvas, 0, 0, 960, 540);
     ctx.drawImage(view.hud, 0, 0, 960, 540);
+    if (single) video.requestFrame();
   };
   const log = [];
   let last = "";
@@ -67,43 +71,73 @@ const record = await p.evaluate(async () => {
   window.movie = { rec, done, game, log, frames: window.qa().frames };
   rec.start();
   return game.time;
-});
+}, gateLock);
 const at = async (sec) => p.waitForFunction((t) => window.read().time >= t, sec);
 async function shot(name) {
   await p.screenshot({ path: "docs/qa/m1/screens/" + name + ".png" });
 }
-await at(0.52);
-await shot("approach");
-await at(4.28);
-await shot("flyby");
-await at(4.84);
-await p.mouse.move(835, 188);
-await p.mouse.down();
-await p.mouse.move(126, 188);
-const second = await p.evaluate(() => window.read().aim.locks.length);
-await shot("locks");
-await p.mouse.up();
-await p.waitForTimeout(280);
-await shot("playing");
-await at(8.12);
-await p.evaluate(() => window.pilot("normal"));
-await at(21.4);
-await p.evaluate(() => window.pilot("idle"));
-await p.mouse.move(480, 248);
-await at(23.7);
-await shot("gate");
-await p.mouse.click(480, 248);
-await at(25.5);
-await p.mouse.click(480, 248);
-await at(30.3);
-await shot("hold");
-await at(31.95);
-await p.mouse.click(480, 248);
-await at(32.65);
-await shot("open");
-await at(34.8);
-await p.evaluate(() => window.pilot("normal"));
-await at(37.5);
+let second;
+if (gateLock) {
+  await p.evaluate(() => {
+    const { game: g, score: s } = window.qa();
+    const respond = g.respond;
+    window.movie.events = [];
+    g.respond = (event, actors, n) => {
+      respond(event, actors, n);
+      if (!["lock", "release", "open"].includes(event)) return;
+      window.movie.events.push({
+        event,
+        time: g.time,
+        locks: g.gateLocks,
+        hits: g.gate?.hits,
+        ids: actors.map((a) => a.id),
+        notes: event === "release" ? s.strikes.map((n) => [n.tick, n.pitch]) : undefined,
+      });
+    };
+  });
+  await at(26.7);
+  await p.mouse.move(480, 248);
+  await at(27);
+  await p.mouse.down();
+  await p.waitForFunction(() => window.read().gateLocks === 3);
+  await p.screenshot({ path: "docs/qa/m1/screens/gate-locked.jpg", quality: 94 });
+  await at(27.93);
+  await p.mouse.up();
+  await at(31.875);
+} else {
+  await at(0.52);
+  await shot("approach");
+  await at(4.28);
+  await shot("flyby");
+  await at(4.84);
+  await p.mouse.move(835, 188);
+  await p.mouse.down();
+  await p.mouse.move(126, 188);
+  second = await p.evaluate(() => window.read().aim.locks.length);
+  await shot("locks");
+  await p.mouse.up();
+  await p.waitForTimeout(280);
+  await shot("playing");
+  await at(8.12);
+  await p.evaluate(() => window.pilot("normal"));
+  await at(21.4);
+  await p.evaluate(() => window.pilot("idle"));
+  await p.mouse.move(480, 248);
+  await at(23.7);
+  await shot("gate");
+  await p.mouse.click(480, 248);
+  await at(25.5);
+  await p.mouse.click(480, 248);
+  await at(30.3);
+  await shot("hold");
+  await at(31.95);
+  await p.mouse.click(480, 248);
+  await at(32.65);
+  await shot("open");
+  await at(34.8);
+  await p.evaluate(() => window.pilot("normal"));
+  await at(37.5);
+}
 const result = await p.evaluate(async () => {
   const { rec, done, game } = window.movie;
   rec.stop();
@@ -114,35 +148,73 @@ const result = await p.evaluate(async () => {
     lock: game.maxLocks,
     rendered: window.movie.frames.length,
     log: window.movie.log,
+    events: window.movie.events,
+    volleys: game.volleys,
+    late: window.qa().score.late,
+    gl: window.qa().view.gl.getContext().getError(),
   };
 });
-writeFileSync("work/flight.webm", Buffer.from(result.data, "base64"));
+const name = gateLock ? "gate-lock" : "flight";
+const source = "work/" + name + ".webm";
+writeFileSync(source, Buffer.from(result.data, "base64"));
 console.log({ start: record, end: result.end, kills: result.kills, locks: result.lock });
 await browser.close();
 const { data, ...metrics } = result;
-assert.equal(second, 8, "eight reverse-sweep locks on the second line");
-writeFileSync(
-  "docs/qa/m1/gate.json",
-  JSON.stringify({ start: record, second, ...metrics }, null, 2) + "\n",
-);
-assert.equal(result.lock, 8);
-assert(result.log.some((e) => e.hold && e.hits === 2 && !e.scheduledNext));
-assert(result.log.some((e) => e.hits === 3));
-assert(result.log.at(-1).section === "s1");
-assert.equal(result.log.at(-1).swells, 2);
-assert(result.log.filter((e) => e.hold && e.hits < 3).every((e) => e.rush === 0 && e.swells === 0));
+if (gateLock) {
+  const events = metrics.events;
+  assert.deepEqual(
+    events.map((e) => e.event),
+    ["lock", "lock", "lock", "release", "open"],
+  );
+  assert.deepEqual(
+    events.slice(0, 3).map((e) => [e.locks, e.hits]),
+    [
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ],
+  );
+  assert.equal(new Set(events[3].ids).size, 1);
+  assert.equal(events[3].ids.length, 3);
+  assert.deepEqual(
+    events[3].notes.map(([tick]) => tick - events[3].notes[0][0]),
+    [0, 240, 480],
+  );
+  assert.deepEqual([events[4].hits, metrics.volleys, metrics.gl, metrics.late], [3, 1, 0, 0]);
+  assert.equal(metrics.log.at(-1).section, "s1");
+  assert.equal(metrics.log.at(-1).swells, 2);
+  writeFileSync(
+    "docs/qa/m1/gate-lock.json",
+    JSON.stringify({ start: record, ...metrics }, null, 2) + "\n",
+  );
+} else {
+  assert.equal(second, 8, "eight reverse-sweep locks on the second line");
+  writeFileSync(
+    "docs/qa/m1/gate.json",
+    JSON.stringify({ start: record, second, ...metrics }, null, 2) + "\n",
+  );
+  assert.equal(result.lock, 8);
+  assert(result.log.some((e) => e.hold && e.hits === 2 && !e.scheduledNext));
+  assert(result.log.some((e) => e.hits === 3));
+  assert(result.log.at(-1).section === "s1");
+  assert.equal(result.log.at(-1).swells, 2);
+  assert(result.log.filter((e) => e.hold && e.hits < 3).every((e) => e.rush === 0 && e.swells === 0));
+}
 execFileSync("ffmpeg", [
   "-v",
   "error",
   "-y",
   "-i",
-  "work/flight.webm",
+  source,
+  ...(gateLock
+    ? ["-vf", "fps=30:start_time=0", "-af", "afade=t=in:d=0.025,afade=t=out:st=5.52:d=0.08", "-t", "5.6"]
+    : []),
   "-c:v",
   "libx264",
   "-preset",
   "fast",
   "-crf",
-  "26",
+  gateLock ? "23" : "26",
   "-pix_fmt",
   "yuv420p",
   "-c:a",
@@ -151,20 +223,21 @@ execFileSync("ffmpeg", [
   "192k",
   "-movflags",
   "+faststart",
-  "docs/qa/m1/flight.mp4",
+  "docs/qa/m1/" + name + ".mp4",
 ]);
-execFileSync("ffmpeg", [
-  "-v",
-  "error",
-  "-y",
-  "-i",
-  "work/flight.webm",
-  "-vn",
-  "-af",
-  "asetpts=N/SR/TB,atrim=start=21,asetpts=PTS-STARTPTS,volume=-1.5dB,afade=t=in:d=0.03",
-  "-c:a",
-  "libmp3lame",
-  "-b:a",
-  "224k",
-  "docs/qa/m1/listen/gate.mp3",
-]);
+if (!gateLock)
+  execFileSync("ffmpeg", [
+    "-v",
+    "error",
+    "-y",
+    "-i",
+    "work/flight.webm",
+    "-vn",
+    "-af",
+    "asetpts=N/SR/TB,atrim=start=21,asetpts=PTS-STARTPTS,volume=-1.5dB,afade=t=in:d=0.03",
+    "-c:a",
+    "libmp3lame",
+    "-b:a",
+    "224k",
+    "docs/qa/m1/listen/gate.mp3",
+  ]);
