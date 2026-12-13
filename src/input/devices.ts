@@ -56,7 +56,10 @@ export class Devices {
     canvas.oncontextmenu = (e) => e.preventDefault();
     window.addEventListener("keydown", (e) => {
       if (e.repeat || !this.aim()) return;
-      if (e.code === "Escape") this.pause();
+      if (e.code === "Escape") {
+        e.preventDefault();
+        this.pause();
+      }
       if (e.code === "Space") {
         e.preventDefault();
         this.drive();

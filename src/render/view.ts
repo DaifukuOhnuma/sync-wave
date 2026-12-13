@@ -1,11 +1,15 @@
 import { CatmullRom } from "three/src/extras/core/Interpolations.js";
 import * as T from "three";
 import { ASPECT, type Point } from "../input/aim";
-import { active, clamp, PPQ } from "../core/time";
+import { active, clamp, BAR } from "../core/time";
 import type { Runner } from "../game/runner";
 import { families } from "../content/schema";
 export const quality = { level: 1, flash: true, motion: true, trails: true, rgb: true };
+import { Field } from "./field";
 export class View {
+  field: Field;
+  note = 0;
+  level = 0;
   gl: T.WebGLRenderer;
   scene = new T.Scene();
   camera = new T.PerspectiveCamera(60, ASPECT, 0.1, 380);
@@ -40,9 +44,7 @@ export class View {
     const sun = new T.DirectionalLight(0xffffff, 3.7);
     sun.position.set(-4, 6, 2);
     this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.6));
-    const grid = new T.GridHelper(500, 100, 0x20a1d2, 0x114067);
-    grid.position.set(0, -12, -160);
-    this.scene.add(grid);
+    this.field = new Field(this.scene, this.rig);
     this.rig.add(this.ship);
     for (const side of [-1, 0, 1]) {
       const wing = new T.Mesh(
@@ -52,6 +54,16 @@ export class View {
       wing.scale.set(0.28, 0.14, side ? 0.72 : 1);
       wing.position.x = side * 0.51;
       wing.rotation.y = side * 0.65;
+      this.ship.add(wing);
+    }
+    for (const side of [-1, 1, -1, 1]) {
+      const wing = new T.Mesh(
+        new T.ConeGeometry(0.23, 1.36, 4),
+        new T.MeshPhongMaterial({ color: 0x82fff3, emissive: 0x075daf }),
+      );
+      const i = this.ship.children.length < 5 ? 1 : 2;
+      wing.position.set(side * (0.53 + i * 0.23), 0.03, 0.35);
+      wing.rotation.set(-1.4, 0, side * (0.8 + i * 0.3));
       this.ship.add(wing);
     }
     this.resize();
@@ -86,8 +98,22 @@ export class View {
     this.camera.fov = mix("fov");
     this.camera.updateProjectionMatrix();
   }
+  title(g: Runner) {
+    this.ship.visible = false;
+    for (const m of this.pool) m.visible = false;
+    this.camera.fov = 55;
+    this.camera.updateProjectionMatrix();
+    this.field.update(g, this.camera, true);
+    this.gl.render(this.scene, this.camera);
+    this.ctx.clearRect(0, 0, 1600, 900);
+  }
   draw(g: Runner) {
+    this.ship.visible = true;
+    this.ship.children.forEach((m, i) => {
+      m.visible = i < 3 + g.form * 2;
+    });
     this.pose(g);
+    this.field.update(g, this.camera, false, this.level);
     const k = Math.tan((this.camera.fov * Math.PI) / 360);
     const place = (m: T.Object3D, p: Point, z: number, r: number) => {
       m.position.set(p.x * z * k * ASPECT, p.y * z * k, -z);
@@ -108,8 +134,8 @@ export class View {
       m.geometry = shape;
       m.visible = true;
       const mat = m.material as T.MeshPhongMaterial;
-      mat.color.set(a.bolt ? 0xff2828 : 0xffa448);
-      mat.emissive.set(g.aim.locks.includes(a.id) ? 0x15c5af : 0x893324);
+      mat.color.set(!a.valid ? 0x384060 : a.bolt ? 0xff2828 : a.phase ? 0xff6253 : 0xffae42);
+      mat.emissive.set(g.aim.locks.includes(a.id) ? 0x15c5af : !a.valid ? 0x182448 : 0x982c16);
       place(m, a, a.depth, a.radius);
       m.rotation.set(Math.sin(g.time + a.i) * 0.5, g.time * 0.7, a.i + g.time);
     }
@@ -129,7 +155,30 @@ export class View {
       ctx.lineWidth = 2;
       ctx.stroke();
     };
-    ctx.font = "bold 20px monospace";
+    ctx.font = "bold 23px IBM Plex Mono, monospace";
+    if (quality.trails) {
+      const [x, y] = xy(g.ship);
+      const trail = ctx.createLinearGradient(0, y, 0, 930);
+      trail.addColorStop(0, g.form === 2 ? "#ffcbfc" : "#76ffff");
+      trail.addColorStop(1, "transparent");
+      ctx.fillStyle = trail;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x + side * 33, y);
+        ctx.lineTo(x + side * (51 + g.form * 12), y + 13);
+        ctx.lineTo(x + side * 69 - g.aim.pos.x * 115, 980);
+        ctx.fill();
+      }
+    }
+    if (this.note > 0 && quality.flash) {
+      ctx.globalAlpha = this.note;
+      circle(g.ship, 110 - 70 * this.note, "#dcefff");
+      ctx.globalAlpha = 1;
+    }
+    if (quality.level > 0) {
+      ctx.shadowBlur = 11;
+      ctx.shadowColor = "#090e23";
+    }
     ctx.fillStyle = "#fff";
     for (const a of g.actors) {
       if (a.hp <= 0) continue;
@@ -143,7 +192,23 @@ export class View {
         ctx.fillText("◀ MOVE ▶", (a.beam + 1) * 800 - 46, 310);
         continue;
       }
-      circle(a, r, i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48a88");
+      ctx.setLineDash(i >= 0 ? [] : [r * 0.8, r * 0.246]);
+      circle(a, r, !a.valid ? "#97a5cc" : i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48abb");
+      ctx.setLineDash([]);
+      if (a.phase || a.hp > 1) {
+        ctx.fillStyle = a.valid ? "#ffe1ac" : "#aab3cc";
+        ctx.fillText(a.valid ? "×" + a.hp : "▣", x - 12, y + r + 21);
+      }
+      if (a.family === "Echo" && quality.trails) {
+        ctx.globalAlpha = 0.45;
+        circle({ ...a, x: a.x - 0.032 }, r * 0.84, "#ffaf75");
+        ctx.globalAlpha = 1;
+      }
+      if (i >= 0) {
+        ctx.strokeStyle = "#9affff";
+        ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
+      }
+      if (a.bolt) circle(a, r + 8, "#ff5564");
       if (i >= 0) {
         ctx.fillStyle = "#fff";
         ctx.fillText(String(i + 1), x + r, y - r);
@@ -155,9 +220,20 @@ export class View {
     }
     for (const f of g.fx) {
       const u = (g.time - f.time) / 0.52;
-      ctx.globalAlpha = 1 - u;
+      ctx.globalAlpha = (1 - u) * (quality.flash ? 1 : 0.55);
+      if (f.kind === "spark" && quality.level > 0) {
+        const [x, y] = xy(f.p);
+        for (let i = 0; i < 17; i++) {
+          const a = i * 7.23,
+            d = u * (47 + 9 * i);
+          ctx.fillStyle = i % 2 ? "#fff" : "#ffc66f";
+          ctx.fillRect(x + Math.sin(a) * d, y + Math.cos(a) * d, 4, 4);
+        }
+      }
       if (f.kind === "ray") {
-        ctx.strokeStyle = "#92ffff";
+        ctx.shadowColor = "#57f8ff";
+        ctx.shadowBlur = quality.level * 9;
+        ctx.strokeStyle = g.form === 2 ? "#ffe4ad" : "#92ffff";
         ctx.lineWidth = 6 * (1 - u);
         ctx.beginPath();
         ctx.moveTo(...xy(g.ship));
@@ -172,7 +248,56 @@ export class View {
     circle(p, 3, "white");
     ctx.fillStyle = "white";
     ctx.fillText(g.aim.locks.length + "/8", xy(p)[0] + 34, xy(p)[1] + 8);
-    ctx.fillText(g.song.name + "   " + Math.floor(g.tick / PPQ), 50, 48);
-    ctx.fillText("◆".repeat(g.lives) + "   SYNC " + Math.floor(g.sync) + "   " + g.score, 1120, 48);
+    ctx.shadowColor = "#010817";
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = "#9badcd";
+    ctx.font = "20px IBM Plex Mono, monospace";
+    ctx.fillText("AREA  /  " + g.stage.name.toUpperCase().slice(0, 18), 52, 53);
+    ctx.fillText("SCORE", 1210, 55);
+    ctx.fillStyle = "#f5fbff";
+    ctx.font = "bold 32px Space Grotesk, sans-serif";
+    ctx.fillText(g.song.name.toUpperCase().slice(0, 22), 50, 94);
+    ctx.fillText(String(g.score).padStart(8, "0"), 1302, 57);
+    ctx.fillStyle = "#69fff3";
+    ctx.fillRect(0, 0, (1600 * g.tick) / g.stage.durationTicks, 4);
+    ctx.font = "bold 25px IBM Plex Mono, monospace";
+    ctx.fillText("◆ ".repeat(g.lives), 53, 804);
+    ctx.fillText(
+      ["SEED", "VECTOR", "RESONANT"][g.form] + "   " + Math.floor(g.sync) + "% SYNC",
+      52,
+      852,
+    );
+    ctx.fillText("× " + g.combo, 1398, 98);
+    ctx.fillStyle = g.charge >= 100 ? "#ffd994" : "#d8eaff";
+    ctx.fillText("OVERDRIVE  " + Math.floor(g.charge) + "%", 1230, 824);
+    ctx.fillRect(1230, 843, g.charge * 2.56, 6);
+    ctx.fillStyle = "#ffffff33";
+    ctx.fillRect(1230, 843, 256, 6);
+    ctx.textAlign = "center";
+    if (g.phase) {
+      const a = g.phase,
+        vol = g.actors.filter((p) => p.phase).reduce((v, p) => v + Math.max(0, p.hp), 0);
+      ctx.fillStyle = "#ffb088";
+      ctx.fillText(
+        a.name +
+          "  /  0" +
+          a.phase +
+          "   " +
+          (g.actors.some((p) => p.phase && p.valid) ? "OPEN" : "SHIELD"),
+        800,
+        55,
+      );
+      ctx.fillRect(584, 77, (432 * vol) / (a.parts * a.hp), 6);
+    } else if (g.victory && g.sky.scene === "Guardian") {
+      ctx.fillStyle = "white";
+      ctx.fillText("ARRAY SYNCHRONIZED", 800, 145);
+    } else if (g.tick - g.sky.tick < BAR * 1.7 && g.tick > BAR * 2) {
+      ctx.globalAlpha = Math.sin(((g.tick - g.sky.tick) / (BAR * 1.7)) * Math.PI);
+      ctx.fillStyle = "white";
+      ctx.fillText(g.sky.overlay.toUpperCase(), 800, 180);
+      ctx.globalAlpha = 1;
+    }
+    ctx.textAlign = "left";
+    ctx.shadowBlur = 0;
   }
 }

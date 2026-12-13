@@ -1,3 +1,4 @@
+import { spawn } from "../content/project";
 import { lane, type Stage, type Family, type Of } from "../content/schema";
 import { active, PPQ, Transport, clamp, random } from "../core/time";
 import { Aim, ASPECT, available, type Target, type Point } from "../input/aim";
@@ -60,7 +61,7 @@ export class Runner {
   visual;
   camera;
   chords;
-  bosses;
+  bosses: Of<"boss">[];
   phase?: Of<"boss">;
   cleared = new Set<string>();
   groups = new Map<string, number>();
@@ -90,7 +91,12 @@ export class Runner {
     for (const e of stage.events) {
       if (e.kind === "spawn")
         for (let i = 0; i < e.count; i++)
-          this.queue.push({ tick: e.tick + e.interval * i, run: () => this.add(e, i) });
+          this.queue.push({
+            tick: e.tick + e.interval * i,
+            run: () => {
+              if (!this.victory) this.add(e, i);
+            },
+          });
       if (e.kind === "gameplay")
         this.queue.push({
           tick: e.tick,
@@ -108,6 +114,9 @@ export class Runner {
     this.time = this.frames * step;
     this.tick = start;
     while (this.queue[this.cursor]?.tick < start) this.cursor++;
+    for (const boss of this.bosses)
+      if (boss.deadline <= start || this.bosses.some((b) => b.tick <= start && b.tick > boss.tick))
+        this.cleared.add(boss.id);
     this.events();
   }
   get song() {
@@ -149,6 +158,19 @@ export class Runner {
   move(a: Actor) {
     const w = a.wave,
       age = (this.tick - a.born) / w.duration;
+    if (a.phase) {
+      const p = a.phase;
+      const theta = (a.i / p.parts) * 2 * Math.PI + this.time * (p.phase === 2 ? -0.61 : 0.37);
+      a.x =
+        p.parts === 1
+          ? Math.sin(this.time * 0.7) * 0.11
+          : Math.cos(theta) * (p.phase === 1 ? 0.43 : 0.24);
+      a.y = p.parts === 1 ? 0.08 : Math.sin(theta) * (p.phase === 1 ? 0.56 : 0.34) + 0.07;
+      a.depth = 28 + Math.sin(theta) * 3;
+      a.radius = p.parts === 1 ? 0.155 : 0.084;
+      a.valid = (this.tick - a.born) % p.period < p.period * p.open || p.deadline - this.tick < 4 * PPQ;
+      return;
+    }
     if (a.bolt) {
       a.depth = 35 - 33 * age;
       a.x = a.bolt.x * (1 - age) + this.ship.x * age;
@@ -300,6 +322,23 @@ export class Runner {
     if (!this.driving) this.charge = Math.min(100, this.charge + 3);
     const n = (this.groups.get(a.wave.id) ?? 0) + 1;
     this.groups.set(a.wave.id, n);
+    if (a.phase && n >= a.phase.required && !this.cleared.has(a.phase.id)) {
+      this.cleared.add(a.phase.id);
+      for (const b of this.actors)
+        if (b.phase === a.phase) {
+          b.hp = 0;
+          b.valid = false;
+        }
+      this.effect({ x: 0, y: 0 }, "ring");
+      this.phase = undefined;
+      this.victory = this.cleared.size === this.bosses.length;
+      this.respond(this.victory ? "victory" : "phase", [a], a.phase.phase);
+      if (this.victory)
+        for (const b of this.actors) {
+          b.hp = 0;
+          b.valid = false;
+        }
+    }
     if (n === a.wave.count) {
       this.score += 500;
       this.updateSync(3);
@@ -316,7 +355,39 @@ export class Runner {
     this.aim.cancel();
     return true;
   }
+  nextAttack = 0;
   events() {
+    if (!this.victory && this.bosses.length) {
+      const p = this.bosses.find((b) => !this.cleared.has(b.id));
+      if (p && this.tick >= p.tick) {
+        if (this.tick >= p.deadline) {
+          if (this.preview) {
+            this.cleared.add(p.id);
+            this.phase = undefined;
+          } else this.result = "timeout";
+          return;
+        }
+        if (!this.phase) {
+          this.phase = p;
+          this.nextAttack = this.tick + p.period;
+          const wave = {
+            ...spawn(this.tick, "Guardian"),
+            id: p.id,
+            count: p.parts,
+            hp: p.hp,
+            duration: p.deadline - this.tick,
+            attack: "none" as const,
+            score: 1400,
+          };
+          for (let i = 0; i < p.parts; i++) this.add(wave, i, p);
+        }
+        if (this.tick >= this.nextAttack) {
+          const alive = this.actors.filter((a) => a.phase === p && a.hp > 0);
+          if (alive.length) this.attack(alive[Math.floor(this.rng() * alive.length)], p.attack);
+          this.nextAttack += p.period;
+        }
+      }
+    }
     while (this.queue[this.cursor]?.tick <= this.tick) this.queue[this.cursor++].run();
   }
   advance(tick: number) {

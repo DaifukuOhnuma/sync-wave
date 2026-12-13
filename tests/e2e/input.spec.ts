@@ -7,7 +7,7 @@ declare global {
 }
 test.use({ viewport: { width: 800, height: 450 }, hasTouch: true });
 test("pointer capture, cancel, blur, touch, mobile HUD", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?qa");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   const count = () => page.evaluate(() => window.read().volleys);
@@ -34,13 +34,13 @@ test("standard controller drives live UI and trigger, disconnect safe", async ({
         {
           mapping: "standard",
           index: 0,
-          axes: [Reflect.get(window, "pad")[7], 0],
+          axes: [Reflect.get(window, "pad")[7] * (Reflect.get(window, "reverse") ? -1 : 1), 0],
           buttons: Reflect.get(window, "pad").map((value: number) => ({ value })),
         },
       ],
     });
   });
-  await page.goto("/");
+  await page.goto("/?qa");
   const push = async (i: number, v: number) => {
     await page.evaluate(
       ([i, v]) => {
@@ -57,7 +57,10 @@ test("standard controller drives live UI and trigger, disconnect safe", async ({
   await push(0, 0);
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await push(7, 1);
-  await page.evaluate(() => window.dispatchEvent(new Event("gamepaddisconnected")));
+  await page.evaluate(() => {
+    Reflect.set(window, "reverse", true);
+    window.dispatchEvent(new Event("gamepaddisconnected"));
+  });
   await push(7, 0);
   expect(await page.evaluate(() => window.read().volleys)).toBe(0);
   await push(7, 1);
