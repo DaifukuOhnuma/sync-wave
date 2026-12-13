@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass Meridian / Sync-wave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#102d51,#060b18 61%);color:#f3f9ff;min-height:100vh;font:15px/1.7 system-ui,sans-serif}main{margin:auto;max-width:860px;padding:7vh 5vw}header,small{font:13px monospace;color:#71f4e8;letter-spacing:.14em}h1{letter-spacing:-.06em;font-size:clamp(36px,7vw,78px);line-height:1;margin:20px 0 10px}p{color:#b1bed7;font-size:14px}h2{font-size:17px;margin:28px 0 4px}section{border-top:1px solid #ffffff24;padding:20px 0}audio{width:100%;margin:12px 0}button,a{font:inherit;color:#e3eeff;border:1px solid #496685;background:#142138;padding:8px 15px;border-radius:6px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#74fbf2;color:#06202a}nav{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}b{color:#8eecea;font:13px monospace}
+</style>
+<main>
+<header>SYNC-WAVE　 /　 AREA 01　　 128 BPM</header>
+<h1>Glass Meridian</h1>
+<p>CARRIER　・　音楽試聴室</p>
+<section>
+<small id="source">01　/　REFERENCE MIX</small>
+<audio controls preload="metadata"></audio>
+<p id="note">楽曲単体のオフライン書き出し。各区間の頭から試聴できます。</p>
+<nav id="chapters"></nav>
+<h2>演奏密度を聴き比べる</h2>
+<p>Synchronize 冒頭のブラウザ録音です。切り替えると同じ経過秒数から再生します。録音開始のずれが数十 ms あります。</p>
+<nav><button data-take="game-low">Low</button><button data-take="game-normal">Normal</button><button data-take="game-high">High</button><button data-take="game-high-recheck">High ・ 再計測</button></nav>
+<h2>ボス戦</h2>
+<nav><button data-take="boss-transition">PHASE ARRAY</button></nav>
+<p>約8秒で外周衛星、27秒で内殻、45秒でコア、53秒で撃破。約68秒から最終区間へ。</p>
+</section>
+</main>
+<script>
+const audio=document.querySelector('audio')
+const note = document.querySelector('#note')
+const sources = new Map()
+let take = 'reference-mix'
+let request = 0
+// Local HTTP servers do not always support Range requests. Each take is
+// small enough to seek in a Blob and reuse when switching back and forth.
+function source(file) {
+  const path = file + '.mp3'
+  if (location.protocol === 'file:') return path
+  if (!sources.has(file)) {
+    sources.set(file, fetch(path).then(response => {
+      if (!response.ok) throw Error(response.status)
+      return response.blob()
+    }).then(blob => URL.createObjectURL(blob)))
+  }
+  return sources.get(file)
+}
+async function play(file, t, start = true) {
+  const id = ++request
+  take = file
+  audio.pause()
+  note.textContent = '音源を読み込んでいます…'
+  for (const b of document.querySelectorAll('[data-take]')) {
+    b.setAttribute('aria-pressed', b.dataset.take === file)
+  }
+  try {
+    const url = await source(file)
+    if (id !== request) return
+    if (audio.getAttribute('src') !== url) audio.src = url
+    const seek = () => { if (id === request) audio.currentTime = t }
+    if (audio.readyState) seek()
+    else audio.addEventListener('loadedmetadata', seek, {once:true})
+    document.querySelector('#source').textContent = file.toUpperCase()
+    note.textContent = file === 'reference-mix'
+      ? '楽曲単体のオフライン書き出し。各区間の頭から試聴できます。'
+      : 'Chromium　 /　 Web Audio 出力の録音'
+    if (start) await audio.play()
+  } catch (e) {
+    if (id !== request) return
+    sources.delete(file)
+    note.textContent = e.name === 'NotAllowedError'
+      ? '再生ボタンを押してください。'
+      : '読み込みに失敗しました。もう一度曲を選んでください。'
+  }
+}
+play(take, 0, false)
+for(const [i,t] of [0,30,75,135,195,240,300].entries()){
+ const b=document.createElement('button')
+ b.textContent=['Signal','Link','Transmission','Synchronize','Null Point','Guardian','Resonance'][i]
+ b.onclick=()=>play('reference-mix',t)
+ document.querySelector('#chapters').append(b)
+}
+for(const b of document.querySelectorAll('[data-take]'))b.onclick=()=>play(b.dataset.take,take.startsWith('game-')&&b.dataset.take.startsWith('game-')?Math.min(40,audio.currentTime):0)
+</script>
+</html>

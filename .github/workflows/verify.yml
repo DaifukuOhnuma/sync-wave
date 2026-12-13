@@ -19,3 +19,9 @@ jobs:
         with:
           name: browser-failure
           path: test-results/
+      - if: success() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-wave-m1
+          path: dist/
+          retention-days: 14

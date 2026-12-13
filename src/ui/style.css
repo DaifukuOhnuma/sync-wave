@@ -408,3 +408,39 @@ h2 {
     font-size: 1.22cqw;
   }
 }
+@media (pointer: coarse) and (orientation: landscape) {
+  #screen {
+    width: min(
+      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc((100dvh - env(safe-area-inset-bottom)) * 16 / 9)
+    );
+  }
+  #monitor #screen {
+    width: min(100cqw, 177.777cqh);
+  }
+  .hero {
+    top: 7.8cqw;
+  }
+  .hero h1 {
+    width: 29cqw;
+  }
+  .hero p {
+    margin: 1.3cqw 0 1.2cqw 0.3cqw;
+    font-size: 1.2cqw;
+  }
+  nav {
+    width: 25cqw;
+  }
+  nav button {
+    height: 4.6cqw;
+    font-size: 2cqw;
+  }
+  nav .primary {
+    height: 5.7cqw;
+    font-size: 2.3cqw;
+  }
+  .home footer {
+    bottom: 1.85cqw;
+    font-size: 1.25cqw;
+  }
+}

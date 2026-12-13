@@ -1,37 +1,72 @@
-# sync-wave
-3D game
+# Sync-wave　 /　 FIRST SYNCHRONIZATION
 
 **PLAY THE SOUND. SHOOT THE SILENCE.**
 
-音楽・映像・操作が一体になるブラウザ向けオリジナル3Dレールシューティングゲーム。音楽とステージを一つのタイムラインで制作できる **Sync-wave Studio** を同時開発する。
+音楽に参加するブラウザ向け3Dレールシューティング。AREA 01 — CARRIER の全176小節を飛び、敵をなぞって旋律を加えます。制作ツール **Sync-wave Studio** はゲームと同じタイムライン、音源、3D描画、戦闘処理を使います。
 
-## 開発開始
+[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[プレイ動画](docs/qa/m1/flight.mp4)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
 
-M1 開発ブランチ。Node.js 24 で `npm ci` → `npm run dev`。検証には `npx playwright install --with-deps chromium` 後に `npm run check`。個別には `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`。ビルドした dist を `npm run preview` で確認。
+![Sync-wave タイトル](docs/qa/m1/screens/title.png)
 
-Codex等の実装担当は以下を全文読んでください。
+## 試遊を始める
 
-- [AGENTS.md](AGENTS.md) — 開発エージェントの作業規約
-- [M1: FIRST SYNCHRONIZATION — 統合実装仕様](docs/specs/M1-FIRST-SYNCHRONIZATION.md) — ゲーム、音楽制作、オーディオ、Studio、入力、検収の正本
+Node.js 24 と npm を使用します。必要な音源はリポジトリに含まれ、初回起動時に生成する作業はありません。
 
-M1ではAREA 01 — CARRIER（約5分30秒、128 BPMを基準）の完全な試遊版と、実際にステージを編集・保存・試遊・出力できるStudioを実装する。CP0〜CP5を順次進める。
+```sh
+git clone --branch feat/m1-first-synchronization https://github.com/DaifukuOhnuma/sync-wave.git
+cd sync-wave
+npm ci
+npm run dev
+```
 
-## 操作（予定）
+ターミナルに表示されるローカル URL を開き、**Start** をクリックまたはタップして音声を有効にします。ゲームパッドで初回の音声開始を許可されない場合は Enable audio を押してください。音量は Settings → Master で調整できます。
 
-| 操作 | PC / マウス | PC / ゲームパッド | スマホ |
+- WebGL 2、Web Audio、WebAssembly、module Worker、Web Crypto、IndexedDB 対応の現行ブラウザを使用。検証環境は [QA](docs/qa/m1/) に記載しています。ゲームは localhost または HTTPS で開いてください。スマホを別端末から接続する場合も HTTPS が必要です。
+- スマホは横画面推奨。タッチ端末は初期画質 Low。画面の向き変更やタブ離脱で入力を解除し、プレイを中断します。対応するブラウザでは振動や全画面を利用できます。
+- Settings に入力別の感度、補助、オフセット、左右配置、A/V 補正、音量、演出軽減、操作ヘルプがあります。プレイ中に F3 で描画と音声の統計を表示します。
+
+|操作|マウス|標準ゲームパッド|スマホ|
 |---|---|---|---|
-| 照準 | マウス移動 | 左スティック | 指を移動 |
-| ロックオン | 左ボタン長押しでなぞる | RT/R2長押しで照準移動 | タッチしてなぞる |
-| 一斉発射 | 左ボタンを離す | RT/R2を離す | 指を離す |
-| OVERDRIVE | 右クリック / Space | RB/R1 | 専用ボタン |
-| ポーズ | Esc | Menu/Options | 専用ボタン |
+|照準|マウス移動|左スティック|指を移動|
+|捕捉|左ボタン長押しでなぞる|RT / R2 長押しで照準移動|触れてなぞる|
+|一斉発射|左ボタンを離す|RT / R2 を離す|指を離す|
+|OVERDRIVE|右クリック / Space|RB / R1|OD ボタン|
+|ポーズ|Esc|Menu / Options|Ⅱ ボタン|
 
-最大8ロック。キャンセル時は発射しない。スマホ横画面推奨・仮想スティック不要。詳細は統合実装仕様§3.1.1を参照。
+冒頭の列を横切ると最大8体を捕捉。離すと即座に発射し、楽音が次の16分音符に、編曲が小節に同期します。キャンセル時は発射しません。赤い弾は迎撃し、赤い帯は照準を左右へ移動して回避します。連続撃破で FORM を上げ、ゲージ満タンで OVERDRIVE。4分からの PHASE ARRAY は外周、内殻、コアの順に5分までに撃破してください。
 
-## 方針
+## ステージを作る
 
-- 音楽の完成度を最優先。WAVステム、ループ、サンプラー、リアルタイム合成、DSPを適材適所で使う。
-- ゲームの反応は即時、音楽フレーズは拍に同期、楽曲展開は小節に同期。
-- GameとStudioは同じエンジン・楽曲Transport・データスキーマを共有する。
-- TypeScript / Three.js / WebGL 2 / Web Audio API / Viteを基本とする。
-- mainは企画の基準点。実装は作業ブランチで行い、承認前のmain統合・本番公開はしない。
+![Studio タイムライン](docs/qa/m1/screens/studio.png)
+
+PC で Studio → Copy AREA 01 から原本のコピーを編集します。New は空のセッション、Relay 45s は短い作例です。Import WAV で複数のトラックを作り、編隊・コード・カメラ・演出を同じ時間軸に配置。ルーラーで位置を選び Play で確認し、Playtest で操作します。
+
+設定は localStorage、制作データと WAV は同一オリジンの IndexedDB に保存します。Save / Load と Autosave に加え、**Export** で音源込みの `.syncstage` を保存できます。移行先の Studio → Import で編集を再開、Stage Select → Open .syncstage で直接試遊。[45秒の作例をダウンロード](docs/qa/m1/Relay.syncstage)。持ち込み素材の再配布権を確認してください。
+
+## 検証とビルド
+
+```sh
+npx playwright install --with-deps chromium
+npm run check
+npm run preview
+```
+
+`check` は `lint`、`typecheck`、`test`、`build`、`e2e` を順に実行します。ビルドのみなら `npm run build`。ゲーム、Studio、試聴室、ライセンスを `dist/` に出力します。試聴室はビルドの `/listen/` で開けます。
+
+GitHub Actions の Verify が成功した push では、14日間 Artifacts の **sync-wave-m1** にビルドを保管します。GitHub にログインして ZIP を展開し、index.html のあるディレクトリで次を実行します。
+
+```sh
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+[ローカル試遊](http://127.0.0.1:4173/) と [ローカル試聴室](http://127.0.0.1:4173/listen/) を開けます。ゲームの file:// 起動は非対応です。配信用には dist の階層を保ち、JS モジュールや音源を正しい MIME 型で返す静的 HTTPS サーバーが必要です。承認前の main 統合、本番配備は保留しています。
+
+## 開発資料
+
+実装担当は [AGENTS.md](AGENTS.md) と [M1 統合実装仕様](docs/specs/M1-FIRST-SYNCHRONIZATION.md) を全文読んでください。TypeScript、Three.js、WebGL 2、Web Audio、Vite を使用しています。
+
+- [実装と勝敗条件](docs/architecture.md) · [音声と同期](docs/audio-system.md) · [楽曲制作と原盤の再生成](docs/music-production.md)
+- [ステージ形式](docs/stage-schema.md) · [Studio と外部 DAW](docs/studio-guide.md) · [制作判断と修正履歴](docs/decisions.md)
+- [テスト、性能、オーナー検収手順](docs/qa/m1/) · [出典・ライセンス](CREDITS.md)
+
+M1 は統合試遊版です。楽曲は機能検収用の暫定曲で、音楽・映像の最終評価と物理端末の検収が残っています。

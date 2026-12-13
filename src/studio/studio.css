@@ -18,7 +18,7 @@
 }
 .desk[hidden],
 .desk [hidden] {
-  display: none !important;
+  display: none;
 }
 .desk button,
 .desk input,

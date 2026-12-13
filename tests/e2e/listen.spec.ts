@@ -1,0 +1,26 @@
+import { test, expect } from "@playwright/test";
+test("seeks to a chapter and switches browser recordings at the same time", async ({ page }) => {
+  await page.goto("/listen/index.html");
+  const audio = page.locator("audio");
+  const play = async (name: string, t: number, duration: number) => {
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.waitForFunction(
+      ([sec, length]) => {
+        const el = document.querySelector("audio")!;
+        return (
+          el.readyState >= 2 && !el.paused && el.currentTime > sec && Math.abs(el.duration - length) < 1
+        );
+      },
+      [t, duration],
+    );
+  };
+  await play("Synchronize", 135, 330);
+  await play("Low", 0, 45);
+  await audio.evaluate((el: HTMLAudioElement) => {
+    el.currentTime = 12;
+  });
+  await play("High", 12, 45);
+  await expect(page.locator("#source")).toHaveText("GAME-HIGH");
+  await play("PHASE ARRAY", 0, 79);
+  await play("Resonance", 300, 330);
+});

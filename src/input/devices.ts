@@ -49,6 +49,14 @@ export class Devices {
       if (action === "aim") for (const v of e.getCoalescedEvents?.() ?? []) move(v, action);
       move(e, action);
     };
+    // A touch ending over a newly displayed pause sheet must not click Retry.
+    canvas.addEventListener(
+      "touchend",
+      (e) => {
+        if (e.cancelable) e.preventDefault();
+      },
+      { passive: false },
+    );
     canvas.onpointerdown = (e) => pointer(e, "begin");
     canvas.onpointermove = (e) => pointer(e, "aim");
     canvas.onpointerup = (e) => pointer(e, "end");
@@ -66,6 +74,7 @@ export class Devices {
       }
     });
     window.addEventListener("gamepaddisconnected", () => {
+      if (this.device === "pad") this.device = "mouse";
       this.cancel();
       this.active = -1;
     });
@@ -94,7 +103,14 @@ export class Devices {
     else if (this.device === "touch") navigator.vibrate?.(ms);
   }
   poll(dt: number) {
-    const list = Array.from(navigator.getGamepads?.() ?? []);
+    let list: (Gamepad | null)[] = [];
+    try {
+      list = Array.from(navigator.getGamepads?.() ?? []);
+    } catch {
+      if (this.pad) this.cancel();
+      this.pad = undefined;
+      return;
+    }
     const pad = list.find((p) => p?.mapping === "standard");
     const next = pad?.index ?? (list.some(Boolean) ? -2 : -1);
     if (next !== this.active) {
@@ -105,7 +121,9 @@ export class Devices {
     }
     if (!pad) return;
     this.pad = pad;
-    const keys = this.buttons.poll(pad.buttons.map((b) => Math.max(b.value, b.pressed ? 0.6 : 0)));
+    const keys = this.buttons.poll(
+      pad.buttons.map((b, i) => (i === 7 ? b.value : Math.max(b.value, b.pressed ? 0.6 : 0))),
+    );
     if (!this.buttons.armed) return;
     const a = this.aim();
     if (keys.length) this.device = "pad";

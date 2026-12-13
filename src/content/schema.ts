@@ -243,6 +243,36 @@ export function compile(raw: unknown): Stage {
       if (e.tick + e.length > s.durationTicks || e.offset >= a!.frames / a!.rate) fail("clip 範囲外");
     }
   }
+  const traffic: [number, number][] = [];
+  const loads: [number, number][] = [];
+  const lead = Math.ceil((6 * s.tempo[0].bpm * PPQ) / 60);
+  const sources = new Map(s.assets.map((a) => [a.id, a]));
+  for (const a of s.assets) {
+    if (a.path.endsWith(".ogg") && (a.frames > 960000 || a.rate !== 48000))
+      throw Error(a.id + " Ogg 範囲外");
+    if (["note", "hit", "ui"].includes(a.kind) && a.frames > 10 * a.rate)
+      throw Error(a.id + " one-shot 最大10秒");
+  }
+  for (const e of s.events) {
+    if (e.kind === "spawn") {
+      traffic.push([e.tick, e.count], [e.tick + e.duration + e.interval * (e.count - 1), -e.count]);
+    } else if (e.kind === "clip") {
+      const a = sources.get(e.asset)!;
+      const size = 4 * a.frames * a.channels;
+      loads.push([e.tick - lead, size], [e.tick + e.length + PPQ, -size]);
+    }
+  }
+  for (const [points, limit] of [
+    [traffic, 128],
+    [loads, 256 * 1024 * 1024],
+  ] as const) {
+    let amount = 0;
+    for (const [tick, d] of points.sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+      amount += d;
+      if (amount > limit)
+        throw Error("tick " + Math.max(0, tick) + " 同時配置上限を超えました。素材を分割してください");
+    }
+  }
   s.events = sorted(s.events);
   return s;
 }

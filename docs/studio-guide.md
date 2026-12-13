@@ -20,4 +20,3 @@ PC の横幅 1280 px 以上を推奨。タイトルの Studio を押すと CARRI
 - Mixer の M / S はミュート / ソロ、Send は付点8分のディレイと残響へ送ります。Interactive / SFX / UI / Music / Master のバスを含みます。Meter は直近の解析窓のピークです。録音・VST ホスト・可変拍子・汎用タイムストレッチ・共同編集は対象外です。
 
 編集欄以外では Space で再生 / 一時停止、Ctrl または ⌘ と S / Z / Shift+Z / D で保存・Undo・Redo・複製、Delete で削除。編集履歴は最大40回です。
-

@@ -196,8 +196,8 @@ export class Field {
       -15 +
       Math.min(1, Math.max(0, (Math.abs(i) - 3) * 0.14)) *
         (14 + 7 * Math.sin(i * 0.54 + j * 0.34) + 5 * Math.cos(j * 0.87 - i * 0.17));
-    for (let i = -36; i < 36; i++)
-      for (let j = 0; j < 104; j++) {
+    for (let j = 0; j < 104; j++)
+      for (let i = -36; i < 36; i++) {
         const pt = (i: number, j: number) => [i * 3, height(i, j), -j * 3];
         lines.push(...pt(i, j), ...pt(i + 1, j), ...pt(i, j), ...pt(i, j + 1));
       }
@@ -223,7 +223,7 @@ export class Field {
     this.orb.visible = this.rings.visible = title || mode === 4 || mode === 6;
     this.orb.position.set(title ? 7.36 * zoom : 0, title ? 0.1 : 1, -10);
     this.orb.scale.setScalar((title ? 5.5 : mode === 4 ? 2.7 : 3.4) * zoom);
-    this.orb.rotation.set(0.27, t * 0.105, -0.42);
+    this.orb.rotation.set(0.27, t * (quality.motion ? 0.105 : 0.024), -0.42);
     this.rings.position.copy(this.orb.position);
     this.rings.scale.copy(this.orb.scale);
     this.rings.rotation.z = 0.34 + Math.sin(t * 0.24) * 0.12;
@@ -238,7 +238,10 @@ export class Field {
       0,
       ((title ? 1 : sky.particles) * [1800, 4100, 6400][quality.level]) | 0,
     );
-    this.array.visible = !title && mode === 5 && !g.victory;
+    this.array.visible = !title && !g.victory && (mode === 5 || !!g.phase);
+    for (const m of this.orb.children) {
+      if (m instanceof T.Points) m.visible = quality.level !== 0;
+    }
     if (this.array.visible) {
       this.array.position.set(0, 1, -48);
       this.array.scale.setScalar((10 + beat * 0.96) * (g.phase?.phase === 3 ? 0.79 : 1));
@@ -254,7 +257,12 @@ export class Field {
     const m = this.scratch,
       z = camera.position.z,
       tint = u.tint.value;
-    this.terrain.position.z = 12 + Math.ceil(z / 3) * 3;
+    // Wrap only after crossing the mesh; avoid a one-cell jump at each rail step.
+    this.terrain.position.z = 18 + Math.ceil(z / 192) * 192;
+    this.terrain.geometry.setDrawRange(
+      0,
+      quality.level === 0 ? 72 * 4 * (Math.floor((this.terrain.position.z - z) / 3) + 30) : Infinity,
+    );
     this.terrain.position.y = camera.position.y;
     const mat = this.terrain.material as T.LineBasicMaterial;
     mat.color.copy(tint).multiplyScalar(0.5 + beat * 0.16);
@@ -275,7 +283,7 @@ export class Field {
     this.pillars.count = [86, 190, 320][quality.level];
     for (let i = 0; i < this.pillars.count; i++) {
       const n = Math.floor(-z / 2.2) + i,
-        sign = i % 2 ? 1 : -1;
+        sign = n % 2 ? 1 : -1;
       const a = n * 0.51 + t * 0.06,
         r = 38 + 11 * Math.sin(n * 7);
       m.position.set(

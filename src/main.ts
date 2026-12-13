@@ -94,6 +94,7 @@ function home() {
   mix = prefs.mix;
   files = new Map();
   if (original) stage = original;
+  view.resetScale();
   game = new Runner(project());
   show(title());
   lastTitle = -100;
@@ -238,7 +239,7 @@ function go(k: string) {
     back = mode === "pause" ? "pause" : "home";
     mode = "options";
     settings(page, () => {
-      view.resize();
+      view.resetScale();
       if (!save()) notify("設定を保存できませんでした");
     });
   }
@@ -407,12 +408,13 @@ function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = now - last;
   last = now;
-  devices.poll(Math.min(0.15, dt / 1000));
-  if (mode === "home" && now - lastTitle > 32) {
+  devices.poll(Math.min(0.25, dt / 1000));
+  if (mode === "home" && now - lastTitle > (quality.level === 0 ? 64 : 38)) {
     view.title(game);
     lastTitle = now;
   }
   if (mode !== "play" || !score) return;
+  if (!preview) view.adapt(dt);
   frames.push(dt);
   if (frames.length > 30000) frames.shift();
   game.advance(score.visual(prefs.offset));
@@ -437,6 +439,14 @@ function frame(now: number) {
       `${position(game.tick)}　${Math.round(1000 / dt)} FPS　${view.gl.info.render.calls} calls　${(score.bank.bytes / 1048576).toFixed(1)} MiB　${score.bank.pending.size} loading　${score.nodes.size} nodes / ${score.voices.size} voices`;
   if (game.result) result();
 }
+window.addEventListener("pagehide", (e) => {
+  if (e.persisted) pause();
+  else {
+    halt();
+    view.dispose();
+    void ctx?.close();
+  }
+});
 if (qa)
   Object.assign(window, {
     read: () => game,

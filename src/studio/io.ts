@@ -87,7 +87,11 @@ export async function unpack(file: Blob): Promise<Session> {
     const bytes = new Uint8Array(u).buffer;
     if ((await hash(bytes)) !== a.sha256) throw Error(a.path + " 破損");
     if (a.path.endsWith(".wav")) checkWav(bytes);
-    else if (strFromU8(u.subarray(0, 4)) !== "OggS" || a.frames > 48000 * 20)
+    else if (
+      strFromU8(u.subarray(0, 4)) !== "OggS" ||
+      a.frames > 48000 * 20 ||
+      bytes.byteLength > 2 * MB
+    )
       throw Error("Ogg Opus 入力不正");
     files.set(a.path, new Blob([bytes]));
   }

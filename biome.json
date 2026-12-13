@@ -1,1 +1,10 @@
-{"formatter":{"indentStyle":"space","lineWidth":105},"linter":{"rules":{"preset":"recommended","style":{"useTemplate":"off","noNonNullAssertion":"off"},"suspicious":{"noAssignInExpressions":"off"}}}}
+{
+  "formatter": { "indentStyle": "space", "lineWidth": 105 },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "style": { "noDescendingSpecificity": "off", "useTemplate": "off", "noNonNullAssertion": "off" },
+      "suspicious": { "noAssignInExpressions": "off" }
+    }
+  }
+}

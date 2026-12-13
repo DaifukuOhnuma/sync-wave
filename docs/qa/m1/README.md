@@ -1,0 +1,112 @@
+# FIRST SYNCHRONIZATION　 /　 M1 検収室
+
+[試遊手順](../../../README.md)　[音声](listen/)　[プレイ動画](flight.mp4)　[Studio 作例](Relay.syncstage)　[検証結果](check.txt)
+
+**機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
+
+## 最初の一巡
+
+1. [Glass Meridian 全曲](listen/reference-mix.mp3) を通して聴き、1:15 の主題、2:15 の応答、3:15 の引き算、4:00 のボスと5:00 の解決を確認します。ダウンロードしたビルドの `/listen/` に、7区間へ移動し操作密度を同じ位置で切り替える試聴室があります。GitHub では各ファイルの Download raw file から保存してください。
+2. タイトルの Start で冒頭の一列を横切り、8ロックで離します。離した瞬間の反応と、拍に乗る返答を聴き分けます。[約14秒の映像](flight.mp4) はマウスのなぞり・発射後に標準自動プレイヤーへ交代した実行記録です。960×540 の WebGL と HUD を重ねたキャンバスと同じブラウザの音声を収録。別レイヤーの DOM ボタンは映りません。
+3. [ボス戦の音](listen/boss-transition.mp3) と [Guardian の画面](screens/guardian.png) を確認。Studio の Copy AREA 01 → Bar 129 → Playtest で戦闘から始められます。通しでは5分までに全3段階を倒す必要があります。
+4. [Studio ガイド](../../studio-guide.md) に沿って WAV を置き、敵・カメラを加え、途中から Playtest。Export 後に別ブラウザの Stage Select から読み込みます。[Relay](Relay.syncstage) でインポートだけ先に試すこともできます。
+
+![冒頭のロックオン](screens/locks.png)
+
+[タイトル](screens/title.png) · [Transmission](screens/transmission.png) · [Resonance](screens/resonance.png) · [結果画面](screens/result.png) · [横画面タイトル](screens/touch-title.png) · [タッチ HUD](screens/touch.png) · [Studio](screens/studio.png)
+
+セクション画像と結果画面の取得にはシークを使用。完走結果は下の実時間ログに記録しています。
+
+## 音楽と演奏
+
+[制作方法・パート表](../../music-production.md)　[音源台帳・和声・波形](../../../public/session.json)　[ミキサーと予約](../../audio-system.md)　[測定値](audio.json)　[出典](../../../CREDITS.md)
+
+|ファイル|長さ|統合 LUFS|dBTP|収録内容|
+|---|---:|---:|---:|---|
+|[reference-mix](listen/reference-mix.mp3)|330.00秒|−14.2|−1.0|オフラインの楽曲単体、全7区間|
+|[game-low](listen/game-low.mp3)|44.94秒|−14.8|−3.1|低密度、1.26秒間隔で最大2体を狙う|
+|[game-normal](listen/game-normal.mp3)|44.94秒|−14.6|−3.2|標準、0.78秒間隔で最大5体を狙う|
+|[game-high](listen/game-high.mp3)|44.88秒|−14.7|−3.1|高密度、0.34秒間隔で最大8体を狙う|
+|[game-high-recheck](listen/game-high-recheck.mp3)|45.00秒|−14.7|−3.0|ステムの予約を早めた高密度再試験|
+|[boss-transition](listen/boss-transition.mp3)|78.96秒|−14.9|−2.7|標準の3:52〜5:11|
+
+- 参考原盤は 48 kHz / 24 bit WAV、−13.9 LUFS、−1.3 dBTP、サンプルピーク −1.55 dBFS。再生成は制作ガイド参照。MP3 は全て 224 kbps。原盤と全 MP3 で非有限値、フルスケール以上、約0.5秒の無音区間を検出しませんでした。音を聴いた評価は行っていません。**機能検収用の暫定曲**です。
+- 録音は Chromium の Web Audio 出力から MediaRecorder を通して採取。全バス既定ゲイン1、mute / solo なし。Interactive send 0.27。初回3周で同一区間 135〜180秒を切り出し、各録音に共通で −1.5 dB を適用。個別の音量正規化なし。開始の差は数十 ms。照準の線分が途中の対象も捕捉するため、狙う数と実際のロック数は異なります。
+- ボス抜粋の経過約8秒で衛星、10.6秒で外周破壊、26.7秒で内殻、30.5秒で内殻破壊、45.5秒でコア、52.7秒で撃破、68秒で最終区間。時刻は [イベント](soak.json) を参照。
+- **loop-boundary** は全165チャンクでテールを除く復号長が720000フレーム。隣接156組で20 ms重複部分の圧縮後の差は RMS 中央値0.00130、最大0.04429。20 ms のクロスフェードを実装。Workshop.wav の両端差は0。継ぎ目の聴感、実出力のステム間位相差は未検収です。
+- **pause-resume / overdrive** は [各条件の pause 配列](performance.json) を参照。内部72小節でゲージを獲得し、Space・右クリック・タッチボタンから発動。各3回のポーズで tick が固定、240 ms 後に旧世代のソース・ボイス・バッファ計上が0。全6回で再開時に Master の信号と tick の進行を確認しました。
+
+## チェックポイント
+
+|CP|自動検証|内容|
+|---|---|---|
+|0|PASS|ビルド、型、CI、共通スキーマ、タイムライン|
+|1|PASS|3D 戦闘、3系統の入力、無敵・勝敗・発射順|
+|2|機能 PASS、聴感未検収|8ステム、22区画、88和声イベント、12ワンショット、1ループ|
+|3|機能 PASS、映像未検収|全編、12編隊パターン、6系統とボス、結果・リトライ|
+|4|PASS|WAV 2本の新規制作、試遊、再読込、端末間移行相当の隔離ブラウザ試験|
+|5|機能 PASS、1080p ソフトウェア描画 FAIL、実機未検収|統合、3周＋再走、復帰、音声・映像・測定記録とビルド|
+
+[最終ローカル検証の抜粋](check.txt) は Node 24、Biome、strict TypeScript、Vitest 20件、Vite、Playwright 9件。4種の高速走破で無操作は27小節付近で敗北、低・標準・高はいずれもクリア。高速走破は音声・映像を含みません。[開発記録](../../decisions.md) と [CI 設定](../../../.github/workflows/verify.yml) も参照してください。
+
+### 入力別
+
+|実装済みの操作|自動検証|物理端末で残る項目|
+|---|---|---|
+|マウス|Chromium で横断、枠外 release、capture 喪失、blur、右クリック、Space、Esc、Retry。WebGL 強制喪失から描画・音声復帰|Windows Chrome / Edge での照準感度、60fps、映像と音の出力遅延|
+|標準ゲームパッド|模擬 Gamepad API で決定、RT の押下・解放、切断、再入力。単体で閾値、再接続、RB、Menu、デッドゾーン、時間換算|Xbox / PlayStation 系の実パッド、メニュー移動、接続切替、振動|
+|スマホ横画面|Chromium CDP で高速8ロック、2本指、キャンセル、模擬回転、OD、ポーズ。ページ非表示はイベントを模擬|Android Chrome、iOS Safari の実タッチ、音声開始、safe area、回転、タブ復帰、振動、発熱、連続動作|
+
+同じ標的列を3入力で横切る固定テストを含みます。確認端末は Linux 上の headless Chromium のみ。画面のタッチ対応と実機での快適性は別に判定します。
+
+### 実時間の連続走行
+
+[同一ページで3周、計16分30秒](soak.json) は CP3 時点のプレイを標準 → 低 → 高で実行。[追加の5分30秒](high-recheck.json) は CP5 の改善後です。800×450、SwiftShader、録音を併用。最初の3周は並行して開発・他の検証も実施しています。
+
+|順番|クリア秒|撃破|最大ロック|最大演奏ボイス|10 ms超の予約遅れ|平均 fps|
+|---|---:|---:|---:|---:|---:|---:|
+|標準|330|328|6|15|0|26.7|
+|低|330|287|7|11|0|25.1|
+|高|330|328|8|18|24|25.7|
+|高・再試験|330|328|8|21|0|32.2|
+
+予約遅れはステムのクリップ単位。固定曲を2秒先、可変の編曲を150 ms先まで予約するよう変更しました。再試験の並行負荷は初回と異なり、全端末での解消は未確認です。全周でバッファの計上ピーク81,980,632 bytes、終了時の参照ソース数とデコード済みバッファ計上は0。最初の3周の JS ヒープのサンプル最大値は124.6 → 127.8 → 127.1 MiB、終了時 WebGL geometry は各35。GC のタイミング、OS の実メモリ回収、長期のリーク有無はこの計測だけでは確定できません。
+
+### 描画性能
+
+[単独計測](performance.json) は Linux Chromium 156.0.8078.79、ANGLE Vulkan SwiftShader、AudioContext 44.1 kHz、Synchronize 冒頭約11.5秒。[並行負荷ありの初回計測](performance-shared.json) も保存しました。
+
+|ビューポート / DPR|品質と描画幅|平均 fps|p95 / p99 ms|描画呼出|点数|JS ヒープ標本 MiB|
+|---|---|---:|---|---:|---:|---:|
+|1920×1080 / 1|Medium、1920→1459|16.2|83.4 / 133.3|11〜18|4100|54〜134|
+|844×390 / 2、タッチ模擬|Low、693|59.5|16.8 / 16.8|11〜18|1800|49〜121|
+
+負荷が続くと 3D の内部解像度を下げ、HUD の解像度と音楽を維持します。ソフトウェア描画は解像度による差が大きく、1080p の60fps目標に未達。タッチ模擬の数値を実スマホの30fps判定には使えません。ブラウザ申告の baseLatency は10 ms、outputLatency は32 ms。物理的な操作遅延、映像と実音の時間差、端末温度は未測定です。
+
+### Studio
+
+[移行記録](studio.json) は別プロファイルで音源 URL を遮断し、同梱ファイルだけで Music / Master の信号を確認しました。Relay は 13素材、11イベントで 1,053,401 bytes。本編は178素材、8トラック、358イベントで 47,170,184 bytes、Bar 129 から再生。大容量の本編パッケージは Studio で Copy AREA 01 → Export により作成できます。操作の詳細は [ガイド](../../studio-guide.md) にあります。
+
+## 再現
+
+[セットアップ](../../../README.md) 後に `npm run check`。以下は任意の長時間・録音試験です。別ターミナルで `npm run preview -- --host 127.0.0.1 --port 4173` を実行。リポジトリ直下から下記を順に実行すると記録ファイルを更新します。使用した Python ライブラリ、原盤の作り方は [音楽制作](../../music-production.md) を参照してください。
+
+```sh
+mkdir -p work
+node tools/soak.mjs http://127.0.0.1:4173
+node tools/soak.mjs http://127.0.0.1:4173 high
+python tools/listening.py
+python tools/audit.py
+node tools/measure.mjs http://127.0.0.1:4173
+node tools/roundtrip.mjs http://127.0.0.1:4173
+node tools/flight.mjs http://127.0.0.1:4173
+ffmpeg -i work/flight.webm -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart work/flight.mp4
+```
+
+現在のコードでは3周とも改善後のスケジューラを使います。自動プレイヤーは描画ごとに目標を選ぶため、実時間実行の得点と時刻は変動します。`?qa` を付けた場合のみ seek、pilot 等を使用できます。録音スクリプトの自動再生許可と、通常のユーザー操作による音声開始試験は区別しています。
+
+## オーナー検収の残り
+
+- グルーヴ、キックとベースの分離、主旋律と和声、操作密度による変化、撃破音の馴染み、ボス決着の解放感、継ぎ目と再開時のノイズ。必要なら DAW からパートを差し替えます。
+- 通しプレイで初見難易度、敵弾・レーザーの判別、FORM と OVERDRIVE、低画質と演出軽減、ボスの予兆、リザルトと Retry を評価します。
+- [仕様 10.4 の A〜G](../../specs/M1-FIRST-SYNCHRONIZATION.md) を各物理端末で確認。実 GPU のフレーム時間、端末名、解像度、DPR、ブラウザ、発熱、音声出力先、遅延を追記し、Settings の A/V と入力補助を調整します。

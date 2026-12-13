@@ -86,7 +86,12 @@ export class Mixer {
       const set = (p: AudioParam, v: number) =>
         initial ? (p.value = v) : p.setTargetAtTime(v, this.c.currentTime, 0.012);
       set(node.gain, audible && !m.mute ? m.gain : 0);
-      set(send.gain, track && (this.mix.Music.mute || !audible) ? 0 : m.send);
+      set(
+        send.gain,
+        track && (this.mix.Music.mute || !audible || (solo && !this.mix.Music.solo && !isolated))
+          ? 0
+          : m.send,
+      );
     }
   }
   peak(id: string) {

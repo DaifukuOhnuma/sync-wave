@@ -100,6 +100,7 @@ export class Score {
     this.bar = Math.floor(tick / BAR);
     this.arrange(this.c.currentTime, true);
     this.pump(tick);
+    if (this.stopped) return;
     this.timer = window.setInterval(() => this.pump(), 25);
   }
   visual(offset = 0) {
@@ -133,10 +134,19 @@ export class Score {
       else v.setTargetAtTime(value, when, 0.044);
     }
     if (!first && (this.fill || g.driving || this.phase !== (g.phase?.phase ?? 0))) {
+      // One-bar alternate percussion turnarounds, compatible with the running stems.
+      const pattern = g.driving
+        ? [0, 1, 3, 6]
+        : g.victory
+          ? [0, 3, 6, 8]
+          : g.phase
+            ? [0, 1, 2, 5]
+            : [0, 1, 2, 3];
+
       for (let i = 0; i < 4; i++)
         this.sample(
           g.driving ? "snap" : "roll",
-          when + this.clock.seconds(i * STEP),
+          when + this.clock.seconds(pattern[i] * STEP),
           0.17 - i * 0.019,
           1 + i * 0.12,
           "Interactive",
@@ -156,12 +166,15 @@ export class Score {
     for (const id of needed)
       if (!this.bank.buffers.has(id) && !this.bank.pending.has(id))
         this.bank.load(this.assets.get(id)!).catch((e) => this.fail(e));
+    // Immutable stem boundaries can be booked well before the live remix decision.
+    // A slow render frame must not leave a hole in the next group of eight stems.
+    const stemsThrough = this.clock.now(now + 2.0);
     const horizon = this.clock.now(now + 0.15);
     for (const e of this.clips) {
-      if (this.scheduled.has(e.id) || e.tick > horizon || e.tick + e.length <= tick) continue;
+      if (this.scheduled.has(e.id) || e.tick > stemsThrough || e.tick + e.length <= tick) continue;
       const b = this.bank.buffers.get(e.asset);
       if (!b) {
-        if (this.clock.at(e.tick) - now < 0.055) this.fail(Error(e.asset + " 読み込み期限超過"));
+        if (this.clock.at(e.tick) - now < 0.055) return this.fail(Error(e.asset + " 読み込み期限超過"));
         continue;
       }
       this.scheduled.add(e.id);
@@ -231,7 +244,8 @@ export class Score {
     const b = this.bank.buffers.get(id);
     if (!b || this.stopped) return;
     const last = this.last.get(id + bus) ?? -1;
-    if (when - last < 0.022) return;
+    if (id === "tap" && bus === "UI") when = Math.min(when + 0.028, Math.max(last + 0.004, when));
+    else if (Math.abs(when - last) < 0.022) return;
     const now = this.c.currentTime;
     if (this.voices.size >= 24) {
       const prev = [...this.voices].sort((a, b) => a.priority - b.priority || a.end - b.end)[0];
@@ -248,7 +262,7 @@ export class Score {
     src.playbackRate.value = rate;
     const start = Math.max(when, now),
       end = start + b.duration / rate;
-    vol.gain.setValueAtTime(volume, start);
+    vol.gain.setValueAtTime(volume * (this.assets.get(id)?.gain ?? 1), start);
     vol.gain.setTargetAtTime(0, end - 0.017, 0.004);
     src.connect(vol).connect(this.mixer.bus(bus));
     const voice = { src, vol, end, priority };
@@ -259,7 +273,13 @@ export class Score {
     const now = this.c.currentTime,
       g = this.g;
     if (kind === "lock") {
-      this.sample(n === 8 ? "glass" : "tap", now, n === 8 ? 0.21 : 0.115, 0.82 + n * 0.053, "UI");
+      this.sample(
+        n === 8 ? "glass" : "tap",
+        now,
+        n === 8 ? 0.21 : 0.082,
+        n === 8 ? 2 ** ((pitch(active(g.chords, g.tick), 2, 72) - 72) / 12) : 0.82 + n * 0.053,
+        "UI",
+      );
       return;
     }
     if (kind === "destroy") {
@@ -273,7 +293,14 @@ export class Score {
     if (kind === "drive" || kind === "victory" || kind === "phase") {
       this.fill = true;
       this.sample("rise", now, 0.31, kind === "drive" ? 0.84 : 1, "SFX", 4);
-      this.sample("round", now, 0.33, 0.944, "SFX", 3);
+      this.sample(
+        "round",
+        now,
+        0.33,
+        2 ** ((pitch(active(g.chords, g.tick), 0, 43) - 43) / 12),
+        "SFX",
+        3,
+      );
     } else if (kind === "release") this.sample("burst", now, 0.21, 1 + n * 0.028);
     else if (kind === "hurt") this.sample("roll", now, 0.43, 0.71);
     else this.sample("grain", now, 0.14, 1, "UI");

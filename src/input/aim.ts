@@ -58,7 +58,17 @@ export class Aim {
     this.locks = [];
   }
   sweep(a: Point, b: Point) {
-    const targets = this.targets().filter(available);
+    // Only fully covered targets are occluded. Partial overlap remains traceable.
+    const visible = this.targets().filter(available);
+    const targets = visible.filter(
+      (p) =>
+        !visible.some(
+          (q) =>
+            q.depth < p.depth &&
+            q.radius >= p.radius &&
+            Math.hypot((q.x - p.x) * ASPECT, q.y - p.y) + p.radius <= q.radius,
+        ),
+    );
     this.locks = this.locks.filter((id) => targets.some((t) => t.id === id));
     if (!this.owner || this.locks.length === 8) return;
     const hits = targets.map((t) => ({ t, i: entry(a, b, t, this.assist) })).filter((h) => h.i <= 1);

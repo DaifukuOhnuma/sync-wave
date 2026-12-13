@@ -25,6 +25,44 @@ export class View {
     new T.IcosahedronGeometry(1),
   ];
   ship = new T.Group();
+  foreground = new T.Scene();
+  flight = new T.PerspectiveCamera(60, ASPECT, 0.1, 210);
+  particleCanvas = document.createElement("canvas");
+  private pressure = 0;
+  private resolution = 1;
+  adapt(dt: number) {
+    // Resize in small steps only after sustained pressure. Never skip input, audio or cues.
+    const target = quality.level === 0 ? 33.4 : 16.8;
+    this.pressure = clamp(this.pressure + (dt > target * 1.35 ? 1 : -0.45), -280, 70);
+    if (this.pressure >= 69 && this.resolution > 0.66) {
+      this.resolution = Math.max(0.65, this.resolution - 0.12);
+      this.pressure = 0;
+      this.resize();
+    } else if (this.pressure <= -279 && this.resolution < 1) {
+      this.resolution = Math.min(1, this.resolution + 0.08);
+      this.pressure = 0;
+      this.resize();
+    }
+  }
+  resetScale() {
+    this.resolution = 1;
+    this.pressure = 0;
+    this.resize();
+  }
+  dispose() {
+    const resources = new Set<T.Material | T.BufferGeometry>();
+    for (const scene of [this.scene, this.foreground])
+      scene.traverse((m) => {
+        if (m instanceof T.Mesh || m instanceof T.Line || m instanceof T.Points) {
+          resources.add(m.geometry);
+          for (const mat of Array.isArray(m.material) ? m.material : [m.material]) resources.add(mat);
+          if (m instanceof T.InstancedMesh) m.dispose();
+        }
+      });
+    for (const obj of resources) obj.dispose();
+    for (const shape of this.shapes) if (!resources.has(shape)) shape.dispose();
+    this.gl.dispose();
+  }
   ctx: CanvasRenderingContext2D;
   constructor(
     public canvas: HTMLCanvasElement,
@@ -45,7 +83,15 @@ export class View {
     sun.position.set(-4, 6, 2);
     this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.6));
     this.field = new Field(this.scene, this.rig);
-    this.rig.add(this.ship);
+    this.foreground.add(this.ship, sun.clone(), new T.HemisphereLight(0xb8efff, 0x84449c, 1.9));
+    this.particleCanvas.width = this.particleCanvas.height = 128;
+    const glow = this.particleCanvas.getContext("2d")!;
+    const grad = glow.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, "#ffd27a8a");
+    grad.addColorStop(0.35, "#ff853340");
+    grad.addColorStop(1, "#ef540000");
+    glow.fillStyle = grad;
+    glow.fillRect(0, 0, 128, 128);
     for (const side of [-1, 0, 1]) {
       const wing = new T.Mesh(
         new T.OctahedronGeometry(1),
@@ -77,9 +123,10 @@ export class View {
       ),
     );
     const width = Math.min([960, 1920, 2560][quality.level], w);
-    this.gl.setSize(width, Math.round(width / ASPECT), false);
+    const scaled = Math.max(16, Math.round(width * this.resolution));
+    this.gl.setSize(scaled, Math.round(scaled / ASPECT), false);
     this.hud.width = width;
-    this.hud.height = this.canvas.height;
+    this.hud.height = Math.round(width / ASPECT);
   }
   pose(g: Runner) {
     const c = active(g.camera, g.tick),
@@ -94,7 +141,12 @@ export class View {
     };
     const d = Math.PI / 180;
     this.camera.position.set(mix("x"), mix("y"), mix("z"));
-    this.camera.rotation.set(mix("pitch") * d, mix("yaw") * d, mix("roll") * d, "YXZ");
+    this.camera.rotation.set(
+      mix("pitch") * d,
+      mix("yaw") * d,
+      mix("roll") * d * (quality.motion ? 1 : 0.14),
+      "YXZ",
+    );
     this.camera.fov = mix("fov");
     this.camera.updateProjectionMatrix();
   }
@@ -129,7 +181,7 @@ export class View {
       if (!m) {
         m = new T.Mesh(shape, new T.MeshPhongMaterial({ flatShading: true }));
         this.pool.push(m);
-        this.rig.add(m);
+        this.foreground.add(m);
       }
       m.geometry = shape;
       m.visible = true;
@@ -140,7 +192,15 @@ export class View {
       m.rotation.set(Math.sin(g.time + a.i) * 0.5, g.time * 0.7, a.i + g.time);
     }
     for (let j = used; j < this.pool.length; j++) this.pool[j].visible = false;
+    this.gl.info.autoReset = false;
+    this.gl.info.reset();
     this.gl.render(this.scene, this.camera);
+    this.flight.fov = this.camera.fov;
+    this.flight.updateProjectionMatrix();
+    this.gl.autoClear = false;
+    this.gl.clearDepth();
+    this.gl.render(this.foreground, this.flight);
+    this.gl.autoClear = true;
     this.overlay(g);
   }
   overlay(g: Runner) {
@@ -192,6 +252,21 @@ export class View {
         ctx.fillText("◀ MOVE ▶", (a.beam + 1) * 800 - 46, 310);
         continue;
       }
+      if (quality.level && a.valid) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.shadowBlur = 0;
+        ctx.drawImage(this.particleCanvas, x - 2 * r, y - 2 * r, 4 * r, 4 * r);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      if (a.phase && a.phase.open < 1) {
+        const u = ((g.tick - a.born) % a.phase.period) / a.phase.period;
+        ctx.strokeStyle = a.valid ? "#ffd792" : "#a3b3dc";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        const frac = a.valid ? clamp(1 - u / a.phase.open) : (u - a.phase.open) / (1 - a.phase.open);
+        ctx.arc(x, y, r + 6, -Math.PI / 2, Math.PI * (frac * 2 - 0.5));
+        ctx.stroke();
+      }
       ctx.setLineDash(i >= 0 ? [] : [r * 0.8, r * 0.246]);
       circle(a, r, !a.valid ? "#97a5cc" : i >= 0 ? "#63fff6" : a.bolt ? "#ff374e" : "#ffd48abb");
       ctx.setLineDash([]);
@@ -211,7 +286,7 @@ export class View {
       if (a.bolt) circle(a, r + 8, "#ff5564");
       if (i >= 0) {
         ctx.fillStyle = "#fff";
-        ctx.fillText(String(i + 1), x + r, y - r);
+        ctx.fillText(String(i + 1), clamp(x + r, 10, 1572), clamp(y - r, 28, 890));
       }
       if (a.bolt) {
         ctx.fillStyle = "#fff";
@@ -245,9 +320,15 @@ export class View {
     ctx.globalAlpha = 1;
     const p = g.aim.pos;
     circle(p, g.aim.assist * 450, g.aim.locks.length === 8 ? "#ffdf86" : "#67fffc");
+    if (g.aim.locks.length === 8) {
+      circle(p, 45, "#fff5b4");
+      const [x, y] = xy(p);
+      ctx.fillStyle = "#ffda78";
+      ctx.fillText("MAX", x - 22, y - 55);
+    }
     circle(p, 3, "white");
     ctx.fillStyle = "white";
-    ctx.fillText(g.aim.locks.length + "/8", xy(p)[0] + 34, xy(p)[1] + 8);
+    ctx.fillText(g.aim.locks.length + "/8", clamp(xy(p)[0] + 34, 8, 1545), clamp(xy(p)[1] + 8, 24, 888));
     ctx.shadowColor = "#010817";
     ctx.shadowBlur = 5;
     ctx.fillStyle = "#9badcd";

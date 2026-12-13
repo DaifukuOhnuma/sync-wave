@@ -76,3 +76,33 @@ it("replays identically at low fps, resolves damage, invincibility, form, drive,
   expect(j.result).toBe("clear");
   expect(run().lives).toBe(3);
 });
+it("sorts by first intersection, excludes fully hidden actors and keeps the nearest eight", () => {
+  const g = run();
+  for (const [i, t] of g.actors.entries()) {
+    t.x = -0.7 + i * 0.16;
+    t.depth = 20;
+    t.radius = 0.046;
+  }
+  g.actors[0].x = g.actors[1].x;
+  g.actors[0].depth = 22;
+  const last = g.add({ ...g.actors[0].wave, id: "new" }, 1);
+  last.x = 0.7;
+  last.y = 0;
+  const overflow = g.add({ ...last.wave, id: "more" }, 1);
+  overflow.x = 0.84;
+  overflow.y = 0;
+  g.aim.act("begin", "mouse", "a", l);
+  g.aim.act("aim", "mouse", "a", r);
+  expect(g.aim.locks).toEqual(g.actors.slice(1, 9).map((a) => a.id));
+});
+it("holds RB/menu until a fresh edge and rejects a held RT after a reconnect", () => {
+  const b = new Buttons();
+  const poll = (rb: number, rt: number, start: number) => b.poll([0, 0, 0, 0, 0, rb, 0, rt, 0, start]);
+  poll(0, 0, 0);
+  expect(poll(1, 0.65, 1)).toEqual(["drive", "down", "pause"]);
+  expect(poll(1, 0.42, 1)).toEqual([]);
+  b.reset();
+  expect(poll(0, 1, 0)).toEqual([]);
+  expect(poll(0, 0, 0)).toEqual([]);
+  expect(poll(0, 0.61, 0)).toEqual(["down"]);
+});

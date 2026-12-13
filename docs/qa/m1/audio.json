@@ -16,6 +16,51 @@
     "clipped": 0,
     "silent_half_seconds": 0
   },
+  "boss-transition.mp3": {
+    "seconds": 78.96,
+    "LUFS": -14.9,
+    "LRA": 3.3,
+    "dBTP": -2.7,
+    "sample_dBFS": -2.85,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "game-high-recheck.mp3": {
+    "seconds": 45.0,
+    "LUFS": -14.7,
+    "LRA": 1.7,
+    "dBTP": -3.0,
+    "sample_dBFS": -3.0,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "game-high.mp3": {
+    "seconds": 44.88,
+    "LUFS": -14.7,
+    "LRA": 1.7,
+    "dBTP": -3.1,
+    "sample_dBFS": -3.06,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "game-low.mp3": {
+    "seconds": 44.94,
+    "LUFS": -14.8,
+    "LRA": 1.4,
+    "dBTP": -3.1,
+    "sample_dBFS": -3.09,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "game-normal.mp3": {
+    "seconds": 44.94,
+    "LUFS": -14.6,
+    "LRA": 1.7,
+    "dBTP": -3.2,
+    "sample_dBFS": -3.19,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
   "reference-mix.mp3": {
     "seconds": 330.0,
     "LUFS": -14.2,

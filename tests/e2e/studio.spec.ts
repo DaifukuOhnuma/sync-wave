@@ -84,3 +84,25 @@ test("authors a new project, trims, undoes a move, saves and opens the portable 
     await second.close();
   }
 });
+test("loads exported audio from Stage Select, resumes and re-enters Studio", async ({ page: p }) => {
+  await p.goto("/?qa");
+  await p.getByText("Stage Select", { exact: true }).click();
+  const choose = p.waitForEvent("filechooser");
+  await p.locator('[data-do="open-stage"]').click();
+  await (await choose).setFiles("docs/qa/m1/Relay.syncstage");
+  await expect(p.getByText("Relay • 45 s")).toBeVisible();
+  await p.locator('[data-do="start"]').click();
+  await p.waitForFunction(() => Reflect.get(window, "qa")().score?.mixer.peak("Music") > 0.001);
+  expect(await p.evaluate(() => window.read().stage.durationTicks)).toBe(24 * 3840);
+  await p.keyboard.press("Escape");
+  await p.locator('[data-do="home"]').click();
+  await p.locator('[data-do="studio"]').click();
+  await act(p, "sample");
+  await p.locator("#until").fill("2");
+  await p.locator("#looping").check();
+  await act(p, "play");
+  await p.waitForFunction(() => window.read().tick > 1920);
+  await p.waitForFunction(() => window.read().tick < 1920);
+  await act(p, "stop");
+  await expect(p.locator("#bbt")).toHaveText("1:1:0");
+});
