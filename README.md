@@ -7,7 +7,7 @@
 
 ## 開発開始
 
-現在はM1の企画・実装指示書を登録した開発前の状態です。まだプレイ可能なゲームやビルド済み成果物はありません。
+M1 開発ブランチ。Node.js 24 で `npm ci` → `npm run dev`。検証には `npx playwright install --with-deps chromium` 後に `npm run check`。個別には `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`。ビルドした dist を `npm run preview` で確認。
 
 Codex等の実装担当は以下を全文読んでください。
 
