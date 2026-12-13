@@ -1,1 +1,1 @@
-{"formatter":{"indentStyle":"space","lineWidth":105},"linter":{"rules":{"preset":"recommended","style":{"noNonNullAssertion":"off"},"suspicious":{"noAssignInExpressions":"off"}}}}
+{"formatter":{"indentStyle":"space","lineWidth":105},"linter":{"rules":{"preset":"recommended","style":{"useTemplate":"off","noNonNullAssertion":"off"},"suspicious":{"noAssignInExpressions":"off"}}}}

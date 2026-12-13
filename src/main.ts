@@ -9,7 +9,9 @@ root.innerHTML = `<style>canvas{position:absolute;inset:0;margin:auto;width:min(
 const canvas = root.querySelector("canvas")!,
   buttons = root.querySelectorAll("button");
 const view = new View(canvas, root.querySelector("#hud")!);
-const stage = project("CP1", 12);
+import { Score, withMusic } from "./audio/score";
+let score: Score;
+const stage = withMusic(project("CP2", 176), await (await fetch("./session.json")).json());
 for (let i = 0; i < 5; i++) stage.events.push(spawn(i * BAR * 2));
 const sound = new AudioContext();
 let game = new Runner(compile(stage)),
@@ -18,13 +20,17 @@ let game = new Runner(compile(stage)),
 function toggle() {
   if (live) {
     controls.cancel();
+    score.stop();
     live = false;
     buttons[0].textContent = "Resume";
     return;
   }
   if (game.result) game = new Runner(compile(stage));
-  sound.resume().then(() => {
-    game.clock.start(sound.currentTime, game.tick);
+  sound.resume().then(async () => {
+    score = new Score(sound, game);
+    game.respond = score.respond;
+    await score.start(game.tick);
+    Object.assign(window, { score });
     live = true;
     buttons[0].textContent = "Pause";
   });
@@ -47,9 +53,10 @@ function frame(now: number) {
   controls.poll((now - last) / 1000);
   last = now;
   if (live) {
-    game.advance(game.clock.now(sound.currentTime));
+    game.advance(score.visual());
     view.draw(game);
     if (game.result) {
+      score.stop();
       live = false;
       buttons[0].textContent = game.result + " Retry";
     }

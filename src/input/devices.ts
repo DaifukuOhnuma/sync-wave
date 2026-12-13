@@ -1,4 +1,4 @@
-import { Aim, Buttons, controls, point, stick, type Device } from "./aim";
+import { type Aim, Buttons, controls, point, stick, type Device } from "./aim";
 export class Devices {
   buttons = new Buttons();
   active = -1;

@@ -18,6 +18,7 @@ test("pointer capture, cancel, blur, touch, mobile HUD", async ({ page }) => {
   await page.mouse.up();
   expect(await count()).toBe(0);
   await page.getByRole("button", { name: "Resume", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   const c = await page.context().newCDPSession(page);
   await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 110, y: 225 }] });
   await c.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 690, y: 225 }] });
@@ -33,7 +34,7 @@ test("standard controller drives live UI and trigger, disconnect safe", async ({
         {
           mapping: "standard",
           index: 0,
-          axes: [Reflect.get(window,"pad")[7], 0],
+          axes: [Reflect.get(window, "pad")[7], 0],
           buttons: Reflect.get(window, "pad").map((value: number) => ({ value })),
         },
       ],
