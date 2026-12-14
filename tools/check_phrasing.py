@@ -6,6 +6,7 @@ import subprocess
 import numpy as np
 
 from cues import RATE, audio_data, picture_data
+from pulse_study import expansion
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/qa/m1"
 
@@ -24,6 +25,19 @@ def check_cues():
     frames[2, :, :40] = 255
     assert picture_data(frames) == {"light": [0, .5, .75], "center": [0, 1, 0], "sides": [0, 0, .5]}
     print("PASS  anti-phase stereo, low/high isolation, center/sides and HUD exclusion")
+
+
+def check_motion():
+    t = np.arange(180)/60
+    y, x = np.ogrid[-30:30, -30:30]
+    scale = 1 + .05*np.cos(2*np.pi*t/.75)
+    # A checker pattern expands while also translating at another frequency.
+    frames = np.array([75 + 65*np.sin(.58*(x+np.cos(time*16))/s)*np.cos(.63*y/s)
+                       for s, time in zip(scale, t)], dtype="f")
+    curve = expansion(frames)
+    assert np.corrcoef(curve, np.diff(np.log(scale)))[0, 1] > .98
+    assert not expansion(np.zeros((4, 24, 24))).any()
+    print("PASS  expansion rhythm amid drift, flat field stays still")
 
 
 def low_band(take):
@@ -50,6 +64,15 @@ def check_takes():
     assert len(gate["onsets"][0]) == 3 and gate["events"][-1][1] == gate["events"][-2][1]
     assert len(gate["scheduler"]) == 1 and not first["scheduler"]
     print("PASS  4 + 4, reverse 8, 3 on the core, one rhythmic break")
+    for volley, notes in enumerate(first["onsets"], start=1):
+        changes = [r for r in first["shells"] if r[4] == volley*8]
+        assert changes[0][2:4] == [8, 0] and changes[-1][2:4] == [0, 0]
+        lag = [next(r[1] for r in changes if r[2] == 7-i) - note[0]
+               for i, note in enumerate(notes)]
+        assert min(lag) >= 0 and max(lag) < 2100
+        print(f"PASS  volley {volley}, 8 fractures, observed lag "
+              f"{min(lag)/48:.1f}–{max(lag)/48:.1f} ms at 32 fps")
+    assert not gate["shells"]
     a, b = low_band("previous"), low_band("current")
     for begin, end, lower, upper in [(0, 3, -.1, .1), (3.13, 4.34, .2, 2), (9, 10.5, 2, 5),
                                      (14.53, 15, -8, -4), (15, 15.47, -.2, .2)]:
@@ -61,4 +84,5 @@ def check_takes():
 
 if __name__ == "__main__":
     check_cues()
+    check_motion()
     check_takes()
