@@ -3,7 +3,7 @@ import { Strings } from "./strings";
 import { Fleet } from "./fleet";
 import * as T from "three";
 import { ASPECT, type Point } from "../input/aim";
-import { clamp, BAR } from "../core/time";
+import { clamp, BAR, PPQ } from "../core/time";
 import type { Strike } from "../audio/lead";
 import type { Runner } from "../game/runner";
 
@@ -223,12 +223,20 @@ export class View {
       m.position.set(p.x * z * k * ASPECT, p.y * z * k, -z);
       m.scale.setScalar(k * z * r);
     };
-    place(this.ship, g.ship, 6, 0.14);
+    const beat = (g.playTick % PPQ) / PPQ;
+    // A short attack and longer recoil. Our ship pulses in transport time
+    // independently of screen shake, steering, HUD and collision geometry.
+    const swell = quality.motion
+      ? ((1 - beat) ** 3 + clamp((beat - 0.88) / 0.12) ** 2) *
+        (0.065 + 0.055 * g.sky.pulse + 0.042 * this.field.lattice.song.energy)
+      : 0;
+    place(this.ship, g.ship, 6, 0.14 * (1 + swell));
+    this.ship.scale.x *= 1 + swell * 0.48;
     this.ship.rotation.z = -g.aim.pos.x * 0.42;
     this.ship.rotation.x = -0.14 + g.aim.pos.y * 0.14;
     this.ship.rotation.y = -g.aim.pos.x * 0.21;
     this.fleet.visible = true;
-    this.fleet.update(g, quality.trails, quality.motion);
+    this.fleet.update(g, quality.trails, quality.motion, quality.flash);
     this.arcs.draw(g, quality.flash, quality.trails);
     this.strings.update(g, this.strikes, quality);
     this.gl.info.autoReset = false;

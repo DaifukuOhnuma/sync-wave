@@ -1,9 +1,9 @@
-import { Vector3 } from "three";
+import { Vector3, type Quaternion } from "three";
 import { Space, type Flight } from "./space";
 import { Route, type Gate } from "./route";
 import { spawn } from "../content/project";
 import { lane, type Stage, type Family, type Of } from "../content/schema";
-import { active, PPQ, Transport, clamp, random } from "../core/time";
+import { active, grid, STEP, PPQ, Transport, clamp, random } from "../core/time";
 import { Aim, ASPECT, available, lockLimit, MAX_LOCKS, type Target, type Point } from "../input/aim";
 
 type Wave = Of<"spawn">;
@@ -35,6 +35,13 @@ export type Sound =
   | "open"
   | "heal";
 export type Response = (kind: Sound, actors: Actor[], value: number) => void;
+export type Suspension = {
+  time: number;
+  until: number;
+  lens: number;
+  inverse: Quaternion;
+  shattered: boolean;
+};
 export type Burst = {
   p: Point;
   impact?: Vector3;
@@ -64,6 +71,10 @@ export class Runner {
   cursor = 0;
   rng: () => number;
   actors: Actor[] = [];
+  // The sampler publishes the exact note slots during the release callback.
+  // A muted rehearsal can also run with the transport alone.
+  onsets: number[] = [];
+  frozen = new Map<Actor, Suspension>();
   fx: Burst[] = [];
   lives: number;
   immune = 0;
@@ -199,7 +210,7 @@ export class Runner {
     return a;
   }
   get threats() {
-    return this.actors.filter((a) => a.bolt || a.beam !== undefined);
+    return this.actors.filter((a) => a.hp > 0 && (a.bolt || a.beam !== undefined));
   }
   move(a: Actor) {
     const w = a.wave,
@@ -355,11 +366,29 @@ export class Runner {
     }
     if (!hit.length || this.result) return;
     this.volleys++;
+    this.onsets = [];
     this.respond("release", hit, hit.length);
+    const fallback = grid(this.playTick + this.clock.ticks(0.008));
     for (const [i, a] of hit.entries()) {
+      if (a.hp <= 0) continue;
       const total = counts.get(a)!;
       const rank = hit.slice(0, i).filter((t) => t === a).length;
       this.effect(a, "ray", (rank - (total - 1) / 2) / Math.sqrt(total));
+      if (!a.gate) {
+        // Repeated hits crack one shell. Only the last reserved note can
+        // break it. Clamp extra hits in sparse Studio scores to the last note.
+        const at = this.onsets[i] ?? this.onsets.at(-1) ?? fallback + i * STEP;
+        const existing = this.frozen.get(a);
+        if (existing) existing.until = at;
+        else
+          this.frozen.set(a, {
+            time: this.time,
+            until: at,
+            lens: this.space.k,
+            inverse: this.space.inverse.clone(),
+            shattered: false,
+          });
+      }
       this.damage(a, 1, hit.length);
     }
     this.updateSync(hit.length * 0.52 + Math.max(0, hit.length - 2) * 0.6);
@@ -384,7 +413,7 @@ export class Runner {
     }
     a.hp -= power;
     a.hit = this.time;
-    this.effect(a, "spark");
+    if (!this.frozen.has(a)) this.effect(a, "spark");
     if (a.hp > 0) return;
     a.valid = false;
     this.respond("destroy", [a], count);
@@ -481,7 +510,7 @@ export class Runner {
           for (let i = 0; i < p.parts; i++) this.add(wave, i, p);
         }
         if (this.tick >= this.nextAttack) {
-          const alive = this.actors.filter((a) => a.phase === p && a.hp > 0);
+          const alive = this.actors.filter((a) => a.phase === p && a.hp > 0 && !this.frozen.has(a));
           if (alive.length) this.attack(alive[Math.floor(this.rng() * alive.length)], p.attack);
           this.nextAttack += p.period;
         }
@@ -509,14 +538,28 @@ export class Runner {
       if (hold && !this.holding) {
         // The reprise is for the gate only. No repeated heals, score or projectiles.
         this.actors = this.actors.filter((a) => a.gate);
+        this.frozen.clear();
       }
       this.holding = hold;
       this.ship.x += (this.aim.pos.x * 0.28 - this.ship.x) * 0.09;
       this.ship.y += (-0.69 + this.aim.pos.y * 0.12 - this.ship.y) * 0.09;
       this.space.update(this.railTick, this.ship);
+      // Damage, rewards and removal from play are immediate. This clock
+      // survives phrase interruption, audio voice stealing and pause/resume.
+      for (const [a, ice] of this.frozen) {
+        if (this.playTick < ice.until) {
+          this.space.at(a, a.depth, a.world);
+          continue;
+        }
+        if (!ice.shattered) {
+          this.effect(a, "spark");
+          ice.shattered = true;
+        }
+        if (a.hp > 0 || this.playTick - ice.until >= 0.75 * PPQ) this.frozen.delete(a);
+      }
       this.events();
       for (const a of this.actors) {
-        if (a.hp <= 0) continue;
+        if (a.hp <= 0 || this.frozen.has(a)) continue;
         if (a.gate) {
           if (a.gate === this.gate) this.move(a);
           else a.hp = 0;
@@ -546,6 +589,7 @@ export class Runner {
       if (this.fx.length) this.fx = this.fx.filter((f) => this.time - f.time < 0.52);
     }
     if (!this.result && tick >= this.route.end) this.result = "clear";
+    if (this.result) this.frozen.clear();
     // Resolve a sixteenth falling between simulation steps, even on a quick release.
     if (!this.result) this.aim.advance(tick);
   }

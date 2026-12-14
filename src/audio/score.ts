@@ -450,6 +450,7 @@ export class Score {
       (tick) => g.route.chart(tick),
     );
     const first = phrase[0].tick;
+    g.onsets = phrase.map((note) => note.tick);
     // The next release takes the lead. Already sounding notes keep their decay.
     // Two taps inside one sixteenth may form a dyad, never an unbounded stack.
     const simultaneous = [...this.voices].filter((v) => v.note?.tick === first && v.note.head);
@@ -616,7 +617,9 @@ export class Score {
           : kind === "form"
             ? ["Echo", "Prism"]
             : [];
-    for (const note of notes(this.clock.now(now + 0.012), roles, g.chords, g.volleys)) {
+    const sequence = notes(this.clock.now(now + 0.012), roles, g.chords, g.volleys);
+    if (kind === "release") g.onsets = sequence.map((note) => note.tick);
+    for (const note of sequence) {
       if (
         this.slots.has(note.tick) ||
         note.tick >= g.route.end ||
