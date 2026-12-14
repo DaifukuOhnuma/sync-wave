@@ -1,8 +1,14 @@
 # FIRST SYNCHRONIZATION　 /　 M1 検収室
 
-[試遊手順](../../../README.md)　[音声](listen/)　[プレイ動画](flight.mp4)　[Studio 作例](Relay.syncstage)　[今回のテスト結果](hats-tests.txt)　[初回の検証結果](check.txt)
+[試遊手順](../../../README.md)　[音声](listen/)　[プレイ動画](flight.mp4)　[Studio 作例](Relay.syncstage)　[今回のテスト結果](phrasing-tests.txt)　[初回の検証結果](check.txt)
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
+
+## 操作の間を演奏に残す
+
+[映像 · 17秒](phrasing.mp4)　[低い打音と強弱あり](listen/phrase-current.mp3)　[なし](listen/phrase-previous.mp3)　[画面と録画ログ](phrasing.md)　[観察手順と出典](../../interaction-study.md)
+
+冒頭は4音ずつに分け、次は逆向きに一息で演奏。11.25秒からはゲート前の2小節へ移ります。配信ビルドの `/listen/cues.html` で、操作と音域、画面の明るさが変わる時刻を比較できます。下記の過去の収録には改修前の音や映像が含まれます。
 
 ## ハイハットと編隊間の休符
 

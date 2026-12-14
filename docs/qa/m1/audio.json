@@ -1,5 +1,5 @@
 {
-  "assets": 205,
+  "assets": 209,
   "stemBytes": 45826351,
   "decoded": 165,
   "frameErrors": 0,
@@ -70,6 +70,33 @@
     "clipped": 0,
     "silent_half_seconds": 0
   },
+  "live-boss-high.mp3": {
+    "seconds": 79.02,
+    "LUFS": -15.5,
+    "LRA": 3.4,
+    "dBTP": -2.5,
+    "sample_dBFS": -2.59,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "live-game-high.mp3": {
+    "seconds": 45.0,
+    "LUFS": -15.3,
+    "LRA": 1.6,
+    "dBTP": -3.1,
+    "sample_dBFS": -3.06,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "live-game-low.mp3": {
+    "seconds": 44.82,
+    "LUFS": -15.2,
+    "LRA": 1.6,
+    "dBTP": -2.9,
+    "sample_dBFS": -3.21,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
   "lock-after.mp3": {
     "seconds": 15.0,
     "LUFS": -18.1,
@@ -105,6 +132,24 @@
     "sample_dBFS": -7.88,
     "clipped": 0,
     "silent_half_seconds": 20
+  },
+  "phrase-current.mp3": {
+    "seconds": 16.875,
+    "LUFS": -20.4,
+    "LRA": 6.9,
+    "dBTP": -4.0,
+    "sample_dBFS": -4.01,
+    "clipped": 0,
+    "silent_half_seconds": 0
+  },
+  "phrase-previous.mp3": {
+    "seconds": 16.875,
+    "LUFS": -20.5,
+    "LRA": 7.1,
+    "dBTP": -4.0,
+    "sample_dBFS": -4.01,
+    "clipped": 0,
+    "silent_half_seconds": 0
   },
   "play-boss.mp3": {
     "seconds": 79.02,

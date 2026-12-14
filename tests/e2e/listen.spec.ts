@@ -14,6 +14,17 @@ test("seeks to a chapter and switches browser recordings at the same time", asyn
       [t, duration],
     );
   };
+  await play("打音と強弱あり", 0, 16.875);
+  await audio.evaluate((el: HTMLAudioElement) => {
+    el.currentTime = 12;
+  });
+  await play("打音と強弱なし", 12, 16.875);
+  await play("中盤・低密度", 0, 45);
+  await audio.evaluate((el: HTMLAudioElement) => {
+    el.currentTime = 18;
+  });
+  await play("中盤・高密度", 18, 45);
+  await play("ボス・高密度", 0, 79);
   await play("新しいハイハット", 0, 15);
   await audio.evaluate((el: HTMLAudioElement) => {
     el.currentTime = 7.5;

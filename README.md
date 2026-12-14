@@ -6,9 +6,11 @@
 
 [全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[ゲートの通過を聴く・見る · 19秒](docs/qa/m1/crossings.mp4)　[全7区間の映像](docs/qa/m1/reel.mp4)　[演奏と空間の検証](docs/qa/m1/immersion.md)　[冒頭の連続プレイ](docs/qa/m1/flight.mp4)　[ゲートと奥行きの検証](docs/qa/m1/passage.md)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
 
+[8音の演奏と通過の映像 · 17秒](docs/qa/m1/phrasing.mp4)　[打音と強弱あり](docs/qa/m1/listen/phrase-current.mp3)　[なし](docs/qa/m1/listen/phrase-previous.mp3)　[プレイ動画からの設計と観察手順](docs/interaction-study.md)　[収録と検証](docs/qa/m1/phrasing.md)
+
 ### 冒頭の8体を弾く
 
-最初の列を左から右へ、1体ずつゆっくりなぞります。ロックごとにハイハットが鳴り、8体目で少し長く響きます。指やボタンを離すと、なぞった順に主旋律が鳴ります。約7.5秒後に現れる次の列では右から左へ。次に1体ずつ、好きな間隔で離してみてください。両手を休めると伴奏が残ります。弾いた音の順に、周囲の柱や光の帯にも同じ色が走ります。
+最初の列を左から右へ、4体目で半秒ほど止まり、押したまま残り4体をなぞります。自機から伸びる光の弦が8本になったら離してみてください。4音目のあとの休符を挟んで、低い打音と光が右端まで走ります。ロックごとにハイハットが鳴り、8体目で少し長く響きます。指やボタンを離すと、なぞった順に主旋律が鳴ります。約7.5秒後に現れる次の列では右から左へ。次に1体ずつ、好きな間隔で離してみてください。両手を休めると伴奏が残ります。弾いた音の順に、周囲の柱や光の帯にも同じ色が走ります。
 
 [ハイハット入り](docs/qa/m1/listen/lock-after.mp3)　[以前のクリック](docs/qa/m1/listen/lock-before.mp3)　[ハイハットだけ](docs/qa/m1/listen/lock-solo.mp3)　[編隊の出現間隔と測定記録](docs/qa/m1/hats.md)
 
@@ -69,7 +71,7 @@ npm run check
 npm run preview
 ```
 
-`check` は `lint`、`typecheck`、`test`、`build`、`e2e` を順に実行します。ビルドのみなら `npm run build`。ゲーム、Studio、試聴室、ライセンスを `dist/` に出力します。試聴室はビルドの `/listen/` で開けます。
+`check` は `lint`、`typecheck`、`test`、`build`、`e2e` を順に実行します。ビルドのみなら `npm run build`。ゲーム、Studio、試聴室、ライセンスを `dist/` に出力します。試聴室はビルドの `/listen/` で開けます。動画を低速で見ながら音量・明るさの変化を追い、メモを記録できる観察ノートは `/listen/cues.html` にあります。
 
 GitHub Actions の Verify が成功した push では、14日間 Artifacts の **sync-wave-m1** にビルドを保管します。GitHub にログインして ZIP を展開し、index.html のあるディレクトリで次を実行します。
 
