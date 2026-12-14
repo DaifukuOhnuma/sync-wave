@@ -59,6 +59,7 @@ export class Score {
   fill = false;
   peakBytes = 0;
   late = 0;
+  private startTick = 0;
   phase = 0;
   flashes: number[] = [];
   strikes: Strike[] = [];
@@ -127,6 +128,7 @@ export class Score {
     );
     if (this.stopped) return;
     if (this.c.state !== "running") throw Error("音声を有効にしてください");
+    this.startTick = tick;
     this.clock.start(this.c.currentTime + 0.09, tick);
     this.bar = Math.floor(tick / BAR);
     this.arrange(this.clock.at(tick), true);
@@ -259,7 +261,9 @@ export class Score {
   pump(from?: number) {
     if (this.stopped) return;
     const now = this.c.currentTime,
-      tick = from ?? this.clock.now(now);
+      // A timer can fire inside the 90 ms preroll. Never bring a stem
+      // ending at the seek point back into the mix during that window.
+      tick = from ?? Math.max(this.startTick, this.clock.now(now));
     const horizon = this.clock.now(now + lookahead);
     this.g.route.plan(horizon, tick);
     // After the gate opens the downbeat is immutable. Book these two

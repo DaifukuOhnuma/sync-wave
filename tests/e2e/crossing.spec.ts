@@ -1,6 +1,28 @@
 import { expect, test } from "@playwright/test";
 test.use({ viewport: { width: 800, height: 450 } });
 
+test("a timer inside seek preroll cannot replay tails from the preceding eight stems", async ({
+  page,
+}) => {
+  await page.goto("/?qa");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.waitForFunction(() => Reflect.get(window, "qa")().mode === "play");
+  const report = await page.evaluate(async () => {
+    await Reflect.get(window, "seek")(72);
+    const { score: s } = Reflect.get(window, "qa")();
+    clearInterval(s.timer);
+    const tick = 72 * 3840;
+    s.clock.start(s.c.currentTime + 0.06, tick);
+    s.pump();
+    const played = (at: number) =>
+      s.clips.filter(
+        (e: { tick: number; id: string }) => e.tick === at && s.scheduled.has("0:0:" + e.id),
+      ).length;
+    return { previous: played(64 * 3840), current: played(tick), late: s.late };
+  });
+  expect(report).toEqual({ previous: 0, current: 8, late: 0 });
+});
+
 test("preserves a clear foreground and obeys post-processing controls at a gate", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
