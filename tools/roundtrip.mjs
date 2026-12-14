@@ -51,6 +51,7 @@ for (const [name, command] of [
       assets: game.stage.assets.length,
       local: score.bank.files.size,
       hats: ["HatTip", "HatFoot", "HatOpen"].filter((id) => score.bank.buffers.has(id)),
+      hull: [38, 45, 52, 59].filter((root) => score.bank.buffers.has("Hull" + root)),
       tracks: game.stage.tracks.length,
       cues: game.stage.events.length,
       gateHits: game.section.map((s) => s.gateHits),
@@ -60,6 +61,7 @@ for (const [name, command] of [
   });
   if (record.assets !== record.local) throw Error("Local audio round trip failed");
   if (record.hats.length !== 3) throw Error("Missing lock instrument in portable stage");
+  if (record.hull.length !== 4) throw Error("Missing lower percussion in portable stage");
   results.push({ ...record, bytes: statSync(file).size });
   console.log(record);
   await second.close();

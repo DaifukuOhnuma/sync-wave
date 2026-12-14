@@ -22,6 +22,7 @@ export class Glow {
         split: { value: 0 },
         wake: { value: 0 },
         heat: { value: 0 },
+        rest: { value: 0 },
         radius: { value: 0 },
       },
       vertexShader: `
@@ -30,7 +31,7 @@ export class Glow {
       fragmentShader: `
     varying vec2 tex;
     uniform sampler2D frame;
-    uniform float amount,radius,zoom,split,wake,heat,lite;
+    uniform float amount,radius,zoom,split,wake,heat,lite,rest;
     void main(){
       // The iris is just above centre. Retain a clear bore through the lens.
       vec2 p=tex-vec2(.5,.54);
@@ -50,7 +51,7 @@ export class Glow {
         stretch+=textureLod(frame,q-ray*force*.29,1.8).rgb;
         stretch+=textureLod(frame,q-ray*force*.46,2.3).rgb;
         vec3 z=mix(c,stretch*.25,force*.76);
-        gl_FragColor=vec4(z+(1.-z)*heat*(.105*stretch+.27*exp(-r*7.)),1.);
+        gl_FragColor=vec4((z+(1.-z)*heat*(.105*stretch+.27*exp(-r*7.)))*(1.-rest),1.);
         return;
       }
       vec3 soft=textureLod(frame,q,radius).rgb;
@@ -79,7 +80,7 @@ export class Glow {
       vec3 result=c+amount*(1.-c)*light;
       float focus=exp(-r*7.);
       result+=(1.-result)*heat*(vec3(.53,.93,1.)*(.46*focus+.16*ring)+.27*haze);
-      gl_FragColor=vec4(result*(1.-.64*dot(p,p)),1.);
+      gl_FragColor=vec4(result*(1.-.64*dot(p,p))*(1.-rest),1.);
     }`,
     }),
   );
@@ -106,6 +107,7 @@ export class Glow {
     const pressure =
       cue.pressure * (options.level ? 1 : Math.min(1, Math.max(0, (cue.charge - 0.65) * 4)));
     u.heat.value = pressure * (options.flash ? 1 : 0.16);
+    u.rest.value = options.flash ? 0.56 * cue.rest : 0;
     u.zoom.value = options.motion && options.trails ? pressure : 0;
     u.wake.value = options.motion ? cue.wake : 0;
     u.split.value = Number(options.rgb);

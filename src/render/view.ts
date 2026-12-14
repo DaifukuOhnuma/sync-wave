@@ -1,4 +1,5 @@
 import { Arcs } from "./arcs";
+import { Strings } from "./strings";
 import { Fleet } from "./fleet";
 import * as T from "three";
 import { ASPECT, type Point } from "../input/aim";
@@ -28,8 +29,22 @@ export class View {
   rig = new T.Group();
   fleet = new Fleet();
   arcs = new Arcs();
+  strings = new Strings();
   ship = new T.Group();
   particleCanvas = document.createElement("canvas");
+  private resonance = spectrum.map((color) => {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 128;
+    const ctx = sprite.getContext("2d")!;
+    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.1, color + "df");
+    gradient.addColorStop(0.38, color + "59");
+    gradient.addColorStop(1, color + "00");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 128, 128);
+    return sprite;
+  });
   private pressure = 0;
   private stalls = 0;
   private resolution = 1;
@@ -96,7 +111,7 @@ export class View {
     this.scene.fog = new T.FogExp2(0x071530, 0.009);
     this.scene.add(this.camera);
     this.camera.add(this.rig);
-    this.rig.add(this.iris);
+    this.rig.add(this.iris, this.strings);
     const sun = new T.DirectionalLight(0xffffff, 3.7);
     sun.position.set(-4, 6, 2);
     this.scene.add(sun, new T.HemisphereLight(0x9ddcff, 0x602f90, 1.06));
@@ -186,6 +201,7 @@ export class View {
     this.ship.visible = false;
     this.fleet.visible = false;
     this.arcs.visible = false;
+    this.strings.visible = false;
     this.camera.position.set(0, 0, 0);
     this.camera.rotation.set(0, 0, 0);
     this.camera.fov = 55;
@@ -214,6 +230,7 @@ export class View {
     this.fleet.visible = true;
     this.fleet.update(g, quality.trails, quality.motion);
     this.arcs.draw(g, quality.flash, quality.trails);
+    this.strings.update(g, this.strikes, quality);
     this.gl.info.autoReset = false;
     this.gl.info.reset();
     this.render();
@@ -336,6 +353,8 @@ export class View {
     for (const f of g.fx) {
       const u = (g.time - f.time) / 0.52;
       ctx.globalAlpha = (1 - u) * (quality.flash ? 1 : 0.55);
+      if (f.kind === "spark" && quality.trails && quality.motion && this.strikes.length > 1)
+        ctx.globalAlpha *= 0.33;
       if (f.kind === "spark" && quality.level > 0) {
         const [x, y] = xy(f.p);
         for (let i = 0; i < 17; i++) {
@@ -363,7 +382,7 @@ export class View {
       if (elapsed < 0.82) {
         const u = clamp(elapsed / 0.82);
         const energy = (1 - u) ** 2;
-        ctx.globalAlpha = elapsed < 0 ? 0.34 : energy * (quality.flash ? 1 : 0.55);
+        ctx.globalAlpha = elapsed < 0 ? 0.54 : energy * (quality.flash ? 1 : 0.55);
         if (prev && !n.head && quality.trails) {
           const [x0, y0] = xy(prev);
           const t = elapsed < 0 ? 1 : clamp(elapsed * 7);
@@ -375,6 +394,10 @@ export class View {
           ctx.stroke();
         }
         circle(n, elapsed < 0 ? 9 : 13 + u * 68, color);
+        if (elapsed >= 0 && quality.flash) {
+          const r = quality.motion ? 102 + 132 * u : 68;
+          ctx.drawImage(this.resonance[n.degree], x - r, y - r, r * 2, r * 2);
+        }
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(x, y, elapsed < 0 ? 3 : energy * 9, 0, Math.PI * 2);

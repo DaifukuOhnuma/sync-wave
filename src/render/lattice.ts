@@ -526,7 +526,10 @@ export class Lattice extends T.Group {
     u.clock.value = this.time;
     u.lane.value = g.space.k;
     u.tail.value = options.trails && options.motion ? 1 : 0;
-    u.particles.value = sky.particles * sky.intensity;
+    // Keep the first approach dark enough to read the player's own route.
+    // The first crossing restores full exposure before the new skyline arrives.
+    const focus = sky.scene === scenes[0] ? 0.52 + 0.48 * charge : 1;
+    u.particles.value = sky.particles * sky.intensity * focus;
     this.dust.visible = sky.particles > 0;
     this.dust.geometry.setDrawRange(
       0,
@@ -536,7 +539,8 @@ export class Lattice extends T.Group {
     u.motion.value = options.motion ? 1 : 0;
     u.resonance.value = this.song.energy;
     u.expression.value = clamp(g.sync / 125 + (g.driving ? 0.5 : 0) + this.gate.progress * 0.4);
-    u.strength.value = sky.intensity * (0.92 + (options.flash ? Math.min(0.24, level * 0.36) : 0));
+    u.strength.value =
+      focus * sky.intensity * (0.92 + (options.flash ? Math.min(0.24, level * 0.36) : 0));
     u.fade.value = [129, 187, 227][options.level];
     u.travel.value = -g.space.center.z;
     u.tone.value.set(sky.color).convertLinearToSRGB();

@@ -1,6 +1,6 @@
 import { lane, type Asset, type Stage, type Family, type Of } from "../content/schema";
-import { BAR, STEP, active, grid, clamp } from "../core/time";
-import { keyFor, stroke, zone, type Strike, type Key } from "./lead";
+import { BAR, PPQ, STEP, active, grid, clamp } from "../core/time";
+import { hullPitch, keyFor, stroke, zone, type Strike, type Key } from "./lead";
 import type { Actor, Runner, Response } from "../game/runner";
 import { Bank, type Files } from "./bank";
 import { Mixer, defaults, type Mix } from "./mixer";
@@ -50,6 +50,7 @@ export class Score {
   voices = new Set<Voice>();
   nodes = new Set<AudioBufferSourceNode>();
   adaptive = new Map<string, GainNode>();
+  private rhythm = new Map<string, GainNode>();
   last = new Map<string, number>();
   slots = new Set<number>();
   timer = 0;
@@ -81,7 +82,12 @@ export class Score {
     this.clips = lane(g.stage, "clip");
     for (const track of g.stage.tracks) {
       const v = c.createGain();
-      v.connect(this.mixer.bus(track.id));
+      const bus = this.mixer.bus(track.id);
+      if (this.live && ["Bass", "Drums", "Percussion"].includes(track.id)) {
+        const fader = c.createGain();
+        this.rhythm.set(track.id, fader);
+        v.connect(fader).connect(bus);
+      } else v.connect(bus);
       this.adaptive.set(track.id, v);
     }
   }
@@ -208,6 +214,23 @@ export class Score {
     const cut = g.route.arrival(gate);
     if (horizon < cut - BAR || tick >= cut) return;
     const end = this.clock.at(cut);
+    // Carve the last beat only after the exit is committed. Keep individual
+    // track automation independent so a late unlock cannot overwrite this dip.
+    const breath = "break:" + cut;
+    if (this.live && !this.scheduled.has(breath) && horizon >= cut - PPQ) {
+      this.scheduled.add(breath);
+      const begin = Math.max(this.clock.at(cut - PPQ), this.c.currentTime);
+      for (const [id, depth] of [
+        ["Drums", 0.34],
+        ["Bass", 0.24],
+        ["Percussion", 0.43],
+      ] as const) {
+        const v = this.rhythm.get(id)?.gain;
+        if (!v || begin >= end - 0.045) continue;
+        v.setTargetAtTime(depth, begin, 0.034);
+        v.setTargetAtTime(1, end - 0.012, 0.004);
+      }
+    }
     for (const id of ["rise", "glass"]) {
       const key = "swell:" + cut + ":" + id;
       if (this.scheduled.has(key)) continue;
@@ -410,7 +433,12 @@ export class Score {
     const g = this.g;
     const keys = actors.map((a, i) => {
       const index = actors.slice(0, i).filter((t) => t === a).length;
-      return { ...(this.captured.get(a)?.[index] ?? keyFor(a, g.playTick)), x: a.x, y: a.y };
+      return {
+        ...(this.captured.get(a)?.[index] ?? keyFor(a, g.playTick)),
+        x: a.x,
+        y: a.y,
+        depth: a.depth,
+      };
     });
     for (const a of actors) this.captured.delete(a);
     const phrase = stroke(
@@ -448,6 +476,24 @@ export class Score {
       );
       if (!played) continue;
       this.strikes.push(note);
+      // The release rim is the first attack. Play the remaining steps on
+      // tuned shells, sharing the lead's timestamp, pan and cancellation.
+      if (!note.head) {
+        const pitch = hullPitch(note);
+        const body = zone(this.zones, "Hull", pitch);
+        if (body?.root != null) {
+          const accent = note === phrase.at(-1) ? 0.55 : note.tick % (2 * STEP) === 0 ? 0.48 : 0.36;
+          this.sample(
+            body.id,
+            when,
+            note.gain * accent,
+            2 ** ((pitch - body.root) / 12),
+            "Interactive",
+            4,
+            note,
+          );
+        }
+      }
       // The countermelody is voiced by the player's accents, including a
       // lower octave on the final key. There is no independent sequencer.
       const ending = note === phrase.at(-1);

@@ -38,6 +38,25 @@ def hat(index):
     return np.rint(y * 32767).astype('<i2')[:, None]
 
 
+def hull(root):
+    """Damped struck vessel. The fundamental settles quickly under the lead key."""
+    f = 440 * 2 ** ((root - 69) / 12)
+    rng = np.random.default_rng(742 + root)
+    t = np.arange(round(.283 * R)) / R
+    # A rapid downward pitch bend on the mallet in the first few ms,
+    # then a pitched lower body with a pair of slightly split rim modes.
+    phase = 2 * np.pi * f * (t + .013 * (1 - np.exp(-t / .006)))
+    body = np.sin(phase) * np.exp(-t / .068)
+    rim = sum(np.sin(phase * ratio) * np.exp(-t / tau) * level
+              for ratio, tau, level in [(2.01, .046, .61), (3.07, .032, .36),
+                                        (4.43, .018, .24), (4.51, .019, .19), (7.3, .012, .13)])
+    tap = filt(rng.standard_normal(len(t)), [1150, 5600], "bandpass", 2)
+    y = np.tanh(1.09 * body + rim + .58 * tap * np.exp(-t / .005))
+    y = filt(y, 50, "highpass", 2) * env(t, .0008, .049)
+    y *= .86 / np.max(abs(y))
+    return np.rint(y * 32767).astype('<i2')[:, None]
+
+
 def instrument(bank, root):
     # Use the same tine, reed and detuned partials as the printed lead.
     def tone(kind, shift=0):
@@ -82,6 +101,11 @@ if __name__ == "__main__":
         path = out / f"{name}.wav"
         wavfile.write(path, R, pcm)
         manifest(path, pcm.astype('f') / 32768, "ui", 0)
+    for root in [38, 45, 52, 59]:
+        pcm = hull(root)
+        path = out / f"Hull{root}.wav"
+        wavfile.write(path, R, pcm)
+        manifest(path, pcm.astype('f') / 32768, "note", 0, root)
     ids = {a['id'] for a in assets}
     data["assets"] = [a for a in data["assets"] if a["id"] not in ids] + assets
     for tr in data['tracks']:

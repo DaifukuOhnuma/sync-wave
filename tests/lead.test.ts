@@ -4,7 +4,7 @@ import { carrier } from "../src/content/carrier";
 import { lane } from "../src/content/schema";
 import { Runner } from "../src/game/runner";
 import { active, BAR, STEP } from "../src/core/time";
-import { keyFor, stroke, zone, keyboard } from "../src/audio/lead";
+import { keyFor, stroke, zone, keyboard, hullPitch } from "../src/audio/lead";
 
 const s = carrier(JSON.parse(readFileSync("public/session.json", "utf8")));
 const g = new Runner(s);
@@ -58,6 +58,26 @@ it("retunes across a chord boundary and chooses in-range multisamples in every s
     const run = stroke(chord.tick + 2 * BAR - STEP * 2 - 1, keys, g.chords, 2, true);
     for (const n of run)
       expect(active(g.chords, n.tick).notes.map((i) => i % 12)).toContain(n.pitch % 12);
+  }
+});
+it("distinguishes a steady slow trace from a pause after the fourth key", () => {
+  const play = (pause: number) =>
+    stroke(
+      0,
+      keys.map((key, i) => ({
+        ...key,
+        captured: STEP * (2 * i + (i >= 4 ? pause : 0)),
+      })),
+      g.chords,
+      0,
+      false,
+    );
+  expect(play(0).map((n) => n.tick / STEP)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(play(2).map((n) => n.tick / STEP)).toEqual([0, 1, 2, 3, 5, 6, 7, 8]);
+  for (const n of play(2)) {
+    const body = hullPitch(n);
+    expect(body % 12).toBe(n.pitch % 12);
+    expect(Math.abs(zone(s.assets, "Hull", body)!.root! - body)).toBeLessThanOrEqual(3);
   }
 });
 it("maps simultaneous captures to sixteenths with a bounded wait, independent of input device", () => {

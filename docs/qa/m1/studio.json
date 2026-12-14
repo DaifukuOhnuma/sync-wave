@@ -1,30 +1,42 @@
 [
   {
     "stage": "Relay • 45 s",
-    "assets": 40,
-    "local": 40,
+    "assets": 44,
+    "local": 44,
     "hats": [
       "HatTip",
       "HatFoot",
       "HatOpen"
+    ],
+    "hull": [
+      38,
+      45,
+      52,
+      59
     ],
     "tracks": 1,
     "cues": 11,
     "gateHits": [
       0
     ],
-    "at": 51.2,
-    "master": 0.08655022084712982,
-    "bytes": 3849541
+    "at": 204.8,
+    "master": 0.03042992390692234,
+    "bytes": 3964317
   },
   {
     "stage": "CARRIER",
-    "assets": 205,
-    "local": 205,
+    "assets": 209,
+    "local": 209,
     "hats": [
       "HatTip",
       "HatFoot",
       "HatOpen"
+    ],
+    "hull": [
+      38,
+      45,
+      52,
+      59
     ],
     "tracks": 8,
     "cues": 345,
@@ -37,8 +49,8 @@
       5,
       0
     ],
-    "at": 491861.3333333333,
-    "master": 0.34353357553482056,
-    "bytes": 49962487
+    "at": 492646.39999999997,
+    "master": 0.4817240238189697,
+    "bytes": 50077263
   }
 ]

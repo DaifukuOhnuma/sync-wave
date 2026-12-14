@@ -6,7 +6,7 @@ const ease = (x: number) => {
   return u * u * (3 - 2 * u);
 };
 
-export const still = { charge: 0, rush: 0, pressure: 0, flow: 0, wake: 0 };
+export const still = { charge: 0, rush: 0, pressure: 0, flow: 0, wake: 0, rest: 0 };
 
 // Relative to the *audible* downbeat. Positive ages are already in the next
 // scene. Use an integral of speed for distance so pausing, dropping a frame
@@ -47,5 +47,6 @@ export function crossing(g: Runner) {
   const rush = age < 0 ? ease(1 + age / 2.4) : ease(1 - age / 1.85);
   const pressure = clamp(0.2 * strike + 0.26 * charge ** 2 + 0.74 * rush);
   const flow = age < 0 ? 192 * clamp(1 + age / 8) ** 4 : 192 + 128 * (1 - (1 - age / 4) ** 3);
-  return { charge, rush, pressure, flow, wake: age < 0 ? 0 : wake };
+  const rest = gate?.ready ? ease((age + 1) * 4) * ease(-age * 4) : 0;
+  return { charge, rush, pressure, flow, wake: age < 0 ? 0 : wake, rest };
 }

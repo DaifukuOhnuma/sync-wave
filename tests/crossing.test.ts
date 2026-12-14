@@ -25,12 +25,15 @@ it("builds with each release but holds back the rush until the final bar can act
   g.advance(14 * BAR);
   expect(crossing(g).charge).toBeGreaterThan(first.charge);
   g.advance(17 * BAR + PPQ);
-  expect(crossing(g)).toMatchObject({ rush: 0, flow: 0, wake: 0 });
+  expect(crossing(g)).toMatchObject({ rush: 0, flow: 0, wake: 0, rest: 0 });
   hit(g);
   expect(g.route.arrival(g.gate!)).toBe(18 * BAR);
   g.advance(18 * BAR - PPQ);
   expect(crossing(g).rush).toBeGreaterThan(0.5);
+  g.advance(18 * BAR - PPQ / 2);
+  expect(crossing(g).rest).toBe(1);
   g.advance(18 * BAR);
+  expect(crossing(g).rest).toBe(0);
   expect(g.song.id).toBe("s1");
   expect(crossing(g)).toMatchObject({ charge: 1, rush: 1, pressure: 1, wake: 1, flow: 192 });
   g.advance(18 * BAR + PPQ);

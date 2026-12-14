@@ -3,7 +3,14 @@ import type { Actor } from "../game/runner";
 import { active, clamp, grid, STEP } from "../core/time";
 
 type Chord = Of<"harmony">;
-export type Key = { x: number; y: number; degree: number; captured: number; role: Family };
+export type Key = {
+  x: number;
+  y: number;
+  degree: number;
+  captured: number;
+  role: Family;
+  depth?: number;
+};
 export type Strike = Key & {
   tick: number;
   pitch: number;
@@ -66,19 +73,23 @@ export function stroke(
   bright: boolean,
   mapTick = (t: number) => t,
 ): Strike[] {
-  let tick = grid(at),
-    rests = 0;
+  let tick = grid(at);
   const limit = Math.min(keys.length, 8, active(chords, mapTick(tick)).density);
+  // Find breaks relative to the player's own speed. A steady slow sweep
+  // should not spend the two available rests before the intentional gap.
+  const gaps = keys.slice(1, limit).map((k, i) => ({ slot: i + 1, gap: k.captured - keys[i].captured }));
+  gaps.sort((a, b) => b.gap - a.gap);
+  const typical = gaps.length < 3 ? 0 : gaps[Math.floor(gaps.length / 2)].gap;
+  const breaks = new Set(
+    gaps
+      .slice(0, 2)
+      .filter(({ gap }) => gap > Math.max(STEP * 1.55, typical * 1.5))
+      .map(({ slot }) => slot),
+  );
   const line: Strike[] = [];
   for (let i = 0; i < limit; i++) {
     const k = keys[i];
-    if (i) {
-      tick += STEP;
-      if (k.captured - keys[i - 1].captured > 1.55 * STEP && rests < 2) {
-        tick += STEP;
-        rests++;
-      }
-    }
+    if (i) tick += breaks.has(i) ? 2 * STEP : STEP;
     const tones = keyboard(active(chords, mapTick(tick)));
     const bass = k.role === "Orbit" && tones[0] >= 59;
     const pitch = tones[k.degree] - (bass ? 12 : 0);
@@ -97,6 +108,13 @@ export function stroke(
     });
   }
   return line;
+}
+
+// A damped lower partial follows the actual pitch, including held notes across chords.
+export function hullPitch(note: Strike) {
+  let pitch = note.pitch - 24;
+  while (pitch < 36) pitch += 12;
+  return pitch;
 }
 
 // Select the nearest available zone by metadata, including imported replacements.
