@@ -188,6 +188,7 @@ export class View {
         this.resolution >= 0.8 ? quality.level : 0,
         quality,
         cue,
+        this.field.lattice.uniforms.tone.value,
       );
     else {
       this.gl.clear();

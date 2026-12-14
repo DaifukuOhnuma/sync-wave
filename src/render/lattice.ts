@@ -3,6 +3,7 @@ import { active, BAR, clamp, random } from "../core/time";
 import type { Runner } from "../game/runner";
 import { scenes, type Of } from "../content/schema";
 import { Weave, streaks } from "./weave";
+import { Landmarks } from "./landmarks";
 import { crossing, still } from "./crossing";
 import { Anchors, passage, Resonance } from "./resonance";
 import type { Strike } from "../audio/lead";
@@ -31,6 +32,9 @@ export class Lattice extends T.Group {
   readonly song = new Resonance();
   readonly uniforms = {
     charge: { value: 0 },
+    bar: { value: 0 },
+    meter: { value: 0 },
+    touch: { value: new T.Vector3() },
     flow: { value: 0 },
     screen: { value: 720 },
     rush: { value: 0 },
@@ -52,6 +56,7 @@ export class Lattice extends T.Group {
   };
   crossing = still;
   weave = new Weave(this.uniforms);
+  landmarks = new Landmarks(this.uniforms);
   streaks = streaks(this.uniforms);
   private anchors = new Anchors();
   private pen = new T.Object3D();
@@ -86,7 +91,7 @@ export class Lattice extends T.Group {
     this.add(this.panels);
     // A continuous surface in the same 3D space as the buildings and enemies.
     this.river = new T.Mesh(
-      new T.PlaneGeometry(220, 260, 64, 72),
+      new T.PlaneGeometry(220, 260, 152, 96),
       new T.ShaderMaterial({
         vertexShader: riverVertex,
         fragmentShader: riverSurface,
@@ -118,7 +123,7 @@ export class Lattice extends T.Group {
       }),
     );
     this.dust.frustumCulled = false;
-    this.add(this.dust, this.weave, this.streaks);
+    this.add(this.dust, this.weave, this.streaks, this.landmarks);
   }
   private store(kind: number, pitch: number, dye: number) {
     if (this.used >= capacity) return;
@@ -229,6 +234,9 @@ export class Lattice extends T.Group {
   private signal(p: Anchor, n: number) {
     const { x, y, z } = p;
     const a = ((n % 16) + 16) % 16;
+    // Leave the first four bars open. Flat strips below the first keys
+    // turn into a playable surface, then a causeway grows out of its banks.
+    if (a < 4) return;
     if (a === 4 || a === 12)
       this.dial(
         p,
@@ -517,10 +525,23 @@ export class Lattice extends T.Group {
       sky = g.sky;
     this.crossing = crossing(g);
     const { charge, rush, flow } = this.crossing;
+    u.bar.value = (g.railTick - sky.tick) / BAR;
+    u.meter.value = (g.playTick * 4) / BAR;
+    u.touch.value.set(g.aim.pos.x, g.aim.pos.y, g.aim.locks.length / 8);
     u.charge.value = charge * (options.motion ? 1 : 0.38);
     u.rush.value = options.motion ? rush : 0;
     u.flow.value = options.motion ? flow : 0;
     this.weave.follow(g, this.anchors, options.level);
+    this.landmarks.update(
+      g,
+      this.anchors,
+      options.level,
+      options.motion,
+      options.flash,
+      charge,
+      rush,
+      this.crossing.wake,
+    );
     this.streaks.visible = options.motion && sky.particles > 0 && charge > 0;
     this.streaks.geometry.instanceCount = [576, 1536, 2304][options.level];
     u.clock.value = this.time;
@@ -557,7 +578,11 @@ export class Lattice extends T.Group {
     this.river.visible = ["Signal", "Link", "Null", "Resonance"].includes(sky.scene);
     this.river.position.copy(g.space.center);
     this.river.position.z -= 103;
-    this.river.position.y -= sky.scene === "Link" ? 29 : sky.scene === "Null" ? 21 : 9;
+    // The floor no longer rides the lift with the ship. Keep its datum in
+    // scene space, with a clearance guard for steep user-authored dives.
+    const base = this.anchors.at(g, sky.tick / BAR).y;
+    const sea = sky.scene === "Link" ? 29 : sky.scene === "Null" ? 19 : 9;
+    this.river.position.y = Math.min(base - sea, g.space.position.y - 5.5);
     u.biome.value = scenes.indexOf(sky.scene);
     const start = Math.floor(this.cameraBar) - 1;
     for (let n = start; n < start + [9, 12, 14][this.lod]; n++) {

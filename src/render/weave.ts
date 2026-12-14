@@ -68,6 +68,10 @@ void main(){
   float arch=cos(2.*a+.21*sin(z*.054)+.31*orbit);
   float spread=biome==1.?1.09:biome==4.?1.45:biome==0.?.79:1.;
   float r=spread*(16.5+5.3*orbit+rib*2.3+3.2*pleat);
+  float sector=mod(floor(uv.x*32.),8.);
+  vec4 voice=voices[int(sector)];
+  float hit=exp(-.075*abs(z-travel-11.-90.*voice.x))*voice.y;
+  r+=motion*(hit*4.8+touch.z*2.8*cos(a*2.+touch.x*3.));
   float neck=sin(.105*z-.061*flow+2.*angle);
   r=mix(r,9.1+2.1*neck+1.9*pleat,charge);
   vec2 p=vec2(cos(a),sin(a))*r;
@@ -81,6 +85,9 @@ void main(){
   float crown=smoothstep(-.28,.67,sin(a))*smoothstep(-.65,.51,cos(z*.047+rib*.7));
   float ribs=smoothstep(-.19,.91,weave);
   aperture=mix(max(ribs,biome==0.?crown:0.),1.,charge);
+  if(biome==0.)aperture*=smoothstep(.8,5.6,bar);
+  if(biome==1.)aperture*=mix(1.,.15,smoothstep(4.,10.,bar)*(1.-smoothstep(15.,20.,bar)));
+  if(biome==4.)aperture*=.26+.74*charge;
   axis=pleat;
   cell=vec2(uv.x*32.,(z-.23*flow)/4.6);
   playing=note(int(mod(floor(uv.x*32.),8.)),depth);

@@ -21,6 +21,7 @@ export class Glow {
         lite: { value: 0 },
         split: { value: 0 },
         wake: { value: 0 },
+        arrival: { value: new T.Color() },
         heat: { value: 0 },
         rest: { value: 0 },
         radius: { value: 0 },
@@ -31,6 +32,7 @@ export class Glow {
       fragmentShader: `
     varying vec2 tex;
     uniform sampler2D frame;
+    uniform vec3 arrival;
     uniform float amount,radius,zoom,split,wake,heat,lite,rest;
     void main(){
       // The iris is just above centre. Retain a clear bore through the lens.
@@ -38,10 +40,14 @@ export class Glow {
       float r=length(p*vec2(1.77778,1.));
       float edge=smoothstep(.025,.54,r);
       float force=zoom*edge;
-      float ring=exp(-abs(r-(1.-wake)*1.17)*18.)*wake;
+      // Unfold the destination's colour from the aperture. The annulus
+      // crosses the top and bottom in a beat, then clears the corners.
+      float front=r-1.62*sqrt(max(0.,1.-wake));
+      float ring=exp(-abs(front)*23.)*wake;
+      vec3 rim=arrival*ring*(.4+.6*edge)*heat;
       float k=force*(.075+.13*r*r-.031*ring);
       vec2 ray=p*(1.-k)+vec2(-p.y*.5625,p.x*1.77778)*force*(.055+.054*ring);
-      vec2 q=tex+(ray-p);
+      vec2 q=tex+(ray-p)+p*ring*zoom*.095;
       vec3 c=textureLod(frame,q,0.).rgb;
       // Low renders only the final approach through this pass. A four-tap
       // zoom replaces bloom and uses the same vanishing point and controls.
@@ -51,7 +57,7 @@ export class Glow {
         stretch+=textureLod(frame,q-ray*force*.29,1.8).rgb;
         stretch+=textureLod(frame,q-ray*force*.46,2.3).rgb;
         vec3 z=mix(c,stretch*.25,force*.76);
-        gl_FragColor=vec4((z+(1.-z)*heat*(.105*stretch+.27*exp(-r*7.)))*(1.-rest),1.);
+        gl_FragColor=vec4((z+(1.-z)*(heat*(.105*stretch+.27*exp(-r*7.))+.45*rim))*(1.-rest),1.);
         return;
       }
       vec3 soft=textureLod(frame,q,radius).rgb;
@@ -79,7 +85,7 @@ export class Glow {
       vec3 light=max(vec3(0.),soft-.115)*.78+max(vec3(0.),haze-.082)*.95;
       vec3 result=c+amount*(1.-c)*light;
       float focus=exp(-r*7.);
-      result+=(1.-result)*heat*(vec3(.53,.93,1.)*(.46*focus+.16*ring)+.27*haze);
+      result+=(1.-result)*(heat*(vec3(.53,.93,1.)*.46*focus+.27*haze)+.72*rim);
       gl_FragColor=vec4(result*(1.-.64*dot(p,p))*(1.-rest),1.);
     }`,
     }),
@@ -91,6 +97,7 @@ export class Glow {
     quality: number,
     options: { level: number; motion: boolean; flash: boolean; rgb: boolean; trails: boolean },
     cue: typeof still,
+    tone: T.Color,
   ) {
     const samples = [0, 2, 4][quality];
     if (this.buffer.samples !== samples) {
@@ -110,6 +117,7 @@ export class Glow {
     u.rest.value = options.flash ? 0.56 * cue.rest : 0;
     u.zoom.value = options.motion && options.trails ? pressure : 0;
     u.wake.value = options.motion ? cue.wake : 0;
+    u.arrival.value.copy(tone);
     u.split.value = Number(options.rgb);
     u.amount.value = (options.flash ? 0.96 : 0.55) + u.heat.value * 0.88;
     gl.setRenderTarget(this.buffer);

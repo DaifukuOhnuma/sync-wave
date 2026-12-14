@@ -2,6 +2,8 @@
 // Pulse age comes from the Interactive bus's scheduled lead, never a wall timer.
 export const signal = `
 uniform float charge,rush,flow;
+uniform float bar,meter;
+uniform vec3 touch;
 uniform float clock,kick,expression,strength,fade,travel,motion,resonance,biome;
 uniform vec4 voices[8];
 uniform vec3 swatches[8],tone;
@@ -30,6 +32,12 @@ varying float depth;
 void main() {
   vec3 scale=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
   vec4 p=instanceMatrix*vec4(position,1.);
+  vec4 voice=voices[int(surface.y)];
+  float w=abs(cameraPosition.z-p.z-(11.+90.*voice.x));
+  float excitation=voice.y*exp(-w*.09)*motion;
+  // Move each entire component on its own tangent. The tips on the wall
+  // answer the centre notes and the outer keys answer the far columns.
+  p.xyz+=normalize(instanceMatrix[1].xyz)*excitation*1.3;
   vec4 eye=viewMatrix*p;
   depth=-eye.z;
   world=p.xyz;
@@ -104,11 +112,30 @@ varying vec3 pos;
 varying float depth,rise;
 void main(){
   vec4 p=modelMatrix*vec4(position.x,0.,position.y,1.);
-  float x=p.x;
+  float x=p.x-cameraPosition.x;
   float z=p.z;
   float edge=smoothstep(9.,56.,abs(x));
   float tide=sin(.19*x+.079*z+clock*.34)+sin(.23*z-.13*x-clock*.43)*.53;
   rise=edge*(tide*4.8+5.4)*(biome==6.?1.95:biome==4.?.32:1.);
+  float range=cameraPosition.z-p.z;
+  float intro=biome==0.?smoothstep(1.5,10.,bar*4.+range*.064):1.;
+  rise*=intro;
+  float phase=meter*1.5707963*motion;
+  float crest=cos(.48*x+z*.086+phase)*.82+sin(x*.85-.14*z-phase*2.)*.38;
+  float bed=(biome==0.?1.45:biome==4.?.78:.4)*intro;
+  rise+=bed*crest*(.8+.66*kick)*smoothstep(4.,21.,range);
+  float held=exp(-.048*abs(range-27.)-.27*abs(x-touch.x*17.));
+  rise+=motion*held*touch.z*1.75;
+  // Launch one packet from the actual played side. Delayed notes cannot
+  // lift the grid early. Each ridge propagates out along world depth.
+  for(int j=0;j<8;j++){
+    vec4 v=voices[j];
+    float t=max(0.,v.x);
+    float dx=x-v.z*(14.+t*14.);
+    float dz=range-(9.+42.*t);
+    float radius=length(vec2(dx,dz*.7));
+    rise+=motion*2.8*v.y*(1.-.5*t)*exp(-radius*.128)*cos(radius*.43);
+  }
   p.y+=rise;
   pos=p.xyz;
   vec4 view=viewMatrix*p;
@@ -149,6 +176,19 @@ void main(){
   c+=tone*(.81*line+.31*exp(-rail*1.7))*(1.+kick*.48+resonance*.35);
   c+=vein*grid(z*.04545)*(.12+.22*step(.5,fract(x*.83)));
   c+=tone*exp(-abs(depth-27.)*.156)*.11*(kick+expression);
+  if(biome==0. || biome==4. || biome==6.){
+    float traces=grid(z*.239);
+    float envelope=smoothstep(0.,1.,rise*.5+.52);
+    float rolling=pow(.5+.5*cos(z*.21+meter*1.570796*motion),6.);
+    float keyboard=exp(-abs(x-cameraPosition.x-touch.x*17.)*.26)*touch.z;
+    vec3 ink=mix(tone,vec3(.94,.44,.87),envelope*.63);
+    if(biome==6.)ink=mix(tone,vec3(1.,.43,.23),envelope);
+    float lead=biome==0.?1.-smoothstep(1.5,6.,bar):0.;
+    c=mix(c,vec3(.011,.018,.061)+playing*.45,lead*.92);
+    c+=traces*(ink*(.65+.6*envelope+.52*rolling+keyboard)+playing*2.4)*
+      (.57+lead*1.14+.41*kick);
+    c+=ink*keyboard*.35*exp(-abs(depth-27.)*.067);
+  }
   if(biome==4.)c*=.55;
   if(biome==6.)c+=tone*exp(-abs(x)*.19)*(.12+.64*reflected);
   c=mix(tone*.14+vec3(.014,.024,.06),c,fi);
