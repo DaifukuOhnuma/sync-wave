@@ -1,0 +1,66 @@
+Linux · Node 24.22.3 · Chromium 156.0.8078.79 · SwiftShader
+npm run check (exit 0, selected output)
+
+> sync-wave@0.1.0 check
+> npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+> sync-wave@0.1.0 lint
+> biome lint src tests
+Checked 55 files in 44ms. No fixes applied.
+> sync-wave@0.1.0 typecheck
+> tsc --noEmit
+> sync-wave@0.1.0 test
+> vitest run --exclude 'tests/e2e/**'
+ Test Files  11 passed (11)
+      Tests  51 passed (51)
+> sync-wave@0.1.0 build
+> vite build && node tools/notices.mjs
+dist/assets/index-WGD9zEW_.css                                 6.85 kB │ gzip:   2.47 kB
+dist/assets/index-D8sMtqre.js                                785.82 kB │ gzip: 218.10 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 701ms
+> sync-wave@0.1.0 e2e
+> playwright test
+  ✓   1 tests/e2e/crossing.spec.ts:4:1 › preserves a clear foreground and obeys post-processing controls at a gate (4.1s)
+  ✓   2 tests/e2e/crossing.spec.ts:64:1 › keeps the incoming harmonic and reversed ride aligned to the shared bar clock (8.4s)
+  ✓   3 tests/e2e/crossing.spec.ts:112:1 › a release inside an unscheduled lookahead reserves exactly one more bar (4.0s)
+  ✓   4 tests/e2e/crossing.spec.ts:155:1 › preloads an imminent gate on seek and reduces the world after sustained stalls (3.5s)
+  ✓   5 tests/e2e/depth.spec.ts:3:1 › projects the rendered instance center onto the actual pointer target (5.5s)
+  ✓   6 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (10.4s)
+  ✓   7 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (5.0s)
+  ✓   8 tests/e2e/gate.spec.ts:3:1 › holds the actual outgoing stems until three releases, including across pause (9.5s)
+  ✓   9 tests/e2e/input.spec.ts:9:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (6.4s)
+  ✓  10 tests/e2e/input.spec.ts:80:1 › pointer capture, cancel, blur, touch, mobile HUD (4.9s)
+  ✓  11 tests/e2e/input.spec.ts:100:1 › standard controller drives live UI and trigger, disconnect safe (4.0s)
+  ✓  12 tests/e2e/input.spec.ts:141:1 › touch cancel, multi-pointer and orientation never commit a volley (3.5s)
+  ✓  13 tests/e2e/input.spec.ts:163:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (4.2s)
+  ✓  14 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (1.1s)
+  ✓  15 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (5.3s)
+  ✓  16 tests/e2e/performance.spec.ts:45:1 › a second phrase can interrupt a scheduled run without deleting its own attack (2.6s)
+  ✓  17 tests/e2e/performance.spec.ts:62:1 › Studio Play keeps the guide, Playtest hands the melody to the player (5.9s)
+  ✓  18 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (18.0s)
+  ✓  19 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (8.1s)
+  19 passed (1.9m)
+
+Playwright targeted test with --repeat-each=3 (selected output)
+  ✓  1 tests/e2e/input.spec.ts:9:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (7.5s)
+  ✓  2 tests/e2e/input.spec.ts:9:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (6.8s)
+  ✓  3 tests/e2e/input.spec.ts:9:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (6.6s)
+  3 passed (23.4s)
+
+ffprobe stream,codec_name,width,height or sample_rate,channels,duration
+stream,h264,960,540,13.466665
+stream,aac,48000,2,13.493000
+
+FFmpeg ebur128 peak=true (selected output)
+  Integrated loudness:
+    I:         -14.2 LUFS
+    Threshold: -24.2 LUFS
+
+  Loudness range:
+    LRA:         1.9 LU
+    Threshold: -34.2 LUFS
+    LRA low:   -15.0 LUFS
+    LRA high:  -13.1 LUFS
+
+  True peak:
+    Peak:       -2.0 dBFS

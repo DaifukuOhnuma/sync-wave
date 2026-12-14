@@ -1,0 +1,31 @@
+Linux · Node 24.22.3 · Chromium 156.0.8078.79 · SwiftShader
+npm run check (exit 0, selected output)
+
+> npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+> biome lint src tests
+Checked 50 files in 49ms. No fixes applied.
+> tsc --noEmit
+> vitest run --exclude 'tests/e2e/**'
+ Test Files  9 passed (9)
+      Tests  36 passed (36)
+> vite build && node tools/notices.mjs
+dist/assets/index-WGD9zEW_.css                                 6.85 kB │ gzip:   2.47 kB
+dist/assets/index-DrOr5-zm.js                                772.84 kB │ gzip: 213.11 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 699ms
+> playwright test
+  ✓   1 tests/e2e/depth.spec.ts:3:1 › projects the rendered instance center onto the actual pointer target (8.5s)
+  ✓   2 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (16.7s)
+  ✓   3 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (6.4s)
+  ✓   4 tests/e2e/gate.spec.ts:3:1 › holds the actual outgoing stems until three releases, including across pause (11.6s)
+  ✓   5 tests/e2e/input.spec.ts:9:1 › pointer capture, cancel, blur, touch, mobile HUD (7.1s)
+  ✓   6 tests/e2e/input.spec.ts:29:1 › standard controller drives live UI and trigger, disconnect safe (6.3s)
+  ✓   7 tests/e2e/input.spec.ts:70:1 › touch cancel, multi-pointer and orientation never commit a volley (5.7s)
+  ✓   8 tests/e2e/input.spec.ts:92:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (3.7s)
+  ✓   9 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (1.3s)
+  ✓  10 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (5.5s)
+  ✓  11 tests/e2e/performance.spec.ts:45:1 › a second phrase can interrupt a scheduled run without deleting its own attack (2.2s)
+  ✓  12 tests/e2e/performance.spec.ts:62:1 › Studio Play keeps the guide, Playtest hands the melody to the player (6.1s)
+  ✓  13 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (17.2s)
+  ✓  14 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (8.0s)
+  14 passed (1.8m)

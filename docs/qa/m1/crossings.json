@@ -1,0 +1,316 @@
+[
+  {
+    "cut": 16,
+    "margin": 24641,
+    "rate": 44100,
+    "recordedFrames": 413438,
+    "controls": 46,
+    "shots": 8,
+    "gateHits": 3,
+    "arrival": 16,
+    "sweeps": [
+      "swell:61440:rise",
+      "swell:61440:glass"
+    ],
+    "late": 0,
+    "film": [
+      {
+        "error": 0,
+        "charge": 0,
+        "rush": 0,
+        "frame": 0,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.07622185005374435,
+        "rush": 0,
+        "frame": 15,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.11984896110680775,
+        "rush": 0,
+        "frame": 30,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.22675092831393834,
+        "rush": 0,
+        "frame": 45,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.2529604535946692,
+        "rush": 0,
+        "frame": 60,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.373228141687389,
+        "rush": 0,
+        "frame": 75,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.39354181963334245,
+        "rush": 0,
+        "frame": 90,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.4089342383995528,
+        "rush": 0,
+        "frame": 105,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.44471875707885034,
+        "rush": 0,
+        "frame": 120,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.5110717204886865,
+        "rush": 0,
+        "frame": 135,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.5963791341422983,
+        "rush": 0,
+        "frame": 150,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.6900796101757115,
+        "rush": 0,
+        "frame": 165,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.7845884773662535,
+        "rush": 0,
+        "frame": 180,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.8685512678415073,
+        "rush": 0,
+        "frame": 195,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.9367219476523893,
+        "rush": 0.07101519077376427,
+        "frame": 210,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 0.982694553339041,
+        "rush": 0.6157256515775016,
+        "frame": 225,
+        "scene": "Signal"
+      },
+      {
+        "error": 0,
+        "charge": 1,
+        "rush": 1,
+        "frame": 240,
+        "scene": "Link"
+      },
+      {
+        "error": 0,
+        "charge": 0.8449981454046649,
+        "rush": 0.44290373797762556,
+        "frame": 255,
+        "scene": "Link"
+      },
+      {
+        "error": 0,
+        "charge": 0.5033333113854593,
+        "rush": 0,
+        "frame": 270,
+        "scene": "Link"
+      },
+      {
+        "error": 0,
+        "charge": 0.16001659259259343,
+        "rush": 0,
+        "frame": 285,
+        "scene": "Link"
+      }
+    ]
+  },
+  {
+    "cut": 72,
+    "margin": 24641,
+    "rate": 44100,
+    "recordedFrames": 413438,
+    "controls": 33,
+    "shots": 6,
+    "gateHits": 4,
+    "arrival": 72,
+    "sweeps": [
+      "swell:276480:rise",
+      "swell:276480:glass"
+    ],
+    "late": 0,
+    "film": [
+      {
+        "error": 0,
+        "charge": 0,
+        "rush": 0,
+        "frame": 0,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.06325944202663741,
+        "rush": 0,
+        "frame": 15,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.09180220579186847,
+        "rush": 0,
+        "frame": 30,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.17682632165921502,
+        "rush": 0,
+        "frame": 45,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.1964108587329007,
+        "rush": 0,
+        "frame": 60,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.29136239811525255,
+        "rush": 0,
+        "frame": 75,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.31992486918956947,
+        "rush": 0,
+        "frame": 90,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.4075617120644051,
+        "rush": 0,
+        "frame": 105,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.44469574130842254,
+        "rush": 0,
+        "frame": 120,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.5110713319901315,
+        "rush": 0,
+        "frame": 135,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.5963791279947335,
+        "rush": 0,
+        "frame": 150,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.6900796100853268,
+        "rush": 0,
+        "frame": 165,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.784588477365135,
+        "rush": 0,
+        "frame": 180,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.8685512678414948,
+        "rush": 0,
+        "frame": 195,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.9367219476523896,
+        "rush": 0.0710151907737668,
+        "frame": 210,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 0.9826945533390415,
+        "rush": 0.6157256515775108,
+        "frame": 225,
+        "scene": "Transmission"
+      },
+      {
+        "error": 0,
+        "charge": 1,
+        "rush": 1,
+        "frame": 240,
+        "scene": "Sync"
+      },
+      {
+        "error": 0,
+        "charge": 0.8449981454046627,
+        "rush": 0.4429037379776195,
+        "frame": 255,
+        "scene": "Sync"
+      },
+      {
+        "error": 0,
+        "charge": 0.5033333113854563,
+        "rush": 0,
+        "frame": 270,
+        "scene": "Sync"
+      },
+      {
+        "error": 0,
+        "charge": 0.16001659259258913,
+        "rush": 0,
+        "frame": 285,
+        "scene": "Sync"
+      }
+    ]
+  }
+]

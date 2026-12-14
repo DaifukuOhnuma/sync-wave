@@ -1,0 +1,122 @@
+[
+  {
+    "name": "arcade",
+    "scene": "Signal",
+    "bar": 0.1511111111111111,
+    "peak": 0.12664085626602173,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 15,
+    "panels": 204,
+    "glError": 0
+  },
+  {
+    "name": "bridge",
+    "scene": "Signal",
+    "bar": 9.208888888888888,
+    "peak": 0.14835025370121002,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 14,
+    "panels": 274,
+    "glError": 0
+  },
+  {
+    "name": "vertical",
+    "scene": "Link",
+    "bar": 22.102222222222224,
+    "peak": 0.4342634081840515,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 18,
+    "panels": 680,
+    "glError": 0
+  },
+  {
+    "name": "skyline",
+    "scene": "Link",
+    "bar": 28.1,
+    "peak": 0.4654555320739746,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 16,
+    "panels": 630,
+    "glError": 0
+  },
+  {
+    "name": "braid",
+    "scene": "Transmission",
+    "bar": 53.035555555555554,
+    "peak": 0.2990291118621826,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 15,
+    "panels": 840,
+    "glError": 0
+  },
+  {
+    "name": "organ",
+    "scene": "Sync",
+    "bar": 82.84444444444445,
+    "peak": 0.31154918670654297,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 15,
+    "panels": 602,
+    "glError": 0
+  },
+  {
+    "name": "satellite",
+    "scene": "Null",
+    "bar": 109.96,
+    "peak": 0.30355304479599,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 24,
+    "panels": 294,
+    "glError": 0
+  },
+  {
+    "name": "shadow",
+    "scene": "Null",
+    "bar": 116.68444444444444,
+    "peak": 0.30918845534324646,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 25,
+    "panels": 273,
+    "glError": 0
+  },
+  {
+    "name": "vault",
+    "scene": "Guardian",
+    "bar": 129.3,
+    "peak": 0.34276148676872253,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 19,
+    "panels": 706,
+    "glError": 0
+  },
+  {
+    "name": "ascend",
+    "scene": "Resonance",
+    "bar": 169.18666666666667,
+    "peak": 0.20778480172157288,
+    "quality": 2,
+    "width": 1120,
+    "height": 630,
+    "calls": 21,
+    "panels": 176,
+    "glError": 0
+  }
+]

@@ -1,0 +1,446 @@
+@import "@fontsource/space-grotesk/latin-700.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --ice: #68f7f3;
+  --pale: #b4c5de;
+  --line: #869ccc33;
+  --mono: "IBM Plex Mono", monospace;
+  --sans: "Space Grotesk", Arial, sans-serif;
+  font-family: var(--sans);
+  font-weight: 500;
+}
+body {
+  overflow: hidden;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--ice);
+}
+button {
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    transform 0.18s;
+}
+button:hover,
+button:focus-visible {
+  color: var(--ice);
+  outline: 1px solid #60d9e555;
+  background: #70cdea12;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#app {
+  height: 100dvh;
+  background: #020411;
+  display: grid;
+  place-items: center;
+}
+#screen {
+  width: min(100vw, 177.777dvh);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #04071a;
+  isolation: isolate;
+}
+#screen canvas,
+#page,
+#playUI {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#hud,
+#playUI,
+#page:empty {
+  pointer-events: none;
+}
+#scene {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.live #scene {
+  cursor: none;
+}
+#page {
+  overflow: auto;
+}
+.home {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #03061759, transparent 55%);
+  color: #f5fbff;
+}
+header,
+footer,
+.home aside,
+small {
+  font: 500 1cqw var(--mono);
+  letter-spacing: 0.14em;
+}
+.home header,
+.home footer {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+}
+.home header {
+  top: 3.1cqw;
+  color: #e0eaff;
+}
+.home header svg {
+  color: var(--ice);
+  width: 3.2cqw;
+}
+.home header b {
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+.home i {
+  height: 1px;
+  background: linear-gradient(90deg, #8095c044, #8095c010);
+  flex: 1;
+}
+.home header span,
+.home footer span {
+  color: #a7bad3;
+}
+.hero {
+  position: absolute;
+  top: 10.3cqw;
+  left: 8cqw;
+  width: 34cqw;
+}
+h1 {
+  margin: 0;
+  line-height: 0;
+}
+.hero p {
+  font: 500 0.97cqw var(--mono);
+  letter-spacing: 0.154em;
+  color: #b6cbe9;
+  margin: 1.8cqw 0 3cqw 0.45cqw;
+  white-space: nowrap;
+}
+strong {
+  color: var(--ice);
+  font-weight: 500;
+}
+nav {
+  display: grid;
+  width: 21cqw;
+  gap: 0.16cqw;
+}
+nav button,
+.primary,
+.sheet > button {
+  font-size: 1.35cqw;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+}
+nav button {
+  height: 2.84cqw;
+  padding: 0 0.7cqw;
+  color: #d0dbf0;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+nav button:not(.primary)::before {
+  content: "";
+  display: block;
+  width: 0.45cqw;
+  height: 0.45cqw;
+  border: 1px solid #6889ab;
+  transform: rotate(45deg);
+}
+nav button:hover::before,
+nav button:focus-visible::before {
+  background: var(--ice);
+  border-color: var(--ice);
+}
+.primary {
+  background: var(--ice);
+  color: #001825;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 94% 100%, 0 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 15cqw;
+  padding: 0 1.55cqw;
+  height: 4.3cqw;
+  margin-bottom: 0.76cqw;
+}
+nav .primary {
+  font-size: 1.68cqw;
+}
+.primary b {
+  font-size: 2cqw;
+}
+.primary:hover,
+.primary:focus-visible {
+  color: #071629;
+  background: #fff;
+  transform: translateX(0.32cqw);
+}
+.home aside {
+  position: absolute;
+  bottom: 6.9cqw;
+  right: 6cqw;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.34cqw 1cqw;
+  align-items: baseline;
+  text-shadow: 0 1px 9px #010527;
+}
+.home aside small {
+  color: var(--ice);
+  grid-column: 1 / -1;
+}
+.home aside b {
+  font: bold 1.9cqw var(--sans);
+  letter-spacing: 0.08em;
+}
+.home footer {
+  bottom: 2.8cqw;
+  color: #dae3f3;
+  letter-spacing: 0.06em;
+  font-size: 0.93cqw;
+}
+.soundmark {
+  color: var(--ice);
+  letter-spacing: -0.28em;
+  transform: skew(-15deg);
+}
+.sheet {
+  background: linear-gradient(100deg, #030719fa 19%, #050927dc);
+  padding: 5cqw 8cqw;
+  min-height: 100%;
+  font-size: 1.36cqw;
+}
+.sheet small {
+  color: var(--ice);
+}
+h2 {
+  font-size: 4.9cqw;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  margin: 1cqw 0 2.5cqw;
+}
+.sheet p {
+  color: var(--pale);
+  line-height: 1.9;
+  max-width: 72cqw;
+}
+.sheet > button {
+  display: block;
+  margin: 0.7cqw 0;
+  padding: 0.95cqw 1.7cqw;
+  border: 1px solid var(--line);
+  min-width: 22cqw;
+}
+.settings,
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+  margin-bottom: 2cqw;
+}
+.settings section {
+  border-top: 1px solid var(--line);
+}
+.settings h3 {
+  color: var(--ice);
+  font-size: 1.7cqw;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.55cqw;
+  height: 2.9cqw;
+  font: 1.13cqw var(--mono);
+}
+.settings label span {
+  flex: 1;
+}
+.settings input[type="range"] {
+  width: 41%;
+}
+.settings output {
+  width: 3.4cqw;
+}
+.stats div {
+  font: 1.15cqw var(--mono);
+  color: var(--pale);
+  border-top: 1px solid var(--line);
+  padding-top: 1cqw;
+}
+.stats b {
+  display: block;
+  color: white;
+  font: bold 2.8cqw var(--sans);
+}
+#playUI button {
+  pointer-events: auto;
+  position: absolute;
+  right: max(env(safe-area-inset-right), 1cqw);
+  height: max(44px, 3.7cqw);
+  min-width: max(44px, 3.7cqw);
+  top: max(env(safe-area-inset-top), 1.4cqw);
+  background: #071127c9;
+  border: 1px solid #668aba66;
+  border-radius: 50%;
+  font: bold 1.8cqw var(--sans);
+  touch-action: none;
+}
+#playUI button.od {
+  top: auto;
+  bottom: max(env(safe-area-inset-bottom), 9cqw);
+  width: max(54px, 6cqw);
+  height: max(54px, 6cqw);
+  font-size: max(12px, 1.5cqw);
+  color: var(--ice);
+}
+#playUI.left button.od {
+  right: auto;
+  left: max(2cqw, env(safe-area-inset-left));
+}
+#playUI .ready {
+  box-shadow: 0 0 1cqw var(--ice);
+  border-color: var(--ice);
+}
+#hint,
+#notice {
+  position: absolute;
+  bottom: 3.8%;
+  right: 50%;
+  transform: translateX(50%);
+  background: #050d22df;
+  color: white;
+  padding: 0.6cqw 1.25cqw;
+  font-size: max(12px, 1.23cqw);
+  border-left: 2px solid var(--ice);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#hint:empty,
+#notice:empty {
+  display: none;
+}
+#notice {
+  z-index: 20;
+  bottom: 5%;
+  font-size: 14px;
+  white-space: normal;
+  max-width: 90%;
+}
+#debug {
+  position: absolute;
+  left: 3%;
+  top: 14%;
+  padding: 6px;
+  background: #020719d9;
+  font: 12px var(--mono);
+  pointer-events: none;
+}
+#debug:empty {
+  display: none;
+}
+#portrait {
+  display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  #portrait {
+    display: block;
+    position: fixed;
+    top: 14%;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    color: var(--ice);
+  }
+}
+@media (max-width: 900px) {
+  .settings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings label {
+    height: 34px;
+    font-size: 12px;
+  }
+  .sheet > button,
+  .sheet p {
+    font-size: 14px;
+  }
+  .sheet > button {
+    min-height: 40px;
+  }
+  nav button {
+    height: 3.25cqw;
+    font-size: 1.7cqw;
+  }
+  .hero p {
+    margin-bottom: 2cqw;
+  }
+  .home footer {
+    font-size: 1.22cqw;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  #screen {
+    width: min(
+      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc((100dvh - env(safe-area-inset-bottom)) * 16 / 9)
+    );
+  }
+  #monitor #screen {
+    width: min(100cqw, 177.777cqh);
+  }
+  .hero {
+    top: 7.8cqw;
+  }
+  .hero h1 {
+    width: 29cqw;
+  }
+  .hero p {
+    margin: 1.3cqw 0 1.2cqw 0.3cqw;
+    font-size: 1.2cqw;
+  }
+  nav {
+    width: 25cqw;
+  }
+  nav button {
+    height: 4.6cqw;
+    font-size: 2cqw;
+  }
+  nav .primary {
+    height: 5.7cqw;
+    font-size: 2.3cqw;
+  }
+  .home footer {
+    bottom: 1.85cqw;
+    font-size: 1.25cqw;
+  }
+}

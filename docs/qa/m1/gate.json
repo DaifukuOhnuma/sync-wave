@@ -1,0 +1,730 @@
+{
+  "start": 0,
+  "second": 8,
+  "end": 37.75,
+  "kills": 30,
+  "lock": 8,
+  "rendered": 1040,
+  "log": [
+    {
+      "time": 0.4583333333333333,
+      "chart": 0.24444444444444444,
+      "section": "s0",
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.1850915253162384,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0,
+      "rush": 0
+    },
+    {
+      "time": 22.608333333333334,
+      "chart": 12.057777777777778,
+      "section": "s0",
+      "hits": 0,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.21877339482307434,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.00010538274348422681,
+      "rush": 0
+    },
+    {
+      "time": 24.183333333333334,
+      "chart": 12.897777777777778,
+      "section": "s0",
+      "hits": 1,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.39254021644592285,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.021847211632373117,
+      "rush": 0
+    },
+    {
+      "time": 25.641666666666666,
+      "chart": 13.675555555555555,
+      "section": "s0",
+      "hits": 2,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.27666616439819336,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.2222717007153087,
+      "rush": 0
+    },
+    {
+      "time": 29.733333333333334,
+      "chart": 15.857777777777779,
+      "section": "s0",
+      "hits": 2,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.1571262925863266,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.39603720866941017,
+      "rush": 0
+    },
+    {
+      "time": 30.091666666666665,
+      "chart": 15.048888888888888,
+      "section": "s0",
+      "hits": 2,
+      "hold": true,
+      "scheduledNext": false,
+      "master": 0.1604485809803009,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.39666666450509874,
+      "rush": 0
+    },
+    {
+      "time": 31.616666666666667,
+      "chart": 15.862222222222222,
+      "section": "s0",
+      "hits": 2,
+      "hold": true,
+      "scheduledNext": false,
+      "master": 0.14871114492416382,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.39666666450509874,
+      "rush": 0
+    },
+    {
+      "time": 32.083333333333336,
+      "chart": 15.111111111111112,
+      "section": "s0",
+      "hits": 3,
+      "hold": true,
+      "scheduledNext": true,
+      "master": 0.10036833584308624,
+      "arrival": 33.75,
+      "swells": 1,
+      "charge": 0.7945912008560521,
+      "rush": 0
+    },
+    {
+      "time": 33.85,
+      "chart": 16.053333333333335,
+      "section": "s1",
+      "hold": false,
+      "scheduledNext": true,
+      "master": 0.27432912588119507,
+      "arrival": null,
+      "swells": 2,
+      "charge": 0.9917700740740738,
+      "rush": 0.9631739730965433
+    }
+  ],
+  "events": [
+    {
+      "event": "lock",
+      "time": 1.425,
+      "locks": 0,
+      "slots": 1,
+      "ids": [
+        "wave0-0"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 1.6583333333333332,
+      "locks": 0,
+      "slots": 2,
+      "ids": [
+        "wave0-1"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 1.9166666666666667,
+      "locks": 0,
+      "slots": 3,
+      "ids": [
+        "wave0-2"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 2.1416666666666666,
+      "locks": 0,
+      "slots": 4,
+      "ids": [
+        "wave0-3"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 2.3333333333333335,
+      "locks": 0,
+      "slots": 5,
+      "ids": [
+        "wave0-4"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 2.525,
+      "locks": 0,
+      "slots": 6,
+      "ids": [
+        "wave0-5"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 2.841666666666667,
+      "locks": 0,
+      "slots": 7,
+      "ids": [
+        "wave0-6"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 3.058333333333333,
+      "locks": 0,
+      "slots": 8,
+      "ids": [
+        "wave0-7"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 3.425,
+      "locks": 0,
+      "slots": 0,
+      "ids": [
+        "wave0-0",
+        "wave0-1",
+        "wave0-2",
+        "wave0-3",
+        "wave0-4",
+        "wave0-5",
+        "wave0-6",
+        "wave0-7"
+      ],
+      "notes": [
+        [
+          7200,
+          62
+        ],
+        [
+          7680,
+          65
+        ],
+        [
+          8160,
+          67
+        ],
+        [
+          8400,
+          69
+        ],
+        [
+          8640,
+          72
+        ],
+        [
+          8880,
+          74
+        ],
+        [
+          9120,
+          77
+        ],
+        [
+          9360,
+          79
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 1,
+      "ids": [
+        "wave15360-7"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 2,
+      "ids": [
+        "wave15360-6"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 3,
+      "ids": [
+        "wave15360-5"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 4,
+      "ids": [
+        "wave15360-4"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 5,
+      "ids": [
+        "wave15360-3"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 6,
+      "ids": [
+        "wave15360-2"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 7,
+      "ids": [
+        "wave15360-1"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 8.808333333333334,
+      "locks": 0,
+      "slots": 8,
+      "ids": [
+        "wave15360-0"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 9.3,
+      "locks": 0,
+      "slots": 0,
+      "ids": [
+        "wave15360-7",
+        "wave15360-6",
+        "wave15360-5",
+        "wave15360-4",
+        "wave15360-3",
+        "wave15360-2",
+        "wave15360-1",
+        "wave15360-0"
+      ],
+      "notes": [
+        [
+          19200,
+          81
+        ],
+        [
+          19440,
+          77
+        ],
+        [
+          19680,
+          74
+        ],
+        [
+          19920,
+          70
+        ],
+        [
+          20160,
+          69
+        ],
+        [
+          20400,
+          65
+        ],
+        [
+          20640,
+          62
+        ],
+        [
+          20880,
+          58
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 15.308333333333334,
+      "locks": 0,
+      "slots": 1,
+      "ids": [
+        "wave30720-0"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 15.308333333333334,
+      "locks": 0,
+      "slots": 2,
+      "ids": [
+        "wave30720-1"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 15.308333333333334,
+      "locks": 0,
+      "slots": 3,
+      "ids": [
+        "wave30720-2"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 15.308333333333334,
+      "locks": 0,
+      "slots": 0,
+      "ids": [
+        "wave30720-0",
+        "wave30720-1",
+        "wave30720-2"
+      ],
+      "notes": [
+        [
+          31680,
+          62
+        ],
+        [
+          31920,
+          65
+        ],
+        [
+          32160,
+          69
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 16.091666666666665,
+      "locks": 0,
+      "slots": 1,
+      "ids": [
+        "wave30720-3"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 16.091666666666665,
+      "locks": 0,
+      "slots": 2,
+      "ids": [
+        "wave30720-4"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 16.091666666666665,
+      "locks": 0,
+      "slots": 3,
+      "ids": [
+        "wave30720-5"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 16.091666666666665,
+      "locks": 0,
+      "slots": 0,
+      "ids": [
+        "wave30720-3",
+        "wave30720-4",
+        "wave30720-5"
+      ],
+      "notes": [
+        [
+          31680,
+          62
+        ],
+        [
+          31920,
+          65
+        ],
+        [
+          32160,
+          69
+        ],
+        [
+          33120,
+          74
+        ],
+        [
+          33360,
+          76
+        ],
+        [
+          33600,
+          77
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 24.183333333333334,
+      "locks": 1,
+      "slots": 1,
+      "hits": 0,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 24.183333333333334,
+      "locks": 0,
+      "slots": 0,
+      "hits": 0,
+      "ids": [
+        "@s1-0"
+      ],
+      "notes": [
+        [
+          49680,
+          67
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 25.583333333333332,
+      "locks": 1,
+      "slots": 1,
+      "hits": 1,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 25.583333333333332,
+      "locks": 0,
+      "slots": 0,
+      "hits": 1,
+      "ids": [
+        "@s1-0"
+      ],
+      "notes": [
+        [
+          52560,
+          74
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 32.075,
+      "locks": 1,
+      "slots": 1,
+      "hits": 2,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 32.075,
+      "locks": 0,
+      "slots": 0,
+      "hits": 2,
+      "ids": [
+        "@s1-0"
+      ],
+      "notes": [
+        [
+          66000,
+          69
+        ]
+      ]
+    },
+    {
+      "event": "open",
+      "time": 32.075,
+      "locks": 0,
+      "slots": 0,
+      "hits": 3,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.025,
+      "locks": 0,
+      "slots": 1,
+      "ids": [
+        "wave61440-0"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.025,
+      "locks": 0,
+      "slots": 2,
+      "ids": [
+        "wave61440-1"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.025,
+      "locks": 0,
+      "slots": 3,
+      "ids": [
+        "wave61440-2"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.025,
+      "locks": 0,
+      "slots": 4,
+      "ids": [
+        "wave61440-3"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.025,
+      "locks": 0,
+      "slots": 5,
+      "ids": [
+        "wave61440-4"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 35.025,
+      "locks": 0,
+      "slots": 0,
+      "ids": [
+        "wave61440-0",
+        "wave61440-1",
+        "wave61440-2",
+        "wave61440-3",
+        "wave61440-4"
+      ],
+      "notes": [
+        [
+          72000,
+          62
+        ],
+        [
+          72240,
+          65
+        ],
+        [
+          72480,
+          69
+        ],
+        [
+          72720,
+          72
+        ],
+        [
+          72960,
+          74
+        ]
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.81666666666666,
+      "locks": 0,
+      "slots": 1,
+      "ids": [
+        "wave61440-5"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.81666666666666,
+      "locks": 0,
+      "slots": 2,
+      "ids": [
+        "wave61440-6"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 35.81666666666666,
+      "locks": 0,
+      "slots": 3,
+      "ids": [
+        "wave61440-7"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 35.81666666666666,
+      "locks": 0,
+      "slots": 0,
+      "ids": [
+        "wave61440-5",
+        "wave61440-6",
+        "wave61440-7"
+      ],
+      "notes": [
+        [
+          72000,
+          62
+        ],
+        [
+          72240,
+          65
+        ],
+        [
+          72480,
+          69
+        ],
+        [
+          72720,
+          72
+        ],
+        [
+          72960,
+          74
+        ],
+        [
+          73680,
+          76
+        ],
+        [
+          73920,
+          77
+        ],
+        [
+          74160,
+          81
+        ]
+      ]
+    }
+  ],
+  "volleys": 9,
+  "late": 0,
+  "gl": 0
+}

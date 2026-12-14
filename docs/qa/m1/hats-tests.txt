@@ -1,0 +1,45 @@
+Linux · Node 24.22.3 · Chromium 156 · SwiftShader
+npm run check (exit 0, selected output)
+
+> sync-wave@0.1.0 check
+> npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+> sync-wave@0.1.0 lint
+> biome lint src tests
+Checked 55 files in 50ms. No fixes applied.
+> sync-wave@0.1.0 typecheck
+> tsc --noEmit
+> sync-wave@0.1.0 test
+> vitest run --exclude 'tests/e2e/**'
+ Test Files  11 passed (11)
+      Tests  57 passed (57)
+> sync-wave@0.1.0 build
+> vite build && node tools/notices.mjs
+dist/assets/index-WGD9zEW_.css                                 6.85 kB │ gzip:   2.47 kB
+dist/assets/index-6NL0ggZT.js                                786.93 kB │ gzip: 218.32 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 585ms
+> sync-wave@0.1.0 e2e
+> playwright test
+Running 21 tests using 1 worker
+  ✓   1 tests/e2e/crossing.spec.ts:4:1 › preserves a clear foreground and obeys post-processing controls at a gate (4.3s)
+  ✓   2 tests/e2e/crossing.spec.ts:64:1 › keeps the incoming harmonic and reversed ride aligned to the shared bar clock (8.5s)
+  ✓   3 tests/e2e/crossing.spec.ts:112:1 › a release inside an unscheduled lookahead reserves exactly one more bar (4.7s)
+  ✓   4 tests/e2e/crossing.spec.ts:155:1 › preloads an imminent gate on seek and reduces the world after sustained stalls (4.0s)
+  ✓   5 tests/e2e/depth.spec.ts:3:1 › projects the rendered instance center onto the actual pointer target (6.1s)
+  ✓   6 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (11.3s)
+  ✓   7 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (4.3s)
+  ✓   8 tests/e2e/gate.spec.ts:3:1 › holds the actual outgoing stems until three releases, including across pause (7.7s)
+  ✓   9 tests/e2e/input.spec.ts:50:1 › a single hold locks all three gate notes and opens it only on release on each device (9.0s)
+  ✓  10 tests/e2e/input.spec.ts:108:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (6.7s)
+  ✓  11 tests/e2e/input.spec.ts:146:1 › pointer capture, cancel, blur, touch, mobile HUD (4.8s)
+  ✓  12 tests/e2e/input.spec.ts:166:1 › standard controller drives live UI and trigger, disconnect safe (4.1s)
+  ✓  13 tests/e2e/input.spec.ts:207:1 › touch cancel, multi-pointer and orientation never commit a volley (3.5s)
+  ✓  14 tests/e2e/input.spec.ts:229:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (4.1s)
+  ✓  15 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (1.4s)
+  ✓  16 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (6.1s)
+  ✓  17 tests/e2e/performance.spec.ts:45:1 › a second phrase can interrupt a scheduled run without deleting its own attack (2.7s)
+  ✓  18 tests/e2e/performance.spec.ts:62:1 › Studio Play keeps the guide, Playtest hands the melody to the player (6.0s)
+  ✓  19 tests/e2e/performance.spec.ts:82:1 › one swipe plays eight immediate hat strokes and chokes the open tail on re-entry (2.8s)
+  ✓  20 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (18.6s)
+  ✓  21 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (7.8s)
+  21 passed (2.2m)

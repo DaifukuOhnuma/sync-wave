@@ -1,0 +1,118 @@
+{
+  "start": 26.25,
+  "end": 32.041666666666664,
+  "kills": 0,
+  "lock": 3,
+  "rendered": 95,
+  "log": [
+    {
+      "time": 26.349999999999998,
+      "chart": 14.053333333333333,
+      "section": "s0",
+      "hits": 0,
+      "hold": false,
+      "scheduledNext": false,
+      "master": 0.1326775699853897,
+      "arrival": null,
+      "swells": 0,
+      "charge": 0.08839919407407403,
+      "rush": 0
+    },
+    {
+      "time": 28.008333333333333,
+      "chart": 14.937777777777777,
+      "section": "s0",
+      "hits": 3,
+      "hold": false,
+      "scheduledNext": true,
+      "master": 0.5279887318611145,
+      "arrival": 30,
+      "swells": 1,
+      "charge": 0.709996221388091,
+      "rush": 0
+    },
+    {
+      "time": 30.108333333333334,
+      "chart": 16.05777777777778,
+      "section": "s1",
+      "hold": false,
+      "scheduledNext": true,
+      "master": 0.26939278841018677,
+      "arrival": null,
+      "swells": 2,
+      "charge": 0.990370941015089,
+      "rush": 0.9570805053355705
+    }
+  ],
+  "events": [
+    {
+      "event": "lock",
+      "time": 27.083333333333332,
+      "locks": 1,
+      "slots": 1,
+      "hits": 0,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 27.2,
+      "locks": 2,
+      "slots": 2,
+      "hits": 0,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "lock",
+      "time": 27.316666666666666,
+      "locks": 3,
+      "slots": 3,
+      "hits": 0,
+      "ids": [
+        "@s1-0"
+      ]
+    },
+    {
+      "event": "release",
+      "time": 28.008333333333333,
+      "locks": 0,
+      "slots": 0,
+      "hits": 0,
+      "ids": [
+        "@s1-0",
+        "@s1-0",
+        "@s1-0"
+      ],
+      "notes": [
+        [
+          57600,
+          57
+        ],
+        [
+          57840,
+          64
+        ],
+        [
+          58080,
+          69
+        ]
+      ]
+    },
+    {
+      "event": "open",
+      "time": 28.008333333333333,
+      "locks": 0,
+      "slots": 0,
+      "hits": 3,
+      "ids": [
+        "@s1-0"
+      ]
+    }
+  ],
+  "volleys": 1,
+  "late": 0,
+  "gl": 0
+}

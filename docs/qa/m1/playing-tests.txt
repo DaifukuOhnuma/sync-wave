@@ -1,0 +1,56 @@
+Node v24.22.3 / Linux / Chromium 156.0.8078.79
+> npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+> biome lint src tests
+Checked 36 files in 82ms. No fixes applied.
+> tsc --noEmit
+> vitest run --exclude 'tests/e2e/**'
+ Test Files  6 passed (6)
+      Tests  25 passed (25)
+> vite build && node tools/notices.mjs
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 874ms
+> playwright test
+  ✓   1 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (11.1s)
+  ✓   2 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (4.1s)
+  ✓   3 tests/e2e/input.spec.ts:9:1 › pointer capture, cancel, blur, touch, mobile HUD (3.7s)
+  ✓   4 tests/e2e/input.spec.ts:29:1 › standard controller drives live UI and trigger, disconnect safe (2.5s)
+  ✓   5 tests/e2e/input.spec.ts:70:1 › touch cancel, multi-pointer and orientation never commit a volley (2.4s)
+  ✓   6 tests/e2e/input.spec.ts:92:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (2.5s)
+  ✓   7 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (1.3s)
+  ✓   8 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (4.1s)
+  ✓   9 tests/e2e/performance.spec.ts:37:1 › a second phrase can interrupt a scheduled run without deleting its own attack (2.2s)
+  ✓  10 tests/e2e/performance.spec.ts:54:1 › Studio Play keeps the guide, Playtest hands the melody to the player (5.0s)
+  ✓  11 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (13.2s)
+  ✓  12 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (6.6s)
+  12 passed (1.0m)
+
+Vitest --reporter=verbose
+idle lost 27 0 3 0 0 []
+low clear 176 350 0 7 102101 [ 1, 2, 3 ]
+ ✓ tests/carrier.test.ts > plays carrier / idle 88ms
+ ✓ tests/carrier.test.ts > plays carrier / low 93ms
+normal clear 176 451 0 5 224538 [ 1, 2, 3 ]
+high clear 176 447 0 8 231709 [ 1, 2, 3 ]
+ ✓ tests/carrier.test.ts > plays carrier / normal 16ms
+ ✓ tests/carrier.test.ts > plays carrier / high 32ms
+ ✓ tests/carrier.test.ts > times out behind a closed core and restarts with clean state 6ms
+ ✓ tests/studio.test.ts > preserves contracts through undo and redo and reports stale tempo 41ms
+ ✓ tests/studio.test.ts > rejects missing links, executable data and non-local URLs 164ms
+ ✓ tests/studio.test.ts > bounds archives before decompression and rejects broken PCM 48ms
+ ✓ tests/audio.test.ts > ships aligned independent sections with matching hashes 415ms
+ ✓ tests/audio.test.ts > plays in the destination harmony and bounds the bus 31ms
+ ✓ tests/input.test.ts > same swept volley on mouse 47ms
+ ✓ tests/input.test.ts > same swept volley on touch 1ms
+ ✓ tests/input.test.ts > same swept volley on pad 5ms
+ ✓ tests/input.test.ts > checks eligibility at both ends, cancellation never shoots 1ms
+ ✓ tests/input.test.ts > maps letterboxing, assist, stick time, deadzone, edges, reconnect and hysteresis 1ms
+ ✓ tests/input.test.ts > replays identically at low fps, resolves damage, invincibility, form, drive, retry and both outcomes 38ms
+ ✓ tests/input.test.ts > sorts by first intersection, excludes fully hidden actors and keeps the nearest eight 1ms
+ ✓ tests/input.test.ts > holds RB/menu until a fresh edge and rejects a held RT after a reconnect 0ms
+ ✓ tests/core.test.ts > has exact boundaries and lookahead grid 7ms
+ ✓ tests/core.test.ts > validates and migrates without mutation 36ms
+ ✓ tests/lead.test.ts > puts the printed leads on guide tracks and leaves the groove to the band 3ms
+ ✓ tests/lead.test.ts > plays the eight keys in capture order, with identical pitches for split gestures 29ms
+ ✓ tests/lead.test.ts > keeps a deliberate break in the sweep, caps rests and respects the authored note limit 1ms
+ ✓ tests/lead.test.ts > retunes across a chord boundary and chooses in-range multisamples in every section 118ms
+ ✓ tests/lead.test.ts > maps simultaneous captures to sixteenths with a bounded wait, independent of input device 13ms

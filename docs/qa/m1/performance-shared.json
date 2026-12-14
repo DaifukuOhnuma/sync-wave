@@ -1,0 +1,573 @@
+[
+  {
+    "browser": "156.0.8078.79",
+    "os": "linux",
+    "width": 1920,
+    "height": 1080,
+    "deviceScaleFactor": 1,
+    "hasTouch": false,
+    "info": {
+      "quality": 1,
+      "driver": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "sampleRate": 44100,
+      "baseLatency": 0.01,
+      "outputLatency": 0.032,
+      "peakBytes": 81980632,
+      "result": "",
+      "late": 0,
+      "frames": 122,
+      "fps": 10.56322784536127,
+      "p95": 133.39999999999964,
+      "p99": 183.29999999999927,
+      "logs": [
+        {
+          "width": 1920,
+          "calls": 11,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 105475205,
+          "samplePeak": 0.4286630153656006
+        },
+        {
+          "width": 1920,
+          "calls": 11,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 106708497,
+          "samplePeak": 0.43440282344818115
+        },
+        {
+          "width": 1920,
+          "calls": 11,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 107634353,
+          "samplePeak": 0.2900857925415039
+        },
+        {
+          "width": 1920,
+          "calls": 11,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 108439121,
+          "samplePeak": 0.38086971640586853
+        },
+        {
+          "width": 1920,
+          "calls": 12,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 109054480,
+          "samplePeak": 0.3997962176799774
+        },
+        {
+          "width": 1920,
+          "calls": 12,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 109730556,
+          "samplePeak": 0.5301727056503296
+        },
+        {
+          "width": 1920,
+          "calls": 12,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 102865672,
+          "samplePeak": 0.4980294704437256
+        },
+        {
+          "width": 1920,
+          "calls": 15,
+          "points": 4100,
+          "voices": 1,
+          "nodes": 9,
+          "heap": 104190186,
+          "samplePeak": 0.5267696976661682
+        },
+        {
+          "width": 1920,
+          "calls": 15,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 105374482,
+          "samplePeak": 0.413506418466568
+        },
+        {
+          "width": 1920,
+          "calls": 15,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 106027110,
+          "samplePeak": 0.3567531704902649
+        },
+        {
+          "width": 1920,
+          "calls": 16,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 106583414,
+          "samplePeak": 0.29128581285476685
+        },
+        {
+          "width": 1920,
+          "calls": 16,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 106960314,
+          "samplePeak": 0.5083984136581421
+        },
+        {
+          "width": 1690,
+          "calls": 16,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 107295250,
+          "samplePeak": 0.418072909116745
+        },
+        {
+          "width": 1690,
+          "calls": 14,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 107717770,
+          "samplePeak": 0.429810494184494
+        },
+        {
+          "width": 1690,
+          "calls": 13,
+          "points": 4100,
+          "voices": 1,
+          "nodes": 9,
+          "heap": 108355448,
+          "samplePeak": 0.539818286895752
+        },
+        {
+          "width": 1690,
+          "calls": 13,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 108738156,
+          "samplePeak": 0.3966462016105652
+        },
+        {
+          "width": 1690,
+          "calls": 13,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 109151215,
+          "samplePeak": 0.8610706329345703
+        },
+        {
+          "width": 1690,
+          "calls": 17,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 115407719,
+          "samplePeak": 0.42267584800720215
+        },
+        {
+          "width": 1690,
+          "calls": 18,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 120534072,
+          "samplePeak": 0.4886954426765442
+        },
+        {
+          "width": 1690,
+          "calls": 18,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 120937460,
+          "samplePeak": 0.2823050618171692
+        },
+        {
+          "width": 1690,
+          "calls": 18,
+          "points": 4100,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 121287948,
+          "samplePeak": 0.4042963981628418
+        }
+      ]
+    },
+    "pause": [
+      {
+        "before": 277128.5333333333,
+        "od": true,
+        "tick": 279261.86666666664,
+        "frozen": {
+          "tick": 279261.86666666664,
+          "nodes": 0,
+          "bytes": 0,
+          "voices": 0
+        },
+        "after": {
+          "tick": 279415.4666666667,
+          "sources": 8,
+          "peak": 0.5089595913887024
+        }
+      },
+      {
+        "before": 279569.06666666665,
+        "od": true,
+        "tick": 282419.2,
+        "frozen": {
+          "tick": 282419.2,
+          "nodes": 0,
+          "bytes": 0,
+          "voices": 0
+        },
+        "after": {
+          "tick": 282538.6666666667,
+          "sources": 8,
+          "peak": 0.5028508305549622
+        }
+      },
+      {
+        "before": 282658.13333333336,
+        "od": false,
+        "tick": 285713.06666666665,
+        "frozen": {
+          "tick": 285713.06666666665,
+          "nodes": 0,
+          "bytes": 0,
+          "voices": 0
+        },
+        "after": {
+          "tick": 285781.3333333333,
+          "sources": 8,
+          "peak": 0.5384610295295715
+        }
+      }
+    ]
+  },
+  {
+    "browser": "156.0.8078.79",
+    "os": "linux",
+    "width": 844,
+    "height": 390,
+    "deviceScaleFactor": 2,
+    "hasTouch": true,
+    "info": {
+      "quality": 0,
+      "driver": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "sampleRate": 44100,
+      "baseLatency": 0.01,
+      "outputLatency": 0.032,
+      "peakBytes": 81980632,
+      "result": "",
+      "late": 0,
+      "frames": 692,
+      "fps": 58.15370393714027,
+      "p95": 16.800000000000182,
+      "p99": 33.399999999999636,
+      "logs": [
+        {
+          "width": 693,
+          "calls": 11,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 125532955,
+          "samplePeak": 0.34124261140823364
+        },
+        {
+          "width": 693,
+          "calls": 11,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 120631971,
+          "samplePeak": 0.440702348947525
+        },
+        {
+          "width": 693,
+          "calls": 11,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 122334071,
+          "samplePeak": 0.25658470392227173
+        },
+        {
+          "width": 693,
+          "calls": 11,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 123782847,
+          "samplePeak": 0.3482353091239929
+        },
+        {
+          "width": 693,
+          "calls": 12,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 125038778,
+          "samplePeak": 0.3459682762622833
+        },
+        {
+          "width": 693,
+          "calls": 12,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 126522730,
+          "samplePeak": 0.3997962474822998
+        },
+        {
+          "width": 693,
+          "calls": 12,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 51657762,
+          "samplePeak": 0.3278051018714905
+        },
+        {
+          "width": 693,
+          "calls": 12,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 52968086,
+          "samplePeak": 0.3056240677833557
+        },
+        {
+          "width": 693,
+          "calls": 16,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 54557189,
+          "samplePeak": 0.47746187448501587
+        },
+        {
+          "width": 693,
+          "calls": 15,
+          "points": 1800,
+          "voices": 1,
+          "nodes": 9,
+          "heap": 56590192,
+          "samplePeak": 0.4382745623588562
+        },
+        {
+          "width": 693,
+          "calls": 15,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 51356432,
+          "samplePeak": 0.4135064482688904
+        },
+        {
+          "width": 693,
+          "calls": 15,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 52424292,
+          "samplePeak": 0.510737419128418
+        },
+        {
+          "width": 693,
+          "calls": 16,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 53474560,
+          "samplePeak": 0.4060518145561218
+        },
+        {
+          "width": 693,
+          "calls": 16,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 54540276,
+          "samplePeak": 0.31745806336402893
+        },
+        {
+          "width": 693,
+          "calls": 16,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 55665896,
+          "samplePeak": 0.39597630500793457
+        },
+        {
+          "width": 693,
+          "calls": 16,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 56636100,
+          "samplePeak": 0.39928364753723145
+        },
+        {
+          "width": 693,
+          "calls": 13,
+          "points": 1800,
+          "voices": 1,
+          "nodes": 9,
+          "heap": 57833338,
+          "samplePeak": 0.5112411379814148
+        },
+        {
+          "width": 693,
+          "calls": 13,
+          "points": 1800,
+          "voices": 1,
+          "nodes": 9,
+          "heap": 52405526,
+          "samplePeak": 0.467276394367218
+        },
+        {
+          "width": 693,
+          "calls": 13,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 53536698,
+          "samplePeak": 0.5643269419670105
+        },
+        {
+          "width": 693,
+          "calls": 13,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 54671985,
+          "samplePeak": 0.8610706329345703
+        },
+        {
+          "width": 693,
+          "calls": 17,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 97470302,
+          "samplePeak": 0.7959301471710205
+        },
+        {
+          "width": 693,
+          "calls": 18,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 110464826,
+          "samplePeak": 0.33839190006256104
+        },
+        {
+          "width": 693,
+          "calls": 18,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 111732650,
+          "samplePeak": 0.39790666103363037
+        },
+        {
+          "width": 693,
+          "calls": 18,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 112803774,
+          "samplePeak": 0.5404834747314453
+        },
+        {
+          "width": 693,
+          "calls": 14,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 113889166,
+          "samplePeak": 0.3354495167732239
+        },
+        {
+          "width": 693,
+          "calls": 15,
+          "points": 1800,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 115154674,
+          "samplePeak": 0.5369053483009338
+        }
+      ]
+    },
+    "pause": [
+      {
+        "before": 277589.3333333333,
+        "od": true,
+        "tick": 278289.06666666665,
+        "frozen": {
+          "tick": 278289.06666666665,
+          "nodes": 0,
+          "bytes": 0,
+          "voices": 0
+        },
+        "after": {
+          "tick": 278323.2,
+          "sources": 8,
+          "peak": 0.5339303016662598
+        }
+      },
+      {
+        "before": 278323.2,
+        "od": true,
+        "tick": 278596.26666666666,
+        "frozen": {
+          "tick": 278596.26666666666,
+          "nodes": 0,
+          "bytes": 0,
+          "voices": 0
+        },
+        "after": {
+          "tick": 278630.4,
+          "sources": 8,
+          "peak": 0.39175233244895935
+        }
+      },
+      {
+        "before": 278664.5333333333,
+        "od": true,
+        "tick": 279074.1333333333,
+        "frozen": {
+          "tick": 279074.1333333333,
+          "nodes": 0,
+          "bytes": 0,
+          "voices": 0
+        },
+        "after": {
+          "tick": 279091.2,
+          "sources": 8,
+          "peak": 0.43161526322364807
+        }
+      }
+    ]
+  }
+]
