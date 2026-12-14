@@ -25,6 +25,9 @@ export const paths = [
   "Answer",
   "Mixed",
   "Escort",
+  "Return",
+  "Crescent",
+  "Relay",
 ] as const;
 export const scenes = [
   "Signal",

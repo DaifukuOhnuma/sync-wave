@@ -252,6 +252,28 @@ export class Runner {
       y = 0,
       z = 0;
     switch (w.path) {
+      case "Return":
+        // The rightmost key arrives first. Leave the return stroke nearly
+        // straight, then fan the two ends away from the player.
+        x = -f;
+        y = (0.065 + 0.24 * age * age) * (1 - 2 * f * f);
+        z = 4 * (1 - f * f);
+        break;
+      case "Crescent": {
+        const sweep = f * 1.33;
+        x = Math.sin(sweep) * 0.96;
+        y = (Math.cos(sweep) - 0.61) * 1.24 + f * 0.16 * Math.sin(t);
+        z = 7 * Math.cos(sweep);
+        break;
+      }
+      case "Relay": {
+        // Two short strokes separated by a diagonal move to the other tier.
+        const tier = f < 0 ? -1 : 1;
+        x = f * 0.81 + tier * 0.13;
+        y = (0.33 + 0.12 * Math.sin(t)) * tier - 0.23 * (f * 2 - tier);
+        z = 5 * tier;
+        break;
+      }
       case "Wave":
         y = 0.35 * Math.sin(5 * f + t);
         break;

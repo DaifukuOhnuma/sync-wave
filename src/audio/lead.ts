@@ -38,8 +38,10 @@ export function keyFor(a: Actor, captured: number, previous: Key[] = []): Key {
     const degree = [0, 2, 4, 5, 7, 6, 5, 7][a.gate.hits + previous.length];
     return { x: a.x, y: a.y, degree, captured, role: "Prism" };
   }
-  const line = a.wave.path === "Line" && !a.phase && !a.bolt && a.wave.count > 1;
-  const u = line ? a.i / (a.wave.count - 1) : clamp(0.5 + 0.74 * a.x + 0.24 * a.y);
+  const reverse = a.wave.path === "Return";
+  const line = (a.wave.path === "Line" || reverse) && !a.phase && !a.bolt && a.wave.count > 1;
+  const rank = reverse ? a.wave.count - 1 - a.i : a.i;
+  const u = line ? rank / (a.wave.count - 1) : clamp(0.5 + 0.74 * a.x + 0.24 * a.y);
   // Anchor a held enemy to its first key. The answer goes towards the
   // middle of the keyboard. On the core, continue across separate volleys.
   const base = previous[0]?.degree ?? Math.round(7 * u);

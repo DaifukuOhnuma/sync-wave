@@ -1,4 +1,3 @@
-import { CatmullRom } from "three/src/extras/core/Interpolations.js";
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 import type { Of } from "../content/schema";
 import { active, clamp } from "../core/time";
@@ -12,12 +11,22 @@ export function pose(rail: Key[], tick: number) {
     i = rail.indexOf(a),
     b = rail[i + 1] ?? a;
   const t = clamp((tick - a.tick) / (b.tick - a.tick || 1));
+  const before = rail[i - 1] ?? a,
+    after = rail[i + 2] ?? b;
+  const length = b.tick - a.tick;
+  // A half-bar gate shot and a long glide share one tangent in time.
+  // Harmonic slopes avoid reversing through walls between uneven keys.
+  const slope = (x: number, y: number) => (x * y > 0 ? (2 * x * y) / (x + y) : 0);
   const mix = (key: "x" | "y" | "z" | "pitch" | "yaw" | "roll" | "fov") => {
     const p = a[key],
       q = b[key];
-    return a.curve === "linear"
-      ? MathUtils.lerp(p, q, t)
-      : CatmullRom(t, (rail[i - 1] ?? a)[key], p, q, (rail[i + 2] ?? b)[key]);
+    if (!length || a.curve === "linear") return MathUtils.lerp(p, q, t);
+    const speed = (q - p) / length;
+    const entry = before === a ? speed : slope((p - before[key]) / (a.tick - before.tick), speed);
+    const exit = after === b ? speed : slope(speed, (after[key] - q) / (after.tick - b.tick));
+    return (
+      MathUtils.lerp(p, q, t * t * (3 - 2 * t)) + t * (1 - t) * length * ((1 - t) * entry - t * exit)
+    );
   };
   return {
     x: mix("x"),
@@ -55,11 +64,16 @@ export class Space {
     this.center.set(p.x, p.y, p.z);
     this.position.set(p.x + dx, p.y + dy, p.z);
     this.rotation.setFromEuler(
-      this.euler.set(p.pitch * d - dy / 58, p.yaw * d + dx / 58, p.roll * d * bank, "YXZ"),
+      this.euler.set(
+        p.pitch * d * (this.motion ? 1 : 0.42) - dy / 58,
+        p.yaw * d * (this.motion ? 1 : 0.42) + dx / 58,
+        p.roll * d * bank,
+        "YXZ",
+      ),
     );
     this.inverse.copy(this.rotation).invert();
-    this.fov = p.fov;
-    this.k = Math.tan((p.fov * d) / 2);
+    this.fov = this.motion ? p.fov : 60 + (p.fov - 60) * 0.32;
+    this.k = Math.tan((this.fov * d) / 2);
   }
   project(a: Actor) {
     const v = this.local.copy(a.world).sub(this.position).applyQuaternion(this.inverse);
@@ -79,7 +93,7 @@ export class Space {
   fly(a: Actor, x: number, y: number, z: number, age: number, f: number) {
     const { origin: from, exit: to } = a.path,
       w = a.wave;
-    const line = w.path === "Line";
+    const line = w.path === "Line" || w.path === "Return";
     // Bow the row in Z. Other formations also twist around the rail.
     const ripple = line
       ? -0.24 * f * f + 0.085 * Math.sin(5 * age + f * 2)
@@ -91,7 +105,7 @@ export class Space {
     // A late dive past the camera leaves the following row visible.
     const slip = clamp((age - 0.56) / 0.44) ** 2;
     const bank = a.i % 2 ? 1 : -1;
-    const sweep = (f < 0 ? -1 : 1) * slip * (5 + 5 * Math.abs(f));
+    const sweep = (f < 0 ? -1 : 1) * (w.path === "Return" ? -1 : 1) * slip * (5 + 5 * Math.abs(f));
     const lift = slip * bank * (12 + 3 * Math.cos(a.i * 1.76));
     const originX = MathUtils.lerp(from.x, to.x, age * 0.55);
     const originY = MathUtils.lerp(from.y, to.y, age * 0.55);

@@ -26,7 +26,7 @@ it("puts the printed leads on guide tracks and leaves the groove to the band", (
       .map((w) => [w.tick / BAR, w.path, w.count]),
   ).toEqual([
     [0, "Line", 8],
-    [4, "Line", 8],
+    [4, "Return", 8],
   ]);
 });
 it("plays the eight keys in capture order, with identical pitches for split gestures", () => {
