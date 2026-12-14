@@ -3,6 +3,7 @@ cpSync("node_modules/codec-parser", "dist/licenses/codec-parser-source", { recur
 copyFileSync("CREDITS.md", "dist/CREDITS.md");
 copyFileSync("docs/qa/m1/flight.mp4", "dist/flight.mp4");
 copyFileSync("docs/qa/m1/phrasing.mp4", "dist/phrasing.mp4");
+copyFileSync("docs/qa/m1/voyage.mp4", "dist/voyage.mp4");
 copyFileSync("docs/qa/m1/reel.mp4", "dist/reel.mp4");
 copyFileSync("docs/qa/m1/crossings.mp4", "dist/crossings.mp4");
 copyFileSync("docs/qa/m1/locks.mp4", "dist/locks.mp4");

@@ -71,29 +71,29 @@
     "silent_half_seconds": 0
   },
   "live-boss-high.mp3": {
-    "seconds": 79.02,
+    "seconds": 79.14,
     "LUFS": -15.5,
-    "LRA": 3.4,
-    "dBTP": -2.5,
-    "sample_dBFS": -2.59,
+    "LRA": 3.3,
+    "dBTP": -2.6,
+    "sample_dBFS": -2.81,
     "clipped": 0,
     "silent_half_seconds": 0
   },
   "live-game-high.mp3": {
-    "seconds": 45.0,
-    "LUFS": -15.3,
-    "LRA": 1.6,
-    "dBTP": -3.1,
-    "sample_dBFS": -3.06,
+    "seconds": 44.7,
+    "LUFS": -15.2,
+    "LRA": 1.8,
+    "dBTP": -2.8,
+    "sample_dBFS": -2.76,
     "clipped": 0,
     "silent_half_seconds": 0
   },
   "live-game-low.mp3": {
-    "seconds": 44.82,
-    "LUFS": -15.2,
-    "LRA": 1.6,
-    "dBTP": -2.9,
-    "sample_dBFS": -3.21,
+    "seconds": 44.64,
+    "LUFS": -15.4,
+    "LRA": 1.3,
+    "dBTP": -3.1,
+    "sample_dBFS": -3.11,
     "clipped": 0,
     "silent_half_seconds": 0
   },

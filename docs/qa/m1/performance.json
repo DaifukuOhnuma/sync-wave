@@ -12,261 +12,252 @@
       "sampleRate": 44100,
       "baseLatency": 0.01,
       "outputLatency": 0.032,
-      "peakBytes": 81980632,
+      "peakBytes": 87242744,
       "result": "",
       "late": 0,
-      "frames": 189,
-      "fps": 16.200648025921037,
-      "p95": 83.39999999999964,
-      "p99": 133.3000000000011,
+      "frames": 134,
+      "fps": 11.754901530768896,
+      "p95": 150,
+      "p99": 283.39999999999964,
       "logs": [
         {
           "width": 1920,
-          "calls": 11,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 117118403,
-          "samplePeak": 0.38612839579582214
-        },
-        {
-          "width": 1920,
-          "calls": 11,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 118770603,
-          "samplePeak": 0.47787967324256897
-        },
-        {
-          "width": 1920,
-          "calls": 11,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 119885535,
-          "samplePeak": 0.3776880204677582
-        },
-        {
-          "width": 1920,
-          "calls": 11,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 120711043,
-          "samplePeak": 0.5285145044326782
-        },
-        {
-          "width": 1920,
-          "calls": 12,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 121551382,
-          "samplePeak": 0.3706020712852478
-        },
-        {
-          "width": 1920,
-          "calls": 12,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 122655426,
-          "samplePeak": 0.41171813011169434
-        },
-        {
-          "width": 1920,
-          "calls": 12,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 114614674,
-          "samplePeak": 0.20707331597805023
-        },
-        {
-          "width": 1920,
-          "calls": 15,
-          "points": 4100,
-          "voices": 1,
-          "nodes": 9,
-          "heap": 115662060,
-          "samplePeak": 0.5021695494651794
-        },
-        {
-          "width": 1690,
-          "calls": 15,
-          "points": 4100,
-          "voices": 1,
-          "nodes": 9,
-          "heap": 116858012,
-          "samplePeak": 0.32279038429260254
-        },
-        {
-          "width": 1690,
-          "calls": 15,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 117769284,
-          "samplePeak": 0.5882771611213684
-        },
-        {
-          "width": 1690,
-          "calls": 16,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 118318328,
-          "samplePeak": 0.30582016706466675
-        },
-        {
-          "width": 1690,
-          "calls": 16,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 118769564,
-          "samplePeak": 0.31995612382888794
-        },
-        {
-          "width": 1690,
-          "calls": 16,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 119289552,
-          "samplePeak": 0.6479533910751343
-        },
-        {
-          "width": 1690,
-          "calls": 16,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 119685864,
-          "samplePeak": 0.5131797790527344
-        },
-        {
-          "width": 1690,
-          "calls": 13,
-          "points": 4100,
-          "voices": 1,
-          "nodes": 9,
-          "heap": 56874894,
-          "samplePeak": 0.6665349006652832
-        },
-        {
-          "width": 1690,
-          "calls": 13,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 57366446,
-          "samplePeak": 0.3966461718082428
-        },
-        {
-          "width": 1459,
-          "calls": 13,
-          "points": 4100,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 57726125,
-          "samplePeak": 0.781632661819458
-        },
-        {
-          "width": 1459,
           "calls": 17,
-          "points": 4100,
+          "points": 12200,
           "voices": 0,
           "nodes": 8,
-          "heap": 92879689,
-          "samplePeak": 0.42267584800720215
+          "heap": 122749239,
+          "samplePeak": 0.23777875304222107
         },
         {
-          "width": 1459,
+          "width": 703,
+          "calls": 17,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 124979419,
+          "samplePeak": 0.3046305179595947
+        },
+        {
+          "width": 448,
+          "calls": 17,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 126668635,
+          "samplePeak": 0.36339515447616577
+        },
+        {
+          "width": 448,
+          "calls": 17,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 128358991,
+          "samplePeak": 0.5308146476745605
+        },
+        {
+          "width": 448,
+          "calls": 17,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 121592007,
+          "samplePeak": 0.3971315026283264
+        },
+        {
+          "width": 448,
+          "calls": 17,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 123246783,
+          "samplePeak": 0.5464357137680054
+        },
+        {
+          "width": 448,
           "calls": 18,
-          "points": 4100,
+          "points": 12200,
           "voices": 0,
           "nodes": 8,
-          "heap": 139552425,
-          "samplePeak": 0.3917105197906494
+          "heap": 124891939,
+          "samplePeak": 0.5500993728637695
         },
         {
-          "width": 1459,
-          "calls": 18,
-          "points": 4100,
+          "width": 448,
+          "calls": 11,
+          "points": 12200,
           "voices": 0,
           "nodes": 8,
-          "heap": 140067329,
-          "samplePeak": 0.33726686239242554
+          "heap": 125879055,
+          "samplePeak": 0.514965832233429
         },
         {
-          "width": 1459,
-          "calls": 18,
-          "points": 4100,
+          "width": 448,
+          "calls": 11,
+          "points": 12200,
           "voices": 0,
           "nodes": 8,
-          "heap": 131983918,
-          "samplePeak": 0.19670534133911133
+          "heap": 126649510,
+          "samplePeak": 0.17086161673069
         },
         {
-          "width": 1459,
+          "width": 448,
+          "calls": 11,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 127295130,
+          "samplePeak": 0.46721750497817993
+        },
+        {
+          "width": 448,
           "calls": 15,
-          "points": 4100,
+          "points": 12200,
           "voices": 0,
           "nodes": 8,
-          "heap": 132629026,
-          "samplePeak": 0.5331050157546997
+          "heap": 121119922,
+          "samplePeak": 0.6162750720977783
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 121945986,
+          "samplePeak": 0.4896165132522583
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 122832898,
+          "samplePeak": 0.6067795753479004
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 123557002,
+          "samplePeak": 0.5510516166687012
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 124365310,
+          "samplePeak": 0.48902925848960876
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 125126406,
+          "samplePeak": 0.45368725061416626
+        },
+        {
+          "width": 448,
+          "calls": 16,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 126073024,
+          "samplePeak": 0.39200884103775024
+        },
+        {
+          "width": 448,
+          "calls": 16,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 132580452,
+          "samplePeak": 0.34309375286102295
+        },
+        {
+          "width": 448,
+          "calls": 16,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 115382037,
+          "samplePeak": 0.34352487325668335
+        },
+        {
+          "width": 448,
+          "calls": 16,
+          "points": 12200,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 127585753,
+          "samplePeak": 0.3144991993904114
+        },
+        {
+          "width": 448,
+          "calls": 11,
+          "points": 12200,
+          "voices": 1,
+          "nodes": 9,
+          "heap": 128611192,
+          "samplePeak": 0.3301995098590851
         }
       ]
     },
     "pause": [
       {
-        "before": 277230.93333333335,
+        "before": 277009.06666666665,
         "od": true,
-        "tick": 278459.73333333334,
+        "tick": 279210.6666666667,
         "frozen": {
-          "tick": 278459.73333333334,
+          "tick": 279210.6666666667,
           "nodes": 0,
           "bytes": 0,
           "voices": 0
         },
         "after": {
-          "tick": 278493.86666666664,
+          "tick": 279244.8,
           "sources": 8,
-          "peak": 0.42822587490081787
+          "peak": 0.4845733642578125
         }
       },
       {
-        "before": 278579.2,
+        "before": 279381.3333333333,
         "od": true,
-        "tick": 280115.2,
+        "tick": 281787.73333333334,
         "frozen": {
-          "tick": 280115.2,
+          "tick": 281787.73333333334,
           "nodes": 0,
           "bytes": 0,
           "voices": 0
         },
         "after": {
-          "tick": 280200.5333333333,
-          "sources": 12,
-          "peak": 0.5008891820907593
+          "tick": 281838.93333333335,
+          "sources": 8,
+          "peak": 0.38199907541275024
         }
       },
       {
-        "before": 280268.8,
+        "before": 281958.4,
         "od": true,
-        "tick": 281685.3333333333,
+        "tick": 284893.86666666664,
         "frozen": {
-          "tick": 281685.3333333333,
+          "tick": 284893.86666666664,
           "nodes": 0,
           "bytes": 0,
           "voices": 0
         },
         "after": {
-          "tick": 281736.5333333333,
+          "tick": 285013.3333333333,
           "sources": 8,
-          "peak": 0.39003074169158936
+          "peak": 0.5283863544464111
         }
       }
     ]
@@ -284,297 +275,261 @@
       "sampleRate": 44100,
       "baseLatency": 0.01,
       "outputLatency": 0.032,
-      "peakBytes": 81980632,
+      "peakBytes": 87242744,
       "result": "",
       "late": 0,
-      "frames": 705,
-      "fps": 59.49567917904403,
-      "p95": 16.799999999999272,
-      "p99": 16.80000000000109,
+      "frames": 180,
+      "fps": 15.084346638285746,
+      "p95": 100.10000000000036,
+      "p99": 150.10000000000036,
       "logs": [
         {
           "width": 693,
-          "calls": 11,
-          "points": 1800,
+          "calls": 16,
+          "points": 4700,
           "voices": 0,
           "nodes": 8,
-          "heap": 124902881,
-          "samplePeak": 0.520108163356781
-        },
-        {
-          "width": 693,
-          "calls": 11,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 121136529,
-          "samplePeak": 0.4047360420227051
-        },
-        {
-          "width": 693,
-          "calls": 11,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 122865857,
-          "samplePeak": 0.31168901920318604
-        },
-        {
-          "width": 693,
-          "calls": 11,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 124265897,
-          "samplePeak": 0.48468366265296936
-        },
-        {
-          "width": 693,
-          "calls": 11,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 125508557,
-          "samplePeak": 0.3762180805206299
-        },
-        {
-          "width": 693,
-          "calls": 12,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 126669148,
-          "samplePeak": 0.3724188506603241
-        },
-        {
-          "width": 693,
-          "calls": 12,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 52124920,
-          "samplePeak": 0.3912697732448578
-        },
-        {
-          "width": 693,
-          "calls": 12,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 53322456,
-          "samplePeak": 0.30581605434417725
+          "heap": 131347601,
+          "samplePeak": 0.35088688135147095
         },
         {
           "width": 693,
           "calls": 16,
-          "points": 1800,
+          "points": 4700,
           "voices": 0,
           "nodes": 8,
-          "heap": 54824363,
-          "samplePeak": 0.4531859755516052
-        },
-        {
-          "width": 693,
-          "calls": 15,
-          "points": 1800,
-          "voices": 1,
-          "nodes": 9,
-          "heap": 56851502,
-          "samplePeak": 0.4057060480117798
-        },
-        {
-          "width": 693,
-          "calls": 15,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 51701654,
-          "samplePeak": 0.5395443439483643
-        },
-        {
-          "width": 693,
-          "calls": 15,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 52775974,
-          "samplePeak": 0.3729020357131958
-        },
-        {
-          "width": 693,
-          "calls": 15,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 53831050,
-          "samplePeak": 0.37101003527641296
+          "heap": 133933721,
+          "samplePeak": 0.40076303482055664
         },
         {
           "width": 693,
           "calls": 16,
-          "points": 1800,
+          "points": 4700,
           "voices": 0,
           "nodes": 8,
-          "heap": 54885306,
-          "samplePeak": 0.4501364231109619
+          "heap": 135612289,
+          "samplePeak": 0.180240198969841
         },
         {
           "width": 693,
           "calls": 16,
-          "points": 1800,
+          "points": 4700,
           "voices": 0,
           "nodes": 8,
-          "heap": 56055518,
-          "samplePeak": 0.4025822579860687
+          "heap": 136978913,
+          "samplePeak": 0.48009562492370605
         },
         {
-          "width": 693,
+          "width": 610,
           "calls": 16,
-          "points": 1800,
+          "points": 4700,
           "voices": 0,
           "nodes": 8,
-          "heap": 57132382,
-          "samplePeak": 0.4560281038284302
+          "heap": 95113769,
+          "samplePeak": 0.5459558963775635
         },
         {
-          "width": 693,
+          "width": 448,
+          "calls": 16,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 96663929,
+          "samplePeak": 0.3201388120651245
+        },
+        {
+          "width": 448,
+          "calls": 16,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 97842333,
+          "samplePeak": 0.4712889492511749
+        },
+        {
+          "width": 448,
+          "calls": 17,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 98913897,
+          "samplePeak": 0.5500993728637695
+        },
+        {
+          "width": 448,
           "calls": 14,
-          "points": 1800,
+          "points": 4700,
           "voices": 0,
           "nodes": 8,
-          "heap": 51711326,
-          "samplePeak": 0.5882329344749451
+          "heap": 99822997,
+          "samplePeak": 0.34943610429763794
         },
         {
-          "width": 693,
-          "calls": 13,
-          "points": 1800,
+          "width": 448,
+          "calls": 10,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 100513024,
+          "samplePeak": 0.3441616892814636
+        },
+        {
+          "width": 448,
+          "calls": 10,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 101027460,
+          "samplePeak": 0.40059900283813477
+        },
+        {
+          "width": 448,
+          "calls": 14,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 101868252,
+          "samplePeak": 0.22756463289260864
+        },
+        {
+          "width": 448,
+          "calls": 14,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 96176012,
+          "samplePeak": 0.2524358630180359
+        },
+        {
+          "width": 448,
+          "calls": 14,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 96942200,
+          "samplePeak": 0.23008710145950317
+        },
+        {
+          "width": 448,
+          "calls": 14,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 97664376,
+          "samplePeak": 0.2099834382534027
+        },
+        {
+          "width": 448,
+          "calls": 14,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 98357364,
+          "samplePeak": 0.34342366456985474
+        },
+        {
+          "width": 448,
+          "calls": 14,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 99021336,
+          "samplePeak": 0.45368728041648865
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 100085775,
+          "samplePeak": 0.5101696848869324
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 129904434,
+          "samplePeak": 0.3705132007598877
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 130176307,
+          "samplePeak": 0.34352487325668335
+        },
+        {
+          "width": 448,
+          "calls": 15,
+          "points": 4700,
+          "voices": 0,
+          "nodes": 8,
+          "heap": 130970371,
+          "samplePeak": 0.490779310464859
+        },
+        {
+          "width": 448,
+          "calls": 10,
+          "points": 4700,
           "voices": 1,
           "nodes": 9,
-          "heap": 52896032,
-          "samplePeak": 0.5030732750892639
-        },
-        {
-          "width": 693,
-          "calls": 13,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 53914196,
-          "samplePeak": 0.43957358598709106
-        },
-        {
-          "width": 693,
-          "calls": 13,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 54894311,
-          "samplePeak": 0.4123918414115906
-        },
-        {
-          "width": 693,
-          "calls": 16,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 83118316,
-          "samplePeak": 0.48225629329681396
-        },
-        {
-          "width": 693,
-          "calls": 18,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 118959792,
-          "samplePeak": 0.4642636477947235
-        },
-        {
-          "width": 693,
-          "calls": 18,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 120029964,
-          "samplePeak": 0.43144601583480835
-        },
-        {
-          "width": 693,
-          "calls": 18,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 121092656,
-          "samplePeak": 0.5859025716781616
-        },
-        {
-          "width": 693,
-          "calls": 13,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 122197160,
-          "samplePeak": 0.3917519152164459
-        },
-        {
-          "width": 693,
-          "calls": 15,
-          "points": 1800,
-          "voices": 0,
-          "nodes": 8,
-          "heap": 123492320,
-          "samplePeak": 0.35072386264801025
+          "heap": 131981666,
+          "samplePeak": 0.5048550367355347
         }
       ]
     },
     "pause": [
       {
-        "before": 277657.6,
+        "before": 278101.3333333333,
         "od": true,
-        "tick": 278254.93333333335,
+        "tick": 280968.5333333333,
         "frozen": {
-          "tick": 278254.93333333335,
+          "tick": 280968.5333333333,
           "nodes": 0,
           "bytes": 0,
           "voices": 0
         },
         "after": {
-          "tick": 278272,
+          "tick": 280985.6,
           "sources": 8,
-          "peak": 0.3265668749809265
+          "peak": 0.29963088035583496
         }
       },
       {
-        "before": 278272,
+        "before": 281070.93333333335,
         "od": true,
-        "tick": 278749.86666666664,
+        "tick": 282726.4,
         "frozen": {
-          "tick": 278749.86666666664,
+          "tick": 282726.4,
           "nodes": 0,
           "bytes": 0,
           "voices": 0
         },
         "after": {
-          "tick": 278766.93333333335,
+          "tick": 282760.5333333333,
           "sources": 8,
-          "peak": 0.34854695200920105
+          "peak": 0.34774070978164673
         }
       },
       {
-        "before": 278784,
+        "before": 282862.93333333335,
         "od": true,
-        "tick": 279108.26666666666,
+        "tick": 285405.86666666664,
         "frozen": {
-          "tick": 279108.26666666666,
+          "tick": 285405.86666666664,
           "nodes": 0,
           "bytes": 0,
           "voices": 0
         },
         "after": {
-          "tick": 279125.3333333333,
+          "tick": 285474.13333333336,
           "sources": 8,
-          "peak": 0.3414807915687561
+          "peak": 0.3645891547203064
         }
       }
     ]

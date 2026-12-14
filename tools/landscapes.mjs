@@ -20,13 +20,13 @@ try {
   await p.waitForFunction(() => window.qa().mode === "play");
   const samples = [];
   for (const [name, bar] of Object.entries({
-    arcade: 0.35,
-    bridge: 7.9,
+    arcade: 0.08,
+    bridge: 8.8,
     vertical: 21.4,
     skyline: 28.1,
     braid: 52.5,
     organ: 82.3,
-    satellite: 112.7,
+    satellite: 109.1,
     shadow: 115.9,
     vault: 129.3,
     ascend: 168.25,
@@ -38,6 +38,9 @@ try {
       return new Promise((resolve) => {
         const base = view.draw.bind(view);
         view.draw = (g) => {
+          // A still uses the authored detail even on a busy software GPU.
+          quality.level = 2;
+          view.resetScale();
           base(g);
           view.draw = base;
           const image = document.createElement("canvas");
@@ -51,6 +54,8 @@ try {
             bar: game.tick / 3840,
             peak: score.mixer.peak("Master"),
             quality: quality.level,
+            width: view.canvas.width,
+            height: view.canvas.height,
             calls: view.gl.info.render.calls,
             panels: view.field.lattice.panels.count,
             glError: view.gl.getContext().getError(),

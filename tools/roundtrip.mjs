@@ -54,6 +54,10 @@ for (const [name, command] of [
       hull: [38, 45, 52, 59].filter((root) => score.bank.buffers.has("Hull" + root)),
       tracks: game.stage.tracks.length,
       cues: game.stage.events.length,
+      cameras: game.camera.length,
+      gestures: ["Return", "Crescent", "Relay"].map((path) =>
+        game.stage.events.filter((e) => e.kind === "spawn" && e.path === path).length,
+      ),
       gateHits: game.section.map((s) => s.gateHits),
       at: game.tick,
       master: score.mixer.peak("Master"),
@@ -62,6 +66,8 @@ for (const [name, command] of [
   if (record.assets !== record.local) throw Error("Local audio round trip failed");
   if (record.hats.length !== 3) throw Error("Missing lock instrument in portable stage");
   if (record.hull.length !== 4) throw Error("Missing lower percussion in portable stage");
+  if (name === "Carrier" && (record.gestures.includes(0) || record.cameras < 60))
+    throw Error("Missing gesture or flight key in portable stage");
   results.push({ ...record, bytes: statSync(file).size });
   console.log(record);
   await second.close();

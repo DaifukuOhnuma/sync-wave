@@ -53,3 +53,15 @@ test("scrubs the analysis, saves observations and reopens a local recording with
   expect(requests).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("opens the ten flight excerpts and seeks to the city dive", async ({ page }) => {
+  await page.goto("/listen/cues.html?clip=voyage");
+  await expect(page.locator("#count")).toContainText("10 CUES");
+  await expect(page.locator("#clip")).toHaveValue("voyage");
+  const movie = page.locator("video");
+  await expect(movie).toHaveAttribute("src", "../voyage.mp4");
+  await page.getByRole("button", { name: /塔の屋上/ }).click();
+  await expect.poll(() => movie.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(14.6, 1);
+  await page.locator("#clip").selectOption("phrasing");
+  await expect(page.locator("#count")).toContainText("9 CUES");
+});

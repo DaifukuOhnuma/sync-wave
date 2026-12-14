@@ -4,9 +4,17 @@
 
 音楽に参加するブラウザ向け3Dレールシューティング。AREA 01 — CARRIER の全176小節を飛び、敵をなぞって旋律を加えます。制作ツール **Sync-wave Studio** はゲームと同じタイムライン、音源、3D描画、戦闘処理を使います。
 
-[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[ゲートの通過を聴く・見る · 19秒](docs/qa/m1/crossings.mp4)　[全7区間の映像](docs/qa/m1/reel.mp4)　[演奏と空間の検証](docs/qa/m1/immersion.md)　[冒頭の連続プレイ](docs/qa/m1/flight.mp4)　[ゲートと奥行きの検証](docs/qa/m1/passage.md)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
+[全曲を聴く · 5分30秒](docs/qa/m1/listen/reference-mix.mp3)　[ゲートの通過を聴く・見る · 19秒](docs/qa/m1/crossings.mp4)　[7区間の飛行と演奏 · 51秒](docs/qa/m1/voyage.mp4)　[演奏と空間の検証](docs/qa/m1/immersion.md)　[以前の冒頭の連続プレイ](docs/qa/m1/flight.mp4)　[ゲートと奥行きの検証](docs/qa/m1/passage.md)　[操作密度別の試聴・検証結果](docs/qa/m1/)　[Studio ガイド](docs/studio-guide.md)
 
 [8音の演奏と通過の映像 · 17秒](docs/qa/m1/phrasing.mp4)　[打音と強弱あり](docs/qa/m1/listen/phrase-current.mp3)　[なし](docs/qa/m1/listen/phrase-previous.mp3)　[プレイ動画からの設計と観察手順](docs/interaction-study.md)　[収録と検証](docs/qa/m1/phrasing.md)
+
+### 飛行と演奏を試す
+
+[7区間の見どころと試験結果](docs/qa/m1/voyage.md)　[飛行の10場面を選ぶ](docs/qa/m1/listen/cues.html?clip=voyage)　[Studioで飛行経路と編隊を作る](docs/studio-guide.md)
+
+冒頭で自機の翼と床の線を見てください。翼は1拍ごとに開き、ロックを重ねた場所では床がせり上がります。離した瞬間に命中と得点が決まり、機体が青白く固まります。1音ずつ、撃った順に機体が砕けます。耐久が残った機体は最後の打点で飛行を再開し、残り耐久まで再び狙えます。
+
+![8体を捕捉、解放と同時に凍結、4音後の休符、最後の音](docs/qa/m1/screens/fracture.jpg)
 
 ### 冒頭の8体を弾く
 

@@ -1,0 +1,122 @@
+2026-12-14   Debian 13 / Linux x86_64
+Node v24.22.3   npm 11.19.1
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+Python 3.12.14
+
+npm run check
+biome lint, tsc --noEmit, vitest, vite build, playwright test
+Vite warns about output larger than 500 kB.
+Checked 62 files in 63ms. No fixes applied.
+Test Files  14 passed (14)
+Tests  66 passed (66)
+✓ built in 507ms
+✓   1 tests/e2e/crossing.spec.ts:4:1 › a timer inside seek preroll cannot replay tails from the preceding eight stems (4.3s)
+✓   2 tests/e2e/crossing.spec.ts:26:1 › preserves a clear foreground and obeys post-processing controls at a gate (3.8s)
+✓   3 tests/e2e/crossing.spec.ts:86:1 › keeps the incoming harmonic and reversed ride aligned to the shared bar clock (8.0s)
+✓   4 tests/e2e/crossing.spec.ts:134:1 › a release inside an unscheduled lookahead reserves exactly one more bar (3.6s)
+✓   5 tests/e2e/crossing.spec.ts:177:1 › preloads an imminent gate on seek and reduces the world after sustained stalls (3.8s)
+✓   6 tests/e2e/cues.spec.ts:8:1 › scrubs the analysis, saves observations and reopens a local recording without uploading it (2.4s)
+✓   7 tests/e2e/cues.spec.ts:57:1 › opens the ten flight excerpts and seeks to the city dive (698ms)
+✓   8 tests/e2e/depth.spec.ts:3:1 › projects the rendered instance center onto the actual pointer target (6.0s)
+✓   9 tests/e2e/game.spec.ts:2:1 › boots, persists settings, runs the real mixer, pauses, clears and retries (10.9s)
+✓  10 tests/e2e/game.spec.ts:32:1 › pauses on WebGL loss and restores the stage and sound on resume (4.4s)
+✓  11 tests/e2e/gate.spec.ts:3:1 › holds the actual outgoing stems until three releases, including across pause (9.7s)
+✓  12 tests/e2e/input.spec.ts:50:1 › a single hold locks all three gate notes and opens it only on release on each device (10.4s)
+✓  13 tests/e2e/input.spec.ts:108:1 › holds one two-hit Prism, then plays two different notes on a single release on each device (7.4s)
+✓  14 tests/e2e/input.spec.ts:146:1 › pointer capture, cancel, blur, touch, mobile HUD (6.1s)
+✓  15 tests/e2e/input.spec.ts:166:1 › standard controller drives live UI and trigger, disconnect safe (5.1s)
+✓  16 tests/e2e/input.spec.ts:207:1 › touch cancel, multi-pointer and orientation never commit a volley (4.1s)
+✓  17 tests/e2e/input.spec.ts:229:1 › captured mouse can leave the canvas; lost capture and hidden page are safe (4.5s)
+✓  18 tests/e2e/listen.spec.ts:2:1 › seeks to a chapter and switches browser recordings at the same time (2.0s)
+✓  19 tests/e2e/passage.spec.ts:4:1 › locks raise the floor, then the played samples, shells and world move on the same tick (3.9s)
+✓  20 tests/e2e/passage.spec.ts:66:1 › flies through seven different structures with a one-way gate, including on Low (4.8s)
+✓  21 tests/e2e/performance.spec.ts:4:1 › the lead waits for release and player order drives the actual Interactive bus (5.7s)
+✓  22 tests/e2e/performance.spec.ts:45:1 › a second phrase can interrupt a scheduled run without deleting its own attack (3.1s)
+✓  23 tests/e2e/performance.spec.ts:62:1 › Studio Play keeps the guide, Playtest hands the melody to the player (7.5s)
+✓  24 tests/e2e/performance.spec.ts:82:1 › one swipe plays eight immediate hat strokes and chokes the open tail on re-entry (3.1s)
+✓  25 tests/e2e/studio.spec.ts:17:1 › authors a new project, trims, undoes a move, saves and opens the portable stage in a fresh context (21.3s)
+✓  26 tests/e2e/studio.spec.ts:87:1 › loads exported audio from Stage Select, resumes and re-enters Studio (9.4s)
+26 passed (2.6m)
+
+python tools/check_phrasing.py
+PASS  anti-phase stereo, low/high isolation, center/sides and HUD exclusion
+PASS  expansion rhythm amid drift, flat field stays still
+PASS  4 + 4, reverse 8, 3 on the core, one rhythmic break
+PASS  volley 1, 8 fractures, observed lag 2.0–33.4 ms at 32 fps
+PASS  volley 2, 8 fractures, observed lag 1.0–33.6 ms at 32 fps
+ 0.00– 3.00 s   40–180 Hz   -29.15 -> -29.15 dBFS   -0.00 dB
+ 3.13– 4.34 s   40–180 Hz   -25.37 -> -24.65 dBFS   +0.72 dB
+ 9.00–10.50 s   40–180 Hz   -33.68 -> -30.38 dBFS   +3.30 dB
+14.53–15.00 s   40–180 Hz   -30.23 -> -35.93 dBFS   -5.70 dB
+15.00–15.47 s   40–180 Hz   -17.30 -> -17.31 dBFS   -0.01 dB
+PASS  low-band response and downbeat recovery
+
+node tools/phrasing.mjs --voyage
+bar kills releases late scheduled-breaks
+4 8 1 0 []
+8 6 1 0 []
+14 0 1 0 [ 'break:61440' ]
+27 7 1 0 []
+55 8 1 0 []
+70 0 1 0 [ 'break:276480' ]
+84 8 1 0 []
+109 5 1 0 []
+148 1 2 0 []
+163 0 0 0 []
+
+node tools/soak.mjs
+low  clear  330s  kills=178 score=79796 gates=3/3/4/4/5 late=0 nodes=0 endBytes=0
+normal  clear  330s  kills=198 score=124880 gates=3/3/4/4/5 late=0 nodes=0 endBytes=0
+high  clear  330s  kills=198 score=126901 gates=3/3/4/4/5 late=0 nodes=0 endBytes=0
+high  clear  330s  kills=198 score=126313 gates=3/3/4/4/5 late=0 nodes=0 endBytes=0
+
+node tools/measure.mjs
+1920 ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) 11.754901530768896 150
+844 ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) 15.084346638285746 100.10000000000036
+
+Seek to internal bar 72, pump at 60 ms before the downbeat
+Before clamp
+{
+  old: [
+    'Drums64',
+    'Percussion64',
+    'Bass64',
+    'Harmony64',
+    'Motif64',
+    'Atmosphere64',
+    'Prism64',
+    'Array64'
+  ],
+  played: [
+    'Drums64',
+    'Percussion64',
+    'Bass64',
+    'Harmony64',
+    'Motif64',
+    'Atmosphere64',
+    'Prism64',
+    'Array64'
+  ],
+  before: 0,
+  late: 8
+}
+With clamp
+{
+  old: [
+    'Drums64',
+    'Percussion64',
+    'Bass64',
+    'Harmony64',
+    'Motif64',
+    'Atmosphere64',
+    'Prism64',
+    'Array64'
+  ],
+  played: [],
+  before: 0,
+  late: 0
+}
+PASS  studio.json
+PASS  landscapes.json
+PASS  performance.json
+PASS  audio.json

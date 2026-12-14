@@ -1,8 +1,14 @@
 # FIRST SYNCHRONIZATION　 /　 M1 検収室
 
-[試遊手順](../../../README.md)　[音声](listen/)　[プレイ動画](flight.mp4)　[Studio 作例](Relay.syncstage)　[今回のテスト結果](phrasing-tests.txt)　[初回の検証結果](check.txt)
+[試遊手順](../../../README.md)　[音声](listen/)　[飛行と演奏](voyage.mp4)　[Studio 作例](Relay.syncstage)　[今回のテスト結果](voyage-tests.txt)　[初回の検証結果](check.txt)
 
 **機能の自動検証は PASS。音楽品質・映像品質はオーナー検収待ち。実機性能は未検収です。** 手元のソフトウェア描画では 1080p の目標を満たしません。本番公開と main への反映を保留しています。
+
+## 7区間の飛行と、発射から破砕まで
+
+[映像 · 51秒](voyage.mp4)　[7区間の演出・動作と制限](voyage.md)　[各テイクの入力と発音時刻](voyage.json)　[通し試験](flight-runs.json)　[10地点の描画](landscapes.json)　[Studioの再読込](studio.json)
+
+約17秒の下の演奏では3.125秒と9秒で離します。8体すべてが止まる瞬間から最後の音までの間を、配信ビルドの `/listen/cues.html` で40 msずつ追えます。約51秒の映像は `/listen/cues.html?clip=voyage` から10場面を選べます。両方とも強い発光とカメラの回転を含みます。
 
 ## 操作の間を演奏に残す
 
