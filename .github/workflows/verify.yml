@@ -19,9 +19,10 @@ jobs:
         with:
           name: browser-failure
           path: test-results/
-      - if: success() && github.event_name == 'push'
+          retention-days: 3
+      - if: success() && github.actor == github.repository_owner && github.event_name == 'push' && startsWith(github.event.head_commit.message, '[owner-package]')
         uses: actions/upload-artifact@v4
         with:
           name: sync-wave-m1
           path: dist/
-          retention-days: 14
+          retention-days: 7

@@ -81,7 +81,7 @@ npm run preview
 
 `check` は `lint`、`typecheck`、`test`、`build`、`e2e` を順に実行します。ビルドのみなら `npm run build`。ゲーム、Studio、試聴室、ライセンスを `dist/` に出力します。試聴室はビルドの `/listen/` で開けます。動画を低速で見ながら音量・明るさの変化を追い、メモを記録できる観察ノートは `/listen/cues.html` にあります。
 
-GitHub Actions の Verify が成功した push では、14日間 Artifacts の **sync-wave-m1** にビルドを保管します。GitHub にログインして ZIP を展開し、index.html のあるディレクトリで次を実行します。
+GitHub Actions の Verify で検収指定の push が成功した場合のみ、7日間 Artifacts の **sync-wave-m1** にビルドを保管します。GitHub にログインして ZIP を展開し、index.html のあるディレクトリで次を実行します。
 
 ```sh
 python -m http.server 4173 --bind 127.0.0.1
@@ -98,3 +98,7 @@ python -m http.server 4173 --bind 127.0.0.1
 - [テスト、性能、オーナー検収手順](docs/qa/m1/) · [出典・ライセンス](CREDITS.md)
 
 M1 は統合試遊版です。楽曲は機能検収用の暫定曲で、音楽・映像の最終評価と物理端末の検収が残っています。
+
+## CI の成果物と検収手順
+
+push・PR とも `npm run check` を実行します。失敗時のブラウザー診断は3日間です。Owner が検収を依頼する場合は、対象ブランチに push する先頭コミット（HEAD）の件名を `[owner-package]` で始めます。成功時だけ `dist/` を7日保存します。公開リポジトリなので非公開資料を含めないでください。
